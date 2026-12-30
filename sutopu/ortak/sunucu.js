@@ -1,6 +1,6 @@
 // Ortak veritabanı (Firestore, REST). Ek kütüphane yok. Kesintide son bilgi ekranda kalır, kayıtlar sırada bekler.
 // durum/{g}: herkesin gördüğü program; oda/{o}: yönetimin özel kaydı; rehber/{r}: transfer kişileri; olay: takımların istekleri.
-const OZEL=['pend','msgs','notes','onay','yon','mgr','kod','harita','grupla'],REH=['drv','adm','gor'];
+const OZEL=['pend','msgs','notes','onay','yon','mgr','kod','harita','grupla','bil','bekle','ozet'],REH=['drv','adm','gor'];
 const D_=T.db&&`projects/${T.db.p}/databases/(default)/documents`,URL_='https://firestore.googleapis.com/v1/';
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=(n=24)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
