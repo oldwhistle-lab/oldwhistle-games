@@ -16,7 +16,7 @@ function draftTrainings(){
   pairs.forEach((p,i)=>{const a=540+60*i;if(a+60<=first)p.forEach(to=>add(day,hhmm(a),to))})});
  return out}
 // live: bütün program bir kez onaylandı. trv: takımın otelden havuzlara yolculuk dakikası [maç havuzu, antrenman havuzu]
-const fresh=()=>({res:{},pend:{},ov:{},lot:{},tr:draftTrainings(),live:false,trf:{},hotel:Object.fromEntries(ALL.map(t=>[t,T.hotel?.(t)||''])),trv:{},yol:{},harita:'',own:{},drv:{},mgr:Object.fromEntries(ALL.map(t=>[t,[]])),adm:{},onay:{},yon:{},kod:{},m:'',seen:{},msgAt:{},addr:T.pools?.map(x=>x.adr)||[],msgs:[],notes:[],n:0,v:0,at:0,pools:null,
+const fresh=()=>({res:{},pend:{},ov:{},lot:{},tr:draftTrainings(),live:false,trf:{},hotel:Object.fromEntries(ALL.map(t=>[t,T.hotel?.(t)||''])),trv:{},yol:{},harita:'',own:{},gor:{},gorAd:{},drv:{},mgr:Object.fromEntries(ALL.map(t=>[t,[]])),adm:{},onay:{},yon:{},kod:{},m:'',seen:{},msgAt:{},addr:T.pools?.map(x=>x.adr)||[],msgs:[],notes:[],n:0,v:0,at:0,pools:null,
  rules:{window:30,cancel:180,pm:90,pt:30,pc:60,md:80,ch:30}});
 
 function splitBy(ts,f){const m=new Map;ts.forEach(t=>{const v=f(t);m.set(v,[...(m.get(v)||[]),t])});return[...m].sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
@@ -110,8 +110,13 @@ function transfers(st,team,rs=rows(st,team)){
 const trfText=(x,l,live)=>x?TK.filter(k=>x[k]).map(k=>`${X(l,k)} ${x[k]}`).concat(x.stay?[X(l,'stay')]:[]).join(', ')+(live?'':` (${X(l,'draft')})`):'';
 // Telefon: başında 0 olan yazım Türkiye numarası sayılır; geçersizse boş
 function phone(s){let d=String(s||'').replace(/\D/g,'');const intl=/^\s*(\+|00)/.test(s||'');if(intl)d=d.replace(/^00/,'');else if(/^0?5\d{9}$/.test(d))d='90'+d.replace(/^0/,'');return/^[1-9]\d{9,14}$/.test(d)?d:''}
-const staff=(st,t)=>[['drv',st.drv[t]],['adm',st.adm]].filter(([,p])=>p&&(p.name||phone(p.tel))).map(([k,p])=>({k,name:p.name||'',tel:phone(p.tel)}));
+// Karşılayan görevliler: her otelde bir, maç havuzunda bir, antrenman havuzunda bir kişi
+const otelKey=h=>'o'+iz(h),gorKey=(st,t,r,k)=>k=='out'||k=='home'?otelKey(st.hotel[t]||''):r.tr?'ant':'hav';
+const gorYer=st=>[...[...new Set(ALL.filter(t=>!st.own[t]).map(t=>st.hotel[t]).filter(Boolean))].map(h=>[otelKey(h),h]),['hav',L('Maç havuzu','Competition pool')],['ant',L('Antrenman havuzu','Training pool')]];
+const gorAdi=(st,k)=>st.gor[k]?.name||st.gorAd[k]||'';
+const staff=(st,t)=>[['gO',st.gor[otelKey(st.hotel[t]||'')]],['gH',st.gor.hav],...(CREW[t]?[]:[['gA',st.gor.ant]]),['drv',st.drv[t]],['adm',st.adm]].filter(([,p])=>p&&(p.name||phone(p.tel))).map(([k,p])=>({k,name:p.name||'',tel:phone(p.tel)}));
 const staffText=(st,t,l)=>st.own[t]?'':staff(st,t).map(p=>`${X(l,p.k)}: ${p.name}${p.tel?` +${p.tel}\nWhatsApp: https://wa.me/${p.tel}`:''}`).join('\n');
+const saatler=r=>r.time+'–'+hhmm(mins(r.time)+r.dur);
 const positions=(st,t,as)=>[...table(st,groupOf(t),as).pos[t]].sort();
 // Takım bütün grup maçlarını oynadıysa ve sırası kesinse 1-4
 function groupFinish(st,t){if(M.some(m=>T.groups[m.g]&&m.s.includes(t)&&!st.res[m.id]))return null;const p=positions(st,t);return p.length==1?p[0]:null}
@@ -123,15 +128,25 @@ const pairName=(st,r,l)=>r.s.every(x=>sure(st,x))?r.s.map(x=>teamName(sure(st,x)
 const title=(k,l=AL)=>X(l,k=='opp'?'oppT':k);
 const RANK=['trf','opp','trn','new','chg','fix'];
 function progText(st,team,days,l){let d=0;const rs=rows(st,team),tx=transfers(st,team,rs);return rs.filter(r=>days.includes(r.day)).map(r=>{const h=r.day!=d?(d=r.day,'\n'+dayName(d,l)+'\n'):'';
- return h+`${r.time} `+(r.tr?`${X(l,'train')} (${r.dur} ${X(l,'min')}${r.ok?'':', '+X(l,'draft')})`:r.crew?pairName(st,r,l)||X(l,'tbd'):`${X(l,'opp')}: ${oppName(st,r.opp,l)}`)+`, ${poolName(st,r.pool,l)}`+(tx[r.k]?'\n   '+trfText(tx[r.k],l,st.live):'')}).join('\n')}
+ return h+(r.tr?`${saatler(r)} ${X(l,'train')}${r.ok?'':` (${X(l,'draft')})`}`:r.time+' ')+(r.tr?'':r.crew?pairName(st,r,l)||X(l,'tbd'):`${X(l,'opp')}: ${oppName(st,r.opp,l)}`)+`, ${poolName(st,r.pool,l)}`+(tx[r.k]?'\n   '+trfText(tx[r.k],l,st.live):'')}).join('\n')}
+const sonYazi=(st,t,l)=>{const q=goesFinal(st,t);return`${X(l,'place')}: ${finalPlace(st,t)}${q==null?'':'\n'+X(l,q?'yes':'no')}`};
 function msgText(st,t,kind,days,link,l){const f=kind=='new'&&!CREW[t]&&groupFinish(st,t);
- return`*${teamName(t,l)}: ${title(CREW[t]&&kind=='opp'?'new':kind,l)}*\n${f?X(l,'fin')[f-1]+'\n':''}${progText(st,t,days,l)}\n${staffText(st,t,l)?'\n'+staffText(st,t,l)+'\n':''}\n${X(l,'live')}: ${link}`}
+ return`*${teamName(t,l)}: ${title(CREW[t]&&kind=='opp'?'new':kind,l)}*\n${f?X(l,'fin')[f-1]+'\n':''}${kind=='son'?sonYazi(st,t,l)+'\n':''}${progText(st,t,days,l)}\n${staffText(st,t,l)?'\n'+staffText(st,t,l)+'\n':''}\n${X(l,'live')}: ${link}`}
 const langs=t=>[...new Set([OWN[t],'en','tr'])];
 const snap=st=>Object.fromEntries(ALL.map(t=>{const rs=rows(st,t),tx=transfers(st,t,rs);return[t,rs.map(r=>({...r,oppN:r.crew?pairName(st,r,'en'):r.opp&&(sure(st,r.opp)||''),tx:JSON.stringify({...tx[r.k],man:0})}))]}));
 const write=(st,m,link)=>m.text=Object.fromEntries(langs(m.t).map(l=>[l,msgText(st,m.t,m.kind,m.days,link(m.t),l)]));
 // Tek onay: bütün saatler resmileşir, her takıma tam programı hazırlanır
 function approve(st,{now=0,link=t=>t}={}){st.live=true;st.tr.forEach(x=>x.ok=true);st.v++;st.at=now;st.msgs=st.msgs.filter(m=>m.sent);
  ALL.forEach(t=>{const days=[...new Set(rows(st,t).filter(r=>!st.res[r.id]).map(r=>r.day))];if(!days.length)return;const m={n:++st.n,t,kind:'new',days,at:now,sent:false,to:{},l:OWN[t]};write(st,m,link);st.msgs.unshift(m)})}
+// Bir günün bütün maçları bitince herkese kalan kesin takvimi, turnuva bitince sıralaması hazırlanır. Bekleyen mesaj varsa o güncellenir.
+function gunSonu(st,day,{now=0,link=t=>t}={}){
+ if(day&&M.some(m=>m.day==day&&!st.res[m.id]))return[];const out=[];
+ for(const t of ALL){const days=[...new Set(rows(st,t).filter(r=>r.id?!st.res[r.id]:r.day>day).map(r=>r.day))].sort(),yer=CREW[t]?null:finalPlace(st,t);
+  const old=st.msgs.find(m=>m.t==t&&!m.sent),son=!days.length&&yer;
+  if(son){if(st.msgs.find(m=>m.t==t&&m.kind=='son')?.yer==yer)continue}else if(!days.length||!day)continue;
+  const m=old||{n:++st.n,t,kind:'gun',at:now,sent:false,to:{},l:OWN[t]};m.days=days;m.at=now;if(son){m.kind='son';m.yer=yer}
+  write(st,m,link);if(!old)st.msgs.unshift(m);out.push(m)}
+ return out}
 // Onaylayana gidecek bildirim: gönderilmemiş olanlar tek mesajda birikir
 function note(st,text,now=0){let n=st.notes.find(n=>!n.sent);if(!n)st.notes.unshift(n={n:++st.n,sent:false,lines:[]});n.at=now;n.lines=n.lines.filter(l=>l.slice(6)!=text.slice(6));n.lines.push(text)}
 // Değişikliği uygular; programı değişen her takım için tek mesaj hazırlar
@@ -227,5 +242,6 @@ function denetim(st){const H=[],E=[],kisa=x=>dayName(x.day,AL,{day:'numeric',mon
  for(const t of ALL){const tx=transfers(st,t),ad=teamName(t);
   if(!st.own[t]){if(!st.hotel[t])E.push(`${ad}: ${L('otel yok','no hotel')}`);else{const rs=rows(st,t);if(rs.some(r=>tx[r.k]&&(tx[r.k].arr&&!tx[r.k].out||tx[r.k].back&&!tx[r.k].home)))E.push(`${ad}: ${L('yolculuk süresi bekleniyor','waiting for travel time')}`)}}
   const k=st.mgr[t].filter(p=>phone(p.tel));if(!k.length)E.push(`${ad}: ${CREW[t]?L('hiç kişi eklenmedi','nobody added yet'):L('yetkili ve telefonu yok','no manager with a phone')}`)}
+ for(const[k,ad]of gorYer(st))if(!phone(st.gor[k]?.tel))E.push(`${ad}: ${L('karşılama görevlisi yok','no contact person')}`);
  if(!phone(st.onay.tel))E.push(L('Onaylayanın telefonu yok','The approver has no phone number'));
  return{hata:H,eksik:E,mac:M.length,tr:st.tr.length,sira:n}}

@@ -19,9 +19,9 @@ const doldur=s=>{const f=fresh();return{...f,...s,rules:{...f.rules,...s.rules},
 // --- Yönetim kaydı ---
 let Q=[],akis=false,tekrar;
 const kaydet=run=>{if(LOCAL){const s=depo.al('');st=s?doldur(s):fresh()}const o=run(st);if(LOCAL)depo.koy('',st);else{Q.push(run);gonder()}render();return o};
-function mutate(f,opt={}){const now=Date.now(),txt=opt.note&&clock(now)+' '+opt.note;return kaydet(s=>{const o=apply(s,f,{now,link:t=>linkOf(t),...opt});if(txt)note(s,txt,now);return o})}
+function mutate(f,opt={}){const now=Date.now(),txt=opt.note&&clock(now)+' '+opt.note;return kaydet(s=>{const o=apply(s,f,{now,link:t=>linkOf(t),...opt});if(opt.sonra)o.push(...gunSonu(s,0,{now,link:t=>linkOf(t)}));if(txt)note(s,txt,now);return o})}
 function edit(f,n){const now=Date.now(),txt=n&&clock(now)+' '+n;kaydet(s=>{f(s);if(txt)note(s,txt,now)})}
-const bol=s=>{const d={...s},o={},r={};for(const k of OZEL){o[k]=s[k];delete d[k]}for(const k of REH){r[k]=s[k];delete d[k]}return{d,o,r}};
+const bol=s=>{s.gorAd=Object.fromEntries(Object.entries(s.gor).map(([k,p])=>[k,p.name||'']));const d={...s},o={},r={};for(const k of OZEL){o[k]=s[k];delete d[k]}for(const k of REH){r[k]=s[k];delete d[k]}return{d,o,r}};
 async function cek(){ // yönetimin gördüğü tam kayıt
  const yd='durum/'+ME.g,yo='oda/'+ME.o,yr='rehber/'+ME.r,b=await belgeler([yd,yo,yr]);if(!b[yd]||!b[yo])throw Error('kayıt yok');
  const s=doldur({...JSON.parse(b[yd].d.j),...JSON.parse(b[yo].d.j),...JSON.parse(b[yr].d.j)});return{s,b,yd,yo,yr,v:b[yd].d.v,ev:await olaylar(ME.g,s.m)}}
@@ -91,6 +91,8 @@ document.addEventListener('visibilitychange',()=>freshen());
 addEventListener('focus',()=>freshen());
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 setInterval(()=>freshen(),15000);
-const puanTablolari=()=>`<div class="stand">${[...Object.keys(T.groups),...Object.keys(T.second)].map(g=>{const t=table(st,g);if(!t)return'';return`<table><thead><tr><th>${gName(g)}</th><th>${L('O','P')}</th><th>${L('Av','GD')}</th><th>${L('P','Pts')}</th></tr></thead><tbody>${t.tiers.flat().map(x=>{let o=0,a=0,p=0;t.games.forEach(q=>{const i=q.t.indexOf(x);if(i>=0){o++;a+=q.g[i]-q.g[1-i];p+=q.p[i]}});return`<tr><td>${teamName(x)}</td><td>${o}</td><td>${a>0?'+':''}${a}</td><td><b>${p}</b></td></tr>`}).join('')}</tbody></table>`}).join('')}</div>`;
+// Grup tablosu; ben: vurgulanacak takım
+function tablo(g,l=AL,ben){const t=table(st,g);if(!t)return'';return`<table class="puan"><thead><tr><th></th><th>${gName(g,l)}</th>${['pl','win','los','gd','pts'].map(k=>`<th>${X(l,k)}</th>`).join('')}</tr></thead><tbody>${t.tiers.flat().map((x,n)=>{let o=0,w=0,a=0,p=0;t.games.forEach(q=>{const i=q.t.indexOf(x);if(i>=0){o++;a+=q.g[i]-q.g[1-i];p+=q.p[i];if(q.p[i]>1)w++}});return`<tr${x==ben?' class="ben"':''}><td>${n+1}</td><td>${teamName(x,l)}</td><td>${o}</td><td>${w}</td><td>${o-w}</td><td>${a>0?'+':''}${a}</td><td><b>${p}</b></td></tr>`}).join('')}</tbody></table>`}
+const puanTablolari=()=>`<div class="stand">${[...Object.keys(T.groups),...Object.keys(T.second)].map(g=>tablo(g)).join('')}</div>`;
 addEventListener('storage',e=>{if(LOCAL&&e.key==T.key)guncelle()});
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register(new URL('../sw.js',document.currentScript.src.replace(/ortak\/[^/]*$/,'ortak/'))).catch(()=>{});

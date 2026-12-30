@@ -4,7 +4,7 @@ const T={
  db:{p:'waterpolo-worldcup-2027-div1',k:'AIzaSyDKX-BNALNHOPOHPX9Jq4LX6VMtHF1HnNY'},
  // Tek havuz: maç ve antrenman aynı yerde
  pools:[{ad:'Cemal Kamacı',adr:'Cemal Kamacı Spor Kompleksi, İstanbul'}],hotel:t=>['REF','DEL'].includes(t)?'Eresin Hotels Topkapı, İstanbul':'Pullman Istanbul Hotel & Convention Center, İstanbul',
- key:'sutopu-d1-v5',yer:'İstanbul',
+ id:'d1',key:'sutopu-d1-v5',yer:'İstanbul',
  days:[null,'2027-01-11','2027-01-12','2027-01-13','2027-01-14','2027-01-15','2027-01-16'],
  teams:{ITA:1,SRB:1,GRE:1,USA:1,HUN:1,CRO:1,MNE:1,ESP:1}, // adlar ortak/dil.js içinde
  groups:{A:['ITA','SRB','GRE','USA'],B:['HUN','CRO','MNE','ESP']},

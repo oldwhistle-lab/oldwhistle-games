@@ -50,3 +50,16 @@ body.team{background:var(--pool);color:#fff}.team main{max-width:640px}.team .sm
 .form.wide{align-items:start}
 #kayit:not(:empty){max-width:1032px;margin:auto;padding:8px 16px 0;font-size:14px;font-weight:600;color:var(--soft)}#kayit.bekliyor{color:var(--red)}button:disabled{opacity:.6}
 .kisi{border-top:1px solid var(--line);padding:10px 0}.mac{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.mac .num{font-size:21px}
+/* Yönetim: gruplu sekmeler */
+#sekme{display:flex;flex-wrap:wrap;gap:10px;border:0;overflow:visible}.grup{border:1px solid var(--line);border-radius:8px;padding:6px 8px 4px;flex:1 1 auto}.grup>span{display:block;font-size:13px;font-weight:600;color:var(--soft);padding:0 6px}.grup>div{display:flex;flex-wrap:wrap}.grup.acik{border-color:var(--pool);background:var(--field)}#sekme button{padding:6px 8px;font-size:16px;border-bottom:4px solid transparent}#sekme button[aria-selected=true]{border-color:var(--pool)}
+.secim{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.secim button[aria-pressed=true]{background:var(--pool);color:#fff}.eksik{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ball);color:#062b3b;font-size:14px;margin-left:6px}
+.panel{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:14px}.panel h3{margin-top:0}.kisi.satir{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.kisi.satir b{font-size:18px}
+.sira{margin-bottom:20px}.sira p{margin:4px 0 12px}
+.puan td:nth-child(2),.puan th:nth-child(2){text-align:left}.puan td:first-child{width:24px;color:var(--soft)}.puan .ben{font-weight:700;background:#fff3a6;color:#062b3b}
+.card .puan{font-size:16px}.card .puan td,.card .puan th{padding:8px 6px;border-color:#d5e6ec}.card .puan td:first-child{color:#3f5b67;padding-left:12px}.card .puan td:last-child,.card .puan th:last-child{padding-right:14px}
+.sonuc{padding:12px 14px;border-top:1px solid #d5e6ec;text-align:center}.sonuc:first-child{border-top:0}.skor{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;font-size:18px;margin:4px 0}.skor span:first-child{text-align:right}.skor span:last-child{text-align:left}.skor strong{font:700 26px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;white-space:nowrap}.skor .biz{font-weight:700}
+.tag.kazandi{background:#0b6b3a;color:#fff}.tag.kaybetti{background:#dbe5e9;color:#062b3b}
+.ev .yol{grid-column:1/-1}.yol{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px 10px;margin-top:8px;padding-top:8px;border-top:1px dashed #b9d0d9;font-size:15px;width:100%}.yol .tam{grid-column:1/-1}.yol div{line-height:1.3}
+#sekme button{font-size:15px;padding:6px 7px}
+@media(max-width:640px){#sekme{gap:4px}.grup{flex:1 1 100%;display:flex;align-items:center;padding:0 8px}.grup>span{flex:0 0 76px;padding:0}}
+a.tour{text-decoration:none}
