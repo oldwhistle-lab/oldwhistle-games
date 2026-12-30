@@ -48,3 +48,4 @@ body.team{background:var(--pool);color:#fff}.team main{max-width:640px}.team .sm
 .ev.staff{grid-template-columns:minmax(0,1fr) auto}
 @media(max-width:480px){nav{flex-wrap:wrap;overflow:visible}}
 .form.wide{align-items:start}
+#kayit:not(:empty){max-width:1032px;margin:auto;padding:8px 16px 0;font-size:14px;font-weight:600;color:var(--soft)}#kayit.bekliyor{color:var(--red)}button:disabled{opacity:.6}

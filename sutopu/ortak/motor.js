@@ -16,7 +16,7 @@ function draftTrainings(){
   pairs.forEach((p,i)=>{const a=540+60*i;if(a+60<=first)p.forEach(to=>add(day,hhmm(a),to))})});
  return out}
 // live: bütün program bir kez onaylandı. trv: takımın otelden havuzlara yolculuk dakikası [maç havuzu, antrenman havuzu]
-const fresh=()=>({res:{},pend:{},ov:{},lot:{},tr:draftTrainings(),live:false,trf:{},hotel:{},trv:{},own:{},drv:{},mgr:{},adm:{},onay:{},addr:[],msgs:[],notes:[],n:0,v:0,at:0,pools:null,
+const fresh=()=>({res:{},pend:{},ov:{},lot:{},tr:draftTrainings(),live:false,trf:{},hotel:Object.fromEntries(ALL.map(t=>[t,T.hotel?.(t)||''])),trv:{},own:{},drv:{},mgr:{},adm:{},onay:{},yon:{},kod:{},m:'',seen:{},msgAt:{},addr:T.pools?.map(x=>x.adr)||[],msgs:[],notes:[],n:0,v:0,at:0,pools:null,
  rules:{window:30,cancel:180,pm:90,pt:30,pc:60,md:80,ch:30}});
 
 function splitBy(ts,f){const m=new Map;ts.forEach(t=>{const v=f(t);m.set(v,[...(m.get(v)||[]),t])});return[...m].sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
@@ -63,7 +63,7 @@ const who=(st,r)=>{const p=poss(st,r);return p.length<=3?p.map(t=>teamName(t)).j
 const oppName=(st,r,l)=>{const t=sure(st,r);return t?teamName(t,l):X(l,'tbd')};
 const gName=(g,l=AL)=>X(l,g);
 const dayMemo={},dayName=(d,l=AL,o={day:'numeric',month:'long',weekday:'long'})=>dayMemo[d+l+Object.values(o)+Object.keys(o)]??=new Date(T.days[d]+'T12:00:00Z').toLocaleDateString(X(l,'loc'),{...o,timeZone:'UTC'});
-const poolName=(st,i,l=AL)=>st.pools?.[i]||X(l,'pools')[i];
+const poolName=(st,i,l=AL)=>st.pools?.[i]||T.pools?.[i]?.ad||X(l,'pools')[i];
 const startOf=(day,time)=>Date.parse(`${T.days[day]}T${time}:00+03:00`);
 
 // Takımın kesin satırları; ref verilirse o sırayı alırsa oynayacağı satırlar
@@ -170,3 +170,30 @@ function poolClash(st,day,pool,time,dur,self){const a=mins(time),b=a+dur;
  return''}
 const canEnter=(st,m)=>m.s.every(r=>sure(st,r));
 const canFix=(st,m)=>!T.groups[m.g]||!M.some(x=>!T.groups[x.g]&&st.res[x.id]);
+
+const HAVUZ=T.pools?T.pools.map((_,i)=>i):[0,1];
+// --- Takımların istekleri: her cihaz aynı olaylardan aynı sonucu hesaplar, kimsenin sayfası açık olmasa da çalışır ---
+const kura=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1540483477);return((h^h>>>15)>>>0)/4294967296};
+const effDue=x=>Math.min(x.due,slotStart(x)-72e5);
+function settleAt(st,t,log=[]){for(let i=0;i<300;i++){const x=st.tr.filter(x=>x.free&&x.reqs.length&&effDue(x)<=t).sort((a,b)=>effDue(a)-effDue(b)||a.id-b.id)[0];if(!x)break;
+ const w=pick(st,x,()=>kura(x.id+'|'+x.due+'|'+x.reqs));if(w){award(st,x,w);log.push({tip:'verildi',t:w,x:{...x}})}else{x.reqs=[];x.due=0}}return log}
+function replay(st,evs,now){const log=[];
+ for(const e of evs){if(st.m&&e.at<=st.m)continue;settleAt(st,e.ms,log);st.m=e.at;
+  if(e.tip=='gordu'){st.seen[e.t]=e.ms;st.msgs.forEach(m=>{if(m.t==e.t&&m.sent)m.seen=true});log.push(e);continue}
+  const x=st.tr.find(x=>x.id==e.slot);if(!x||!T.teams[e.t])continue;let ok=true;
+  if(e.tip=='iptal'&&canCancel(st,x,e.t,e.ms))cancel(st,x,e.t,e.ms);
+  else if(e.tip=='gerial'&&canTakeBack(x,e.t))takeBack(x);
+  else if(e.tip=='talep'&&canAsk(st,x,e.t,e.ms))ask(st,x,e.t,e.ms);
+  else if(e.tip=='vazgec'&&x.reqs.includes(e.t)){x.reqs=x.reqs.filter(t=>t!=e.t);if(!x.reqs.length)x.due=0}
+  else ok=false;
+  if(ok)log.push({...e,x:{...x}})}
+ settleAt(st,now,log);return log}
+// Yönetim kaydına işler: mesajları ve onaylayana gidecek satırları hazırlar
+function absorb(st,evs,now,link=t=>t){
+ const c=structuredClone(st),log=replay(c,evs,now);if(!log.length)return log;
+ const own=new Set(log.filter(e=>['iptal','gerial'].includes(e.tip)).map(e=>e.t));log.forEach(e=>{if(e.tip=='verildi')own.delete(e.t)});
+ apply(st,s=>replay(s,evs,now),{now,link,skip:[...own]});
+ const ad={iptal:L('antrenmanını iptal etti','cancelled training'),gerial:L('iptalini geri aldı','took back the cancellation'),talep:L('boş saati istedi','requested a free slot'),vazgec:L('talebinden vazgeçti','withdrew the request'),verildi:L('boş antrenmanı aldı','was given the free slot')};
+ log.forEach(e=>{if(ad[e.tip])note(st,`${saat(e.ms||now)} ${teamName(e.t)} ${ad[e.tip]}: ${dayName(e.x.day,AL,{day:'numeric',month:'short'})} ${e.x.time}`,now)});
+ return log}
+const saat=ms=>new Date(ms+108e5).toISOString().slice(11,16);

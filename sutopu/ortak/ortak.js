@@ -1,29 +1,91 @@
-// Ortak kayıt ve yardımcılar. Denemede kayıt yalnızca bu tarayıcıda durur; ortak sunucuya geçerken load/save değişecek.
+// Ortak kayıt ve yardımcılar. Asıl kayıt sunucuda (sunucu.js); adreste ?deneme varsa yalnızca bu tarayıcıda çalışır.
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let st;
-function load(){try{const s=JSON.parse(localStorage.getItem(T.key));if(s&&s.res&&s.tr&&s.msgs&&s.rules){s.rules.pc??=60;return st=s}}catch{}return st=fresh()}
-function save(){try{localStorage.setItem(T.key,JSON.stringify(st))}catch{toast(L('Kaydedilemedi: tarayıcı kaydı kapalı.','Not saved: browser storage is off.'))}}
-const linkOf=(t,rep)=>CREW[t]?new URL(CREW[t].f,location.href).href:new URL('takim.html#'+t+(rep?'-sorumlu':''),location.href).href;
-// Her değişiklik önce en güncel kaydı okur, böylece açık diğer sekmeyi ezmez.
-function mutate(f,opt={}){load();const o=apply(st,f,{now:Date.now(),link:t=>linkOf(t),...opt});if(opt.note)note(st,clock(Date.now())+' '+opt.note,Date.now());save();render();return o}
-function edit(f,n){load();f(st);if(n)note(st,clock(Date.now())+' '+n,Date.now());save();render()}
+const LOCAL=!T.db||/[?&]deneme/.test(location.search);
+const depo={al(k){try{return JSON.parse(localStorage.getItem(T.key+k))}catch{return null}},koy(k,v){try{localStorage.setItem(T.key+k,JSON.stringify(v));return true}catch{return false}},sil(k){try{localStorage.removeItem(T.key+k)}catch{}}};
+let st=fresh(),ME=null,kesik=0,busy=()=>false; // ME: giriş linkinin sahibi {rol,t,g,o,r}; kesik: bağlantı yoksa son bilginin saati
+const ADMIN=['sahip','yonetici','onay'],onaylar=()=>LOCAL||['sahip','onay'].includes(ME?.rol);
+const clock=(ms,l=AL)=>new Date(ms).toLocaleTimeString(X(l,'loc'),{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Istanbul'});
+const stamp=(ms,l=AL)=>new Date(ms).toLocaleString(X(l,'loc'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Istanbul'});
 const slotName=x=>`${dayName(x.day,AL,{day:'numeric',month:'short'})} ${x.time}`;
 const waUrl=(text,tel)=>`https://wa.me/${phone(tel)}?text=${encodeURIComponent(text)}`;
 let tt;function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)}
-const clock=(ms,l=AL)=>new Date(ms).toLocaleTimeString(X(l,'loc'),{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Istanbul'});
-const stamp=(ms,l=AL)=>new Date(ms).toLocaleString(X(l,'loc'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Istanbul'});
-// Süresi dolan talepleri sonuçlandırır
-function settle(){load();for(let i=0;i<99;i++){const x=st.tr.find(x=>isDue(st,x,Date.now()));if(!x)return;const t=pick(st,x),f=s=>s.tr.find(y=>y.id==x.id);if(t)mutate(s=>award(s,f(s),t),{note:`${L('Boş antrenman verildi','Free training given')}: ${slotName(x)}, ${teamName(t)}`});else edit(s=>Object.assign(f(s),{reqs:[],due:0}))}}
-addEventListener('storage',e=>{if(e.key==T.key){load();if(!document.activeElement?.matches('input'))render()}});
-setInterval(settle,20000);
 function render(){const f=document.activeElement?.id;draw();if(f)$(f)?.focus()}
+// Takım linki: #ITA.g… yalnızca görüntüler. Sorumlu linki: #ITA.k… kişiseldir.
+const linkOf=(t,rep)=>{const f=CREW[t]?CREW[t].f:'takim.html',u=new URL(f,location.href);if(LOCAL){u.search='deneme';if(!CREW[t])u.hash=t+(rep?'-sorumlu':'')}else u.hash=(CREW[t]?'':t)+'.'+(rep?st.kod[t]:ME.g);return u.href};
+const yonLink=k=>new URL('yonetim.html#k='+k,location.href).href;
+const doldur=s=>{const f=fresh();return{...f,...s,rules:{...f.rules,...s.rules}}};
 
-// Eski sayfaya bakılmasın: sekmeye her dönüşte veri yeniden okunur; sayfa 1 saatten eskiyse baştan yüklenir.
-// Yazılmakta olan bir giriş varsa (busy) yükleme, giriş bitene kadar bekler.
-let busy=()=>false;const BORN=Date.now(),OLD=36e5,typing=()=>{const a=document.activeElement;return busy()||!!a&&(a.matches('.box select')||a.tagName=='INPUT'&&a.type!='checkbox'&&a.value!==a.defaultValue)};
-function freshen(age=Date.now()-BORN){if(document.hidden)return'';if(typing())return'yazılıyor';if(age>=OLD){location.reload();return'yenilendi'}const v=JSON.stringify(st);load();if(JSON.stringify(st)!=v)render();return'güncel'}
+// --- Yönetim kaydı ---
+let Q=[],akis=false,tekrar;
+const kaydet=run=>{if(LOCAL){const s=depo.al('');st=s?doldur(s):fresh()}const o=run(st);if(LOCAL)depo.koy('',st);else{Q.push(run);gonder()}render();return o};
+function mutate(f,opt={}){const now=Date.now(),txt=opt.note&&clock(now)+' '+opt.note;return kaydet(s=>{const o=apply(s,f,{now,link:t=>linkOf(t),...opt});if(txt)note(s,txt,now);return o})}
+function edit(f,n){const now=Date.now(),txt=n&&clock(now)+' '+n;kaydet(s=>{f(s);if(txt)note(s,txt,now)})}
+const bol=s=>{const d={...s},o={},r={};for(const k of OZEL){o[k]=s[k];delete d[k]}for(const k of REH){r[k]=s[k];delete d[k]}return{d,o,r}};
+async function cek(){ // yönetimin gördüğü tam kayıt
+ const yd='durum/'+ME.g,yo='oda/'+ME.o,yr='rehber/'+ME.r,b=await belgeler([yd,yo,yr]);if(!b[yd]||!b[yo])throw Error('kayıt yok');
+ const s=doldur({...JSON.parse(b[yd].d.j),...JSON.parse(b[yo].d.j),...JSON.parse(b[yr].d.j)});return{s,b,yd,yo,yr,v:b[yd].d.v,ev:await olaylar(ME.g,s.m)}}
+async function yolla(B){
+ const s=B.s,p=bol(s),a=rnd(20),w=[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true)],eski=JSON.parse(B.b[B.yo].d.j).kod||{};
+ const R=t=>t=='ONAY'?'onay':t=='YON'?'yonetici':'takim';
+ for(const t in s.kod)if(s.kod[t]!=eski[t]){const o={t,rol:R(t),g:ME.g,o:R(t)=='takim'?'':ME.o,r:ME.r,a};w.push(yaz('kodlar/'+s.kod[t],{...o,aktif:true},{exists:false}));if(eski[t])w.push(yaz('kodlar/'+eski[t],{...o,aktif:false},{exists:true}))}
+ const r=JSON.stringify(p.r),dj=JSON.stringify(p.d);
+ w.push(yaz(B.yd,{j:dj,v:B.v+1,res:JSON.stringify(s.res),live:!!s.live,a},{updateTime:B.b[B.yd].u}),yaz(B.yo,{j:JSON.stringify(p.o),a},{updateTime:B.b[B.yo].u}));
+ if(r!=B.b[B.yr].d.j)w.push(yaz(B.yr,{j:r,a},{updateTime:B.b[B.yr].u}));
+ w.push(yaz('yedek/'+B.v%60,{j:JSON.stringify(s),v:B.v,a})); // son 60 kaydın yedeği
+ await api(':commit',{writes:w})}
+// Sıradaki değişiklikleri sunucudaki en güncel kaydın üstüne işler. Başkası aynı anda yazdıysa baştan dener.
+async function gonder(){
+ if(akis||LOCAL)return;akis=true;clearTimeout(tekrar);durumYaz();let hata=0;
+ try{for(let n=0;Q.length;n++){const k=Q.length,B=await cek();absorb(B.s,B.ev,Date.now(),t=>linkOf(t));
+   for(const f of Q.slice(0,k))try{f(B.s)}catch(e){console.warn('işlenemedi',e);toast(L('Bir değişiklik artık geçerli değil, kontrol edin.','One change no longer applies, please check.'))}
+   try{await yolla(B)}catch(e){let cakisma=['FAILED_PRECONDITION','ABORTED','ALREADY_EXISTS'].includes(e.kod);
+    // Kurallar çakışmayı da 403 ile bildirir: kayıt bu arada değiştiyse yetki sorunu değildir
+    if(e.http==403)cakisma=(await belgeler([B.yd]))[B.yd]?.u!=B.b[B.yd].u;
+    if(cakisma){if(n>25)throw Error('çok yoğun');await bekle(150+Math.random()*300*n);continue}throw e}
+   Q.splice(0,k);n=0;st=B.s;Q.forEach(f=>{try{f(st)}catch{}});kesik=0;depo.koy(':son',{s:st,at:Date.now()});if(!typing())render()}}
+ catch(e){hata=1;console.warn(e);if(e.http==403){Q=[];toast(L('Bu işlem için yetkiniz yok, kaydedilmedi.','You are not allowed to do this. Not saved.'));setTimeout(()=>guncelle(true))}else{tekrar=setTimeout(gonder,4000)}}
+ finally{akis=false;durumYaz(hata);if(Q.length&&!hata)gonder()}}
+function durumYaz(hata){const e=$('kayit');if(!e)return;e.className=Q.length?'bekliyor':'';e.textContent=LOCAL?'':Q.length?(hata?L('Bağlantı yok. Kaydedilmedi, tekrar deneniyor. Sayfayı kapatmayın.','No connection. Not saved yet, retrying. Keep this page open.'):L('Kaydediliyor…','Saving…')):kesik?L('Bağlantı yok. Son bilgi: ','No connection. Last data: ')+stamp(kesik):L('Kaydedildi, herkes görüyor.','Saved, visible to everyone.')}
+addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValue=''}});
+addEventListener('online',()=>{gonder();guncelle(true)});
+
+// --- Güncel bilgiyi alma ---
+const yonetimde=()=>ADMIN.includes(ME?.rol)&&!!$('kayit');
+let aliyor=false,sonAlim=0;
+async function guncelle(zorla){
+ if(LOCAL){const s=depo.al(''),v=JSON.stringify(st);if(s)st=doldur(s);const c=structuredClone(st);if(replay(c,[],Date.now()).length)kaydet(s=>absorb(s,[],Date.now(),t=>linkOf(t)));else if(JSON.stringify(st)!=v&&!typing())render();return}
+ if(aliyor||akis||Q.length||!ME||!zorla&&Date.now()-sonAlim<4000)return;aliyor=true;
+ try{let s;
+  if(yonetimde()){const B=await cek();if(Q.length||akis)return;const c=structuredClone(B.s);s=B.s;if(replay(c,B.ev,Date.now()).length)Q.push(()=>{}),setTimeout(gonder)}
+  else{const y=['durum/'+ME.g,...(ME.r?['rehber/'+ME.r]:[])],b=await belgeler(y);if(!b[y[0]])throw Error('kayıt yok');s=doldur({...JSON.parse(b[y[0]].d.j),...(ME.r&&b[y[1]]?JSON.parse(b[y[1]].d.j):{})});replay(s,await olaylar(ME.g,s.m),Date.now())}
+  sonAlim=Date.now();const v=JSON.stringify(st)+!!kesik;kesik=0;st=s;depo.koy(':son',{s,at:sonAlim});durumYaz();if(v!=JSON.stringify(s)+false&&!typing())render();return true}
+ catch(e){console.warn(e);const c=depo.al(':son');if(!kesik){kesik=c?.at||Date.now();if(!typing())render()}durumYaz();return false}
+ finally{aliyor=false}}
+// Takımın isteği. Sunucu saatiyle kaydedilir, sonuç guncelle() ile gelir.
+async function istek(t,tip,slot=0){
+ if(LOCAL){const now=Date.now();kaydet(s=>absorb(s,[{t,tip,slot,at:new Date(now).toISOString(),ms:now}],now,t=>linkOf(t)));return true}
+ const a=rnd(20);for(let n=0;n<3;n++)try{await api(':commit',{writes:[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true),yaz(`durum/${ME.g}/olay/${a}`,{t,tip,slot,a},{exists:false},true)]});await guncelle(true);return true}
+ catch(e){if(e.kod=='ALREADY_EXISTS'){await guncelle(true);return true}if(e.http==403)break;await bekle(700*(n+1))}
+ return false}
+
+// --- Giriş ---
+// Kişisel linkteki kodu tanır; link cihazda saklanır, adres çubuğunda kalmaz.
+async function giris(kod,yer){
+ const s=kod||depo.al(':'+yer);if(!s)return null;
+ try{const b=await belgeler(['kodlar/'+s]),k=b['kodlar/'+s]?.d;if(!k?.aktif){if(!kod||depo.al(':'+yer)==s){depo.sil(':'+yer);depo.sil(':ben'+yer)}return null}
+  const m={...k,kod:s};depo.koy(':'+yer,s);depo.koy(':ben'+yer,m);return m}
+ catch{const m=depo.al(':ben'+yer);return m?.kod==s?m:{hata:1}}}
+const sonKayit=()=>{const c=depo.al(':son');if(c){st=doldur(c.s);replay(st,[],Date.now())}return!!c};
+const kapi=(tr,en)=>{$('body').innerHTML=`<div class="box" style="color:var(--ink)"><b>${en}</b><p class="gap">${tr}</p><div class="row gap"><button class="go" onclick="location.reload()">Try again / Tekrar dene</button></div></div>`};
+
+// --- Eski sayfaya bakılmasın ---
+// Sekmeye her dönüşte bilgi yenilenir; sayfa 1 saatten eskiyse baştan yüklenir. Yarım giriş varsa bekler.
+const BORN=Date.now(),OLD=36e5,typing=()=>{const a=document.activeElement;return busy()||!!a&&(a.matches('.box select')||a.tagName=='INPUT'&&a.type!='checkbox'&&a.value!==a.defaultValue)};
+function freshen(age=Date.now()-BORN){if(document.hidden)return'';if(age>=OLD&&!typing()&&!Q.length&&navigator.onLine!==false){location.reload();return'yenilendi'}guncelle();return'güncel'}
 document.addEventListener('visibilitychange',()=>freshen());
 addEventListener('focus',()=>freshen());
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-setInterval(()=>{if(Date.now()-BORN>=OLD)freshen()},60000);
+let tur=0;setInterval(()=>{tur++;if(tur%(yonetimde()?1:3)==0)freshen()},20000);
+addEventListener('storage',e=>{if(LOCAL&&e.key==T.key)guncelle()});
+if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register(new URL('../sw.js',document.currentScript.src.replace(/ortak\/[^/]*$/,'ortak/'))).catch(()=>{});
