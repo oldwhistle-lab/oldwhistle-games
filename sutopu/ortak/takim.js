@@ -3,9 +3,12 @@ let team,rep=false,l='en',eng=false,confirmId=null;const x_=k=>X(l,k);
 try{const v=localStorage.getItem('sutopu-dil');eng=v?v=='en':!!document.body.dataset.crew}catch{}
 const today=()=>new Date(Date.now()+108e5).toISOString().slice(0,10);
 const rel=d=>{const n=Math.round((Date.parse(gunT(d))-Date.parse(today()))/864e5);return n==0?', '+x_('today'):n==1?', '+x_('tomorrow'):''};
-function evs(rs){let d=null;const tx=transfers(st,team);const now=Date.now();return rs.map(r=>{const h=r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'',x=r.tr&&st.tr.find(x=>x.id==r.tr);
+function evs(rs){let d=null;const tx=transfers(st,team);const now=Date.now();return rs.map(r=>{const h=r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'',x=r.tr&&st.tr.find(x=>x.id==r.tr);if(r.ekt)return h+ekSatir(r.ekt);
  const act=rep&&x&&!gecti(st,x,now)&&canCancel(st,x,team,now)?(confirmId==x.id?`<button class="go" data-cancel="${x.id}">${x_('sureC')}</button>`:`<button data-ask="${x.id}">${x_('cancel')}</button>`):'';
  return h+`<div class="ev"><strong>${r.time}</strong><div>${r.tr?`<b>${x_('train')} ${saatler(r)}</b>`:`<b>${x_('opp')}: ${oppName(st,r.opp,l)}</b>`}<span>${esc(poolName(st,r.pool,l))}${r.tr?(r.ok?'':', '+x_('draft')):`, ${gName(r.g,l)}, ${x_(r.cap?'blue':'white')}`}</span></div>${act}${trfLine(tx[r.k],r)}</div>`}).join('')}
+// Ek transfer satırı ve programın içine saatine göre yerleştirilmesi
+const ekSatir=x=>`<div class="ev"><strong>${x.time}</strong><div><b>${x_('trf')}</b><span>${esc(ekYol(x))}</span>${CREW[team]&&!(rep&&ME?.p)&&x.kim.includes('.')?`<span>${esc(kisiAdi(st,...x.kim.split('.')))}</span>`:''}${x.not?`<span>${esc(x.not)}</span>`:''}</div></div>`;
+const ekle_=(up,p)=>[...up,...(rep||CREW[team]?ekOf(st,team,p):[]).filter(x=>startOf(x.day,x.time)+36e5>Date.now()).map(x=>({ekt:x,k:'E'+x.id,day:x.day,time:x.time}))].sort((a,b)=>a.day-b.day||mins(a.time)-mins(b.time));
 const K_=()=>team+(CREW[team]&&rep&&ME?.p?'.'+ME.p:'');
 const trfLine=(x,r)=>x?`<div class="yol">${TK.filter(k=>x[k]).map(k=>{const g=gorAdi(st,gorKey(st,K_(),r,k));return`<b>${x[k]}</b><div>${x_(k)}${g?`<span>${esc(g)}</span>`:''}</div>`}).join('')}${x.stay?`<span class="tam">${x_('stay')}</span>`:''}${st.live?'':`<span class="tam">${x_('draft')}</span>`}</div>`:'';
 // Oynanan maçlar: iki takımın adı, skor, kazandı/kaybetti
@@ -15,7 +18,7 @@ const sonuclar=done=>done.length?`<h3>${x_('res')}</h3><div class="card">${done.
 const tablolar=gs=>`<h3>${x_('tab')}</h3>${gs.map(g=>tablo(g,l,team)).filter(Boolean).map(t=>`<div class="card">${t}</div>`).join('')}`;
 // Hakem ve delege: kişisel linkte yalnızca kendi maçları, genel sayfada bütün maçlar ve görevlileri
 const gorevYazi=r=>CREWS.map(t=>{const a=gorevli(st,r.id,t).map(p=>kisiAdi(st,t,p)).filter(Boolean);return a.length?`<span>${teamName(t,l)}: ${esc(a.join(', '))}</span>`:''}).join('');
-function crewEvs(rs){let d=0;const p=rep&&ME?.p,tx=p?kisiTx(st,team,p):{};return rs.map((r,i)=>(r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'')+`<div class="ev"><strong>${r.time}</strong><div><b>${pairName(st,r,l)||x_('tbd')}</b><span>${esc(poolName(st,r.pool,l))}, ${gName(r.g,l)}</span>${gorevYazi(r)}</div>${trfLine(tx[r.k],r)}</div>${!p&&rs[i+1]?.day!=r.day?servisYazi(r.day):''}`).join('')}
+function crewEvs(rs){let d=null;const p=rep&&ME?.p,tx=p?kisiTx(st,team,p):{};return rs.map((r,i)=>(r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'')+(r.ekt?ekSatir(r.ekt):`<div class="ev"><strong>${r.time}</strong><div><b>${pairName(st,r,l)||x_('tbd')}</b><span>${esc(poolName(st,r.pool,l))}, ${gName(r.g,l)}</span>${gorevYazi(r)}</div>${trfLine(tx[r.k],r)}</div>`)+(!p&&rs[i+1]?.day!=r.day?servisYazi(r.day):'')).join('')}
 // Genel sayfada günün alım saatleri ve kimlerin alınacağı
 // Son oynanan maçtan dönüş: skor girilince kaybolmaz, dönüş saatinden 2 saat sonrasına kadar durur
 const donusVar=(r,b)=>r&&b&&!M.some(m=>m.day>r.day&&st.res[m.id])&&Date.now()<startOf(r.day,b)+72e5,sonMac=rs=>rs.filter(r=>r.id&&st.res[r.id]).at(-1);
@@ -27,7 +30,7 @@ const chk=()=>`<p class="small gap">${x_('chk')} ${clock(sonAlim||BORN,l)}</p>`;
 const okunmadi=()=>(st.msgAt[CREW[team]&&ME?.p?team+'.'+ME.p:team]||0)>(st.seen[team]?.[ME?.p||'']||0);
 const kim=()=>rep&&ME?.ad?`<p class="small"><b>${esc(ME.ad)}</b></p>`:'';
 const uyari=()=>kesik?`<div class="ack" role="status">${x_('off')} ${stamp(kesik,l)}</div>`:'';
-function drawCrew(){const p=rep&&ME?.p||'',tr=l=='tr',all=rows(st,team,null,p),up=all.filter(r=>!st.res[r.id]),done=rows(st,team).filter(r=>st.res[r.id]).reverse(),msg=okunmadi();
+function drawCrew(){const p=rep&&ME?.p||'',tr=l=='tr',all=rows(st,team,null,p),up=ekle_(all.filter(r=>!st.res[r.id]),p),done=rows(st,team).filter(r=>st.res[r.id]).reverse(),msg=okunmadi();
  $('body').innerHTML=uyari()+`<h2>${teamName(team,l)}</h2>${kim()}<p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${otelOf(st,K_())?`<p class="small">${esc(otelOf(st,K_()))}</p>`:''}`
  +(rep&&msg?`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`:'')
  +(p?donus(all,kisiTx(st,team,p)):donusGenel())+(p?`<h3>${tr?'Görevli olduğunuz maçlar':'Your matches'}</h3>${up.length?`<div class="card">${crewEvs(up)}</div>`:`<p class="small">${tr?'Bir sonraki göreviniz seçilince burada görünecek.':'Your next assignment will appear here once it is set.'}</p>`}`:up.length?`<h3>${x_('conf')}</h3><div class="card">${crewEvs(up)}</div>`:'')+staffCard()
@@ -39,7 +42,7 @@ function draw(){if(!team)return LOCAL?secim():0;
  document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;$('langs').hidden=own=='en';$('langs').textContent=DIL[l=='en'?own:'en'].name;$('ttl').textContent=x_('cup');tarih();$('trial').textContent=DEMO?'DEMO':DENEME?'TEST / DENEME':x_('trial');
  if(CREW[team])return drawCrew();
  const now=Date.now(),all=rows(st,team),over=r=>r.id?st.res[r.id]:startOf(r.day,r.time)+r.dur*6e4<now||slotStart(r)>now&&gecti(st,r,now);
- const up=all.filter(r=>!over(r)),done=all.filter(r=>r.id&&st.res[r.id]),msg=okunmadi(),gf=groupFinish(st,team),fp=finalPlace(st,team),q=goesFinal(st,team);
+ const up=ekle_(all.filter(r=>!over(r))),done=all.filter(r=>r.id&&st.res[r.id]),msg=okunmadi(),gf=groupFinish(st,team),fp=finalPlace(st,team),q=goesFinal(st,team);
  let h=uyari()+`<h2>${teamName(team,l)}</h2>${kim()}<p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`;
  if(rep&&msg)h+=`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`;
  for(const x of st.tr.filter(x=>rep&&x.free&&x.from==team&&!gecti(st,x,now)))h+=`<div class="ack row"><span>${dayName(x.day,l)} ${x.time}, ${x_('train')}: ${x_('mine')}</span><button data-undo="${x.id}">${x_('undo')}</button></div>`;

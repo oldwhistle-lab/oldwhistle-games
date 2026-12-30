@@ -81,3 +81,43 @@ a.tour{text-decoration:none}
 
 p.small+.box{margin-top:12px!important}.row.gap+.blok{margin-top:16px}
 @media(min-width:641px){#sekme{display:grid;grid-template-columns:1fr 1fr}}
+
+/* v18: yönetim ekranı, önce telefon */
+.yon header{padding-top:8px;padding-bottom:8px}.yon header .head{flex-wrap:nowrap;gap:12px}.yon h1{font-size:22px}.yon header a{font-size:14px;display:inline-block;padding:4px 0}.yon header #alang{padding:6px 12px;font-size:14px;flex:none}.yon .lanes{height:6px}.yon .trial{font-size:13px;padding:4px 12px}.yon main{padding-top:10px;max-width:792px}.yon #kayit:not(:empty){max-width:792px;font-size:13px;font-weight:500}.yon header{padding-left:max(16px,calc((100vw - 760px)/2));padding-right:max(16px,calc((100vw - 760px)/2))}
+.yon #sekme{display:block;margin:0 0 16px}.gruplar,.alts{display:flex}.gruplar{border-bottom:2px solid var(--line)}
+.yon #sekme button{flex:1 1 auto;justify-content:center;min-height:44px;font-size:16px;white-space:nowrap}
+.yon .gruplar button{padding:8px 4px;color:var(--soft);border-bottom:4px solid transparent;margin-bottom:-2px}.yon .gruplar button[aria-current]{color:var(--ink);border-color:var(--sec)}
+.yon .alts{background:var(--field);border-radius:0 0 8px 8px;padding:4px}.yon .alts button{font-size:15px;font-weight:500;padding:6px 8px;border:0;border-radius:6px}.yon .alts button[aria-current]{background:var(--bg);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.say{background:var(--ball);color:#062b3b;border-radius:10px;font-size:13px;line-height:20px;min-width:20px;padding:0 6px;margin-left:6px;text-align:center}
+.bh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.yon .secim{flex-wrap:nowrap;gap:0;border:1px solid var(--pool);border-radius:8px;overflow:hidden;margin:0 0 16px}.yon .secim button{flex:1 1 auto;justify-content:center;border:0;border-radius:0;padding:6px 8px;font-size:15px;line-height:1.2;text-align:center}.yon .secim button+button{border-left:1px solid var(--line)}.yon .secim .eksik{width:16px;height:16px;font-size:12px;margin-left:4px;flex:none}.yon .secim :focus-visible{outline-offset:-3px}
+.yon .serit{margin:0 0 8px}.yon .gunbas{display:block;font-size:28px;min-height:0;margin:16px 0 12px}
+.yon h3{margin:28px 0 10px}
+.kart-m{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0 0 14px}.kart-m .mbas{margin:0 0 10px;font-size:16px}.kart-m .mbas b{font-size:18px;font-weight:600}.kart-m .mbas span{font-size:15px}
+.tabela{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.tk{display:grid;justify-items:center;gap:5px;text-align:center;font-size:18px;font-weight:600;line-height:1.2}.tk .maybe{font-size:15px}.orta{display:flex;align-items:center;gap:8px}.orta i{font-style:normal;color:var(--soft);font-size:22px}.orta b{font:700 36px/1 "Barlow Semi Condensed",Barlow,sans-serif;min-width:40px;text-align:center}
+.w0 .tk:last-child,.w1 .tk:first-child{font-weight:400}.w0 .orta b:last-child,.w1 .orta b:first-child{font-weight:600;color:var(--soft)}
+.yon .orta input{width:58px;min-height:54px;font:700 28px/1 "Barlow Semi Condensed",Barlow,sans-serif;padding:4px;border-width:2px;border-radius:8px}.pens{margin-top:10px}.pens>b{text-align:center;font-weight:600}.yon .pens input{min-height:44px;font-size:22px}
+.orta input::-webkit-inner-spin-button,.orta input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.orta input{-moz-appearance:textfield;appearance:textfield}
+.pent{text-align:center;font-size:15px;margin-top:10px}.alt{display:flex;justify-content:center;align-items:center;gap:4px;margin:6px 0 -8px;font-size:15px;color:var(--soft)}
+.sade{border:0;background:none;color:var(--sec);padding:8px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.onaya{flex:1 1 200px;justify-content:center}form:valid .onaya{background:var(--ball);border-color:var(--ball);color:#062b3b}
+.bos{padding:14px 0;color:var(--soft)}.tamam{font-weight:600;margin:0 0 14px}
+.bilgi{margin:0 0 12px}.bilgi summary{color:var(--soft);font-size:15px;cursor:pointer;padding:10px 0;min-height:44px}.bilgi p{font-size:15px;color:var(--soft);max-width:65ch;padding-bottom:6px}.yon details>summary{cursor:pointer}
+.okbar{margin:0 0 14px}.okbar summary{padding:8px 0;font-weight:600}.okbar>.row{justify-content:space-between}
+.liste{border-top:1px solid var(--line)}.liste .slot{border-top:0;border-bottom:1px solid var(--line);grid-template-columns:60px minmax(0,1fr) auto}.liste .slot>.row{gap:4px}.liste .slot b{font-size:17px}
+.ekle{margin:0 0 14px}.trform{margin:0 0 14px}.trform>.small{grid-column:1/-1}
+.yon .blok{border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 14px}.yon .blok.ilk{margin-top:0}.yon .trv{border:0;padding:14px 0 0}.takimsec{margin-bottom:14px}.takimsec select,.adl select{width:100%}
+.yon .panel{border:0;padding:0;margin:0}.yon .panel .kisi:first-child{border-top:0;padding-top:0}.yon .panel h3:first-child{margin-top:4px}
+.adim{list-style:none;counter-reset:a;margin:16px 0;padding:0;display:grid;gap:14px}.adim li{counter-increment:a;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.adim li::before{content:counter(a);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--field);font-weight:700}.adim li>*{min-width:0}
+.dosya{position:relative;overflow:hidden}.dosya input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.dosya:focus-within{outline:3px solid var(--ball);outline-offset:2px;box-shadow:0 0 0 2px #062b3b}
+.exh,.exu{border-radius:8px;padding:12px 14px;margin:0 0 14px;background:var(--field)}.exh>b{color:var(--red)}.exh ul,.exu ul,.exl{list-style:none;margin:6px 0 0;padding:0}.exl{margin-bottom:18px}.exh li,.exu li,.exl li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:480px){.yon .liste .slot>.row{grid-column:auto}.yon .liste .slot>.row:has(button+button){grid-column:2/-1}.yon .form{grid-template-columns:1fr 1fr}.yon .form.wide{grid-template-columns:1fr}.yon header #sub{display:none}}
+@media(max-width:400px){.yon #sekme button{font-size:15px}.yon .alts button{padding:6px 5px}.yon .secim button{font-size:14px;padding:6px 5px}}
+.yon #sekme .alts button{border:0;font-weight:500}.yon #sekme .alts button[aria-current]{border:0;font-weight:600}
+.liste .slot .row{margin-left:-8px}.liste .slot>.sade{margin-right:-8px}
+.yon .item{padding:18px 0}.yon main h2{margin:26px 0 8px}.yon main .item h2{margin-top:0}.yon .bh{margin:0!important}.yon .item details{margin:4px 0 8px}.yon .item summary{padding:8px 0}
+@media(max-width:400px){.kart-m{padding:12px 12px 14px}.tabela{gap:8px}.tabela .tk{font-size:16.5px}.tabela .orta{gap:6px}.yon .orta input{width:52px}}
+.trform .tam{grid-column:1/-1}
+.panel>p+.tamam{margin-top:12px}
+.ack+.card{margin-top:14px}

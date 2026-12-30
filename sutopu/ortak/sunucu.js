@@ -1,8 +1,8 @@
 // Ortak veritabanı (Firestore, REST). Ek kütüphane yok. Kesintide son bilgi ekranda kalır, kayıtlar sırada bekler.
 // durum/{g}: takım linkiyle görülen program; ekip/{c}: hakem ve delege bilgisi; oda/{o}: yönetimin özel kaydı; rehber/{r}: transfer kişileri; olay: takımların istekleri.
-const OZEL=['pend','msgs','notes','onay','yon','mgr','kod','harita','grupla','bil','bekle','ozet','sir','oto','davet','elle','oteller'],REH=['drv','adm','gor','gelis','gidis'];
+const OZEL=['pend','msgs','notes','onay','yon','mgr','kod','harita','grupla','bil','bekle','ozet','sir','oto','davet','elle','oteller','trD'],REH=['drv','adm','gor','gelis','gidis','trT'];
 // Kaydı parçalara ayırır (bol) ve birleştirir (birles). Hakem ve delegenin adı, görevi, oteli ve saatleri takım linkinin açtığı kayda yazılmaz.
-const EKIP=['crAd','eskiAd','gorev'],BOS='{}';
+const EKIP=['crAd','eskiAd','gorev','trC'],BOS='{}';
 function bol(s){s.gorAd=Object.fromEntries(Object.entries(s.gor).filter(([k])=>k!='-').map(([k,p])=>[k,p.map(x=>x.name).filter(Boolean).join(', ')]));s.crAd=Object.fromEntries(CREWS.map(t=>[t,Object.fromEntries(s.mgr[t].map(p=>[p.id,p.name]))]));
  const d={...s},o={},r={},e={},tO=new Set(TEAMS.map(t=>otelKey(s.hotel[t]||''))),ay=(k,ek)=>{const g=Object.entries(s[k]||{});d[k]=Object.fromEntries(g.filter(([a])=>!ek(a)));e[k]=Object.fromEntries(g.filter(([a])=>ek(a)))};
  for(const k of OZEL){o[k]=s[k];delete d[k]}for(const k of REH){r[k]=s[k];delete d[k]}for(const k of EKIP){e[k]=s[k];delete d[k]}

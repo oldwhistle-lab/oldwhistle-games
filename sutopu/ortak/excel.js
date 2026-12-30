@@ -1,0 +1,68 @@
+// Excel (.xlsx) okuma ve yazma, ek kütüphane yok. Dosya yalnızca bu tarayıcıda açılır, hiçbir yere gönderilmez.
+const CRC=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?3988292384^n>>>1:n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=CRC[(c^x)&255]^c>>>8;return~c>>>0};
+function zipYap(ds){const E=new TextEncoder,out=[],mer=[];let yer=0;
+ const bas=(imza,x)=>{const v=new DataView(new ArrayBuffer(x.reduce((n,[b])=>n+b,4)));v.setUint32(0,imza,true);let i=4;for(const[b,d]of x){b==2?v.setUint16(i,d,true):v.setUint32(i,d,true);i+=b}return new Uint8Array(v.buffer)};
+ for(const[ad,yazi]of ds){const n=E.encode(ad),b=E.encode(yazi),c=crc(b),o=[[2,20],[2,2048],[2,0],[2,0],[2,23597],[4,c],[4,b.length],[4,b.length],[2,n.length],[2,0]],h=bas(0x04034b50,o);out.push(h,n,b);mer.push(bas(0x02014b50,[[2,20],...o,[2,0],[2,0],[2,0],[4,0],[4,yer]]),n);yer+=h.length+n.length+b.length}
+ const m=mer.reduce((n,x)=>n+x.length,0);return new Blob([...out,...mer,bas(0x06054b50,[[2,0],[2,0],[2,ds.length],[2,ds.length],[4,m],[4,yer],[2,0]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+async function zipOku(buf){const v=new DataView(buf),u=new Uint8Array(buf),D=new TextDecoder,out={};let i=u.length-22;while(i>=0&&v.getUint32(i,true)!=0x06054b50)i--;if(i<0)throw Error('zip');
+ let p=v.getUint32(i+16,true),top=0;for(let n=v.getUint16(i+10,true);n--;){if(v.getUint32(p,true)!=0x02014b50)throw Error('zip');const tur=v.getUint16(p+10,true),boy=v.getUint32(p+20,true),nb=v.getUint16(p+28,true),yer=v.getUint32(p+42,true),ad=D.decode(u.subarray(p+46,p+46+nb));p+=46+nb+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  if(!/^xl\/(workbook\.xml|sharedStrings\.xml|_rels\/workbook\.xml\.rels|worksheets\/[^/]+\.xml)$/.test(ad))continue;
+  const b=yer+30+v.getUint16(yer+26,true)+v.getUint16(yer+28,true),ham=u.subarray(b,b+boy);let r=ham;
+  if(tur==8)r=new Uint8Array(await new Response(new Blob([ham]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(tur)throw Error('zip');
+  if((top+=r.length)>4e7)throw Error('zip');out[ad]=D.decode(r)}
+ return out}
+const xmlOku=s=>{const d=new DOMParser().parseFromString(s,'text/xml');if(d.getElementsByTagName('parsererror').length)throw Error('xml');return d},etk=(d,a)=>[...d.getElementsByTagNameNS('*',a)];
+const metin=x=>etk(x,'t').filter(t=>t.parentNode.localName!='rPh').map(t=>t.textContent).join('');
+// Sayfalar: [{ad, satir:[{no, h:['A sütunu', …]}]}]
+async function xlsxOku(buf){const z=await zipOku(buf);if(!z['xl/workbook.xml'])throw Error('xlsx');
+ const ort=z['xl/sharedStrings.xml']?etk(xmlOku(z['xl/sharedStrings.xml']),'si').map(metin):[],rel=Object.fromEntries(etk(xmlOku(z['xl/_rels/workbook.xml.rels']),'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target').replace(/^\/?(xl\/)?/,'xl/')]));
+ return etk(xmlOku(z['xl/workbook.xml']),'sheet').filter(s=>!/hidden/i.test(s.getAttribute('state')||'')).map(s=>{const yol=rel[[...s.attributes].find(a=>a.localName=='id'&&a.prefix)?.value],d=yol&&z[yol];let no=0;
+  return{ad:s.getAttribute('name')||'',satir:d?etk(xmlOku(d),'row').map(r=>{no=+r.getAttribute('r')||no+1;const h=[];let k=-1;
+   for(const c of etk(r,'c')){const a=(c.getAttribute('r')||'').replace(/\d/g,'');k=a?[...a].reduce((n,x)=>n*26+x.charCodeAt(0)-64,0)-1:k+1;if(k>50)continue;const t=c.getAttribute('t'),v=etk(c,'v')[0]?.textContent??'';
+    h[k]=(t=='s'?ort[+v]??'':t=='inlineStr'?metin(c):t=='e'?'':t||!/e/i.test(v)?v:String(Math.round(+v))).trim()}
+   return{no,h:Array.from(h,x=>x||'')}}):[]}})}
+// sayfalar: [{ad, bas, en, satir, liste:{sütun:[…]}}]. Bütün hücreler yazı biçiminde: telefonun başındaki + ve 0 kaybolmaz
+function xlsxYap(sayfalar){const X_=s=>String(s??'').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt(0)+';').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''),B='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',N='http://schemas.openxmlformats.org/',S=N+'spreadsheetml/2006/main',R=N+'officeDocument/2006/relationships',kol=i=>String.fromCharCode(65+i),
+ sat=(h,i,st_)=>`<row r="${i}">${h.map((x,k)=>x===''||x==null?'':`<c r="${kol(k)}${i}" s="${st_}" t="inlineStr"><is><t xml:space="preserve">${X_(x)}</t></is></c>`).join('')}</row>`;
+ const listeler=[],don=sayfalar.map(s=>Object.entries(s.liste||{}).filter(([,l])=>l.length).map(([k,l])=>{listeler.push(l);const c=kol(listeler.length-1);return`<dataValidation type="list" allowBlank="1" showErrorMessage="0" sqref="${kol(+k)}2:${kol(+k)}200"><formula1>Listeler!$${c}$1:$${c}$${l.length}</formula1></dataValidation>`}));
+ const uz=Math.max(0,...listeler.map(l=>l.length)),hep=[...sayfalar.map((s,i)=>({ad:s.ad,x:`<sheetViews><sheetView workbookViewId="0"${i?'':' tabSelected="1"'}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.en.map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" style="2" customWidth="1"/>`).join('')}</cols><sheetData>${sat(s.bas,1,1)}${s.satir.map((h,j)=>sat(h,j+2,2)).join('')}</sheetData>${don[i].length?`<dataValidations count="${don[i].length}">${don[i].join('')}</dataValidations>`:''}`})),...(uz?[{ad:'Listeler',gizli:1,x:`<sheetData>${Array.from({length:uz},(_,j)=>sat(listeler.map(l=>l[j]),j+1,2)).join('')}</sheetData>`}]:[])];
+ const T_='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ return zipYap([['[Content_Types].xml',B+`<Types xmlns="${N}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T_}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${T_}styles+xml"/>${hep.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${T_}worksheet+xml"/>`).join('')}</Types>`],
+ ['_rels/.rels',B+`<Relationships xmlns="${N}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+ ['xl/workbook.xml',B+`<workbook xmlns="${S}" xmlns:r="${R}"><sheets>${hep.map((s,i)=>`<sheet name="${X_(s.ad)}" sheetId="${i+1}"${s.gizli?' state="hidden"':''} r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+ ['xl/_rels/workbook.xml.rels',B+`<Relationships xmlns="${N}package/2006/relationships">${hep.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${hep.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+ ['xl/styles.xml',B+`<styleSheet xmlns="${S}"><fonts count="2"><font><sz val="12"/><name val="Calibri"/></font><font><b/><sz val="12"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF005673"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+ ...hep.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,B+`<worksheet xmlns="${S}">${s.x}</worksheet>`])])}
+
+// --- Kişi listesi: takım yetkilisi, mihmandar, hakem, delege, görevli ---
+const sade_=s=>String(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/\s+/g,' ').trim();
+const EXS=()=>({takim:L('Takımlar','Teams'),REF:L('Hakemler','Referees'),DEL:L('Delegeler','Delegates'),gor:L('Görevliler','Staff')}),EXR=()=>[L('Yetkili','Manager'),L('Mihmandar','Liaison')];
+// Örnek dosya boş değildir: kayıtlı kişiler içinde gelir, aynı dosya düzeltilip yeniden yüklenebilir
+function exYap(s){const S=EXS(),[Y,H]=EXR(),ad=L('Ad soyad','Full name'),tel=L('Telefon','Phone'),ot=L('Otel','Hotel'),hs=oteller(s),ys=gorYer(s),crew=t=>({ad:S[t],bas:[ad,tel,ot],en:[30,22,34],satir:s.mgr[t].map(p=>[p.name,p.tel,s.hotel[t+'.'+p.id]||'']),liste:{2:hs}});
+ return xlsxYap([{ad:S.takim,bas:[L('Takım','Team'),L('Görev','Role'),ad,tel],en:[18,16,30,22],liste:{0:TEAMS.map(t=>teamName(t)),1:EXR()},satir:TEAMS.flatMap(t=>[...Array.from({length:ENFAZLA},(_,i)=>{const p=s.mgr[t][i];return[teamName(t),Y,p?.name||'',p?.tel||'']}),[teamName(t),H,s.drv[t]?.name||'',s.drv[t]?.tel||'']])},crew('REF'),crew('DEL'),
+ {ad:S.gor,bas:[ad,tel,L('Görevi','Role'),L('Yeri','Location')],en:[30,22,44,34],liste:{3:ys.map(y=>y[1])},satir:Object.entries(s.gor).flatMap(([k,ps])=>ps.map(p=>[p.name,p.tel,p.gorev||'',ys.find(y=>y[0]==k)?.[1]||'']))}])}
+// Dosyadaki satırları kişilere çevirir, eksikleri satır numarasıyla yazar
+function exCoz(s,sayfalar){const out=[],atla=[],TR=[['takim',/takim|team/],['REF',/hakem|refere/],['DEL',/delege|delegate/],['gor',/gorevli|staff/]],takim=x=>{const n=sade_(x);return TEAMS.find(t=>n==t.toLowerCase()||Object.keys(DIL).some(l=>sade_(teamName(t,l))==n))};
+ for(const sf of sayfalar){const tur=TR.find(([,r])=>r.test(sade_(sf.ad)))?.[0],bi=tur?sf.satir.slice(0,10).findIndex(r=>r.h.some(x=>/^(ad|isim|name|full name)/.test(sade_(x)))&&r.h.some(x=>/tel|phone|gsm|cep/.test(sade_(x)))):-1;
+  if(bi<0){if(sf.satir.some(r=>r.h.some(Boolean)))atla.push(sf.ad);continue}
+  const B=sf.satir[bi].h.map(sade_),K=r=>B.findIndex(x=>r.test(x)),k={t:K(/^(takim|team|ulke|country)/),g:K(/^(gorev|role|rol)/),ad:K(/^(ad|isim|name|full name)/),tel:K(/tel|phone|gsm|cep/),o:K(/otel|hotel/),y:K(/^(yer|location|konum)/)};
+  for(const r of sf.satir.slice(bi+1)){const v=x=>x<0?'':(r.h[x]||'').trim(),name=v(k.ad).replace(/\s+/g,' ').slice(0,60),tel=v(k.tel).slice(0,24);if(!name&&!tel)continue;
+   const x={tur,name,tel,yer_:`${sf.ad}, ${L(`${r.no}. satır`,`row ${r.no}`)}`,hata:[],uyari:[]};out.push(x);
+   if(!name)x.hata.push(L('ad yok','name missing'));if(!tel)x.hata.push(L('telefon yok','phone missing'));else if(!phone(tel))x.hata.push(L('telefon hatalı, ülke koduyla yazın','invalid phone, use the country code'));
+   if(tur=='takim'){x.t=takim(v(k.t));if(!x.t)x.hata.push(v(k.t)?L(`“${v(k.t)}” takımı bulunamadı`,`team “${v(k.t)}” not found`):L('takım yazılmamış','team missing'));x.tur=/mihmandar|liaison/.test(sade_(v(k.g)))?'drv':'mgr';if(v(k.g)&&x.tur=='mgr'&&!/yetkili|manager/.test(sade_(v(k.g))))x.hata.push(L(`“${v(k.g)}” görevi tanınmadı`,`role “${v(k.g)}” not recognised`))}
+   else if(tur=='gor'){x.gorev=v(k.g).slice(0,120);if(v(k.y)){x.yer=gorYer(s).find(y=>sade_(y[1])==sade_(v(k.y)))?.[0];if(!x.yer)x.uyari.push(L(`“${v(k.y)}” yeri listede yok, yer boş bırakılır`,`location “${v(k.y)}” is not listed and is left empty`))}}
+   else{x.t=tur;x.tur='mgr';if(v(k.o)){x.otel=oteller(s).find(h=>sade_(h)==sade_(v(k.o)));if(!x.otel)x.uyari.push(L(`“${v(k.o)}” oteli listede yok, önce Konaklama’dan ekleyin`,`hotel “${v(k.o)}” is not listed, add it under Accommodation first`))}}}}
+ const say=new Map;for(const x of out){if(!phone(x.tel)&&!x.name)continue;const g=x.tur+(x.t||'');for(const a of[phone(x.tel)&&g+phone(x.tel),x.name&&g+sade_(x.name)])if(a){if(say.has(a)&&say.get(a)!=x)x.hata.push(L(`${say.get(a).yer_} ile aynı kişi`,`same person as ${say.get(a).yer_}`));else say.set(a,x)}}
+ out.forEach(x=>x.hata=[...new Set(x.hata)]);return{satir:out,atla}}
+// Hangi satır yeni, hangisi değişecek: önce telefona, sonra ada bakar. Kimseyi silmez, boş hücre eski bilgiyi silmez.
+function exPlan(s,satir){const kul=new Set,grup=x=>x.tur=='drv'?(s.drv[x.t]?.name?[{...s.drv[x.t],id:'drv',k:x.t}]:[]):x.tur=='gor'?Object.entries(s.gor).flatMap(([k,ps])=>ps.map(p=>({...p,k}))):s.mgr[x.t].map(p=>({...p,k:x.t})),is=satir.filter(x=>!x.hata.length),bul=new Map;
+ for(const f of[(p,x)=>phone(p.tel)==phone(x.tel),(p,x)=>sade_(p.name)==sade_(x.name)])for(const x of is)if(!bul.has(x)){const p=grup(x).find(p=>!kul.has(x.tur+p.k+'.'+p.id)&&f(p,x));if(p){kul.add(x.tur+p.k+'.'+p.id);bul.set(x,p)}}
+ const n={};return is.map(x=>{let p=bul.get(x);const fark=[];if(!p&&x.tur=='drv'&&s.drv[x.t]?.name)p=grup(x)[0];
+  if(p){if(p.name!=x.name)fark.push(p.name+' → '+x.name);if(phone(p.tel)!=phone(x.tel))fark.push(p.tel+' → '+x.tel);if(x.gorev&&x.gorev!=(p.gorev||''))fark.push(x.gorev);if(x.yer&&x.yer!=p.k)fark.push(gorYer(s).find(y=>y[0]==x.yer)[1]);if(x.otel&&CREW[x.t]&&otelOf(s,x.t+'.'+p.id)!=x.otel)fark.push(x.otel)}
+  let hata='';if(!p&&x.tur=='mgr'&&!CREW[x.t]){n[x.t]=(n[x.t]??s.mgr[x.t].length)+1;if(n[x.t]>ENFAZLA)hata=L(`${teamName(x.t)} için en fazla ${ENFAZLA} yetkili olabilir`,`at most ${ENFAZLA} managers for ${teamName(x.t)}`)}
+  return{x,p,fark,hata,durum:hata?'hata':!p?'yeni':fark.length?'degis':'ayni'}})}
+function exUygula(s,satir,kod){for(const{x,p,durum}of exPlan(s,satir)){if(durum=='hata'||durum=='ayni')continue;const v={name:x.name,tel:x.tel};
+  if(x.tur=='drv')s.drv[x.t]=v;
+  else if(x.tur=='gor'){if(x.gorev)v.gorev=x.gorev;const yer=x.yer||p?.k||'-';if(p&&p.k==yer)Object.assign(s.gor[yer].find(q=>q.id==p.id),v);else{if(p)s.gor[p.k]=s.gor[p.k].filter(q=>q.id!=p.id);(s.gor[yer]??=[]).push({gorev:p?.gorev||'',...v,id:'p'+ ++s.n})}}
+  else{let id=p?.id;if(p)Object.assign(s.mgr[x.t].find(q=>q.id==id),v);else{id='p'+ ++s.n;s.mgr[x.t].push({id,...v});s.kod[x.t+'.'+id]=kod[satir.indexOf(x)]}
+   if(x.otel&&otelOf(s,x.t+'.'+id)!=x.otel){s.oteller=oteller(s);s.hotel[x.t+'.'+id]=x.otel}}}}
