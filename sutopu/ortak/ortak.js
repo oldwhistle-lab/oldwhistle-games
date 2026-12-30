@@ -50,7 +50,7 @@ async function gonder(){
    Q.splice(0,k);n=0;st=B.s;Q.forEach(f=>{try{f(st)}catch{}});kesik=0;depo.koy(':son',{s:st,at:Date.now()});if(!typing())render()}}
  catch(e){hata=1;console.warn(e);if(e.http==403){Q=[];toast(L('Bu işlem için yetkiniz yok, kaydedilmedi.','You are not allowed to do this. Not saved.'));setTimeout(()=>guncelle(true))}else{tekrar=setTimeout(gonder,4000)}}
  finally{akis=false;durumYaz(hata);if(Q.length&&!hata)gonder()}}
-function durumYaz(hata){const e=$('kayit');if(!e)return;e.className=Q.length?'bekliyor':'';e.textContent=LOCAL?'':Q.length?(hata?L('Bağlantı yok. Kaydedilmedi, tekrar deneniyor. Sayfayı kapatmayın.','No connection. Not saved yet, retrying. Keep this page open.'):L('Kaydediliyor…','Saving…')):kesik?L('Bağlantı yok. Son bilgi: ','No connection. Last data: ')+stamp(kesik):L('Kaydedildi, herkes görüyor.','Saved, visible to everyone.')}
+function durumYaz(hata){const e=$('kayit');if(!e)return;e.className=Q.length?'bekliyor':'';e.textContent=LOCAL||!ME?'':Q.length?(hata?L('Bağlantı yok. Kaydedilmedi, tekrar deneniyor. Sayfayı kapatmayın.','No connection. Not saved yet, retrying. Keep this page open.'):L('Kaydediliyor…','Saving…')):kesik?L('Bağlantı yok. Son bilgi: ','No connection. Last data: ')+stamp(kesik):L('Kaydedildi, herkes görüyor.','Saved, visible to everyone.')}
 addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValue=''}});
 addEventListener('online',()=>{gonder();guncelle(true)});
 
@@ -81,7 +81,7 @@ async function giris(kod,yer){
   const m={...k,kod:s};depo.koy(':'+yer,s);depo.koy(':ben'+yer,m);return m}
  catch{const m=depo.al(':ben'+yer);return m?.kod==s?m:{hata:1}}}
 const sonKayit=()=>{const c=depo.al(':son');if(c){st=doldur(c.s);replay(st,[],Date.now())}return!!c};
-const kapi=(tr,en)=>{$('body').innerHTML=`<div class="box" style="color:var(--ink)"><b>${en}</b><p class="gap">${tr}</p><div class="row gap"><button class="go" onclick="location.reload()">Try again / Tekrar dene</button></div></div>`};
+const kapi=(tr,en,ek='')=>{$('body').innerHTML=`<div class="box" style="color:var(--ink)"><b>${en}</b><p class="gap">${tr}</p><div class="row gap"><button class="go" onclick="location.reload()">Try again / Tekrar dene</button></div>${ek}</div>`};
 
 // --- Eski sayfaya bakılmasın ---
 // Sekmeye her dönüşte bilgi yenilenir; sayfa 1 saatten eskiyse baştan yüklenir. Yarım giriş varsa bekler.

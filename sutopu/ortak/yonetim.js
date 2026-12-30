@@ -165,6 +165,7 @@ document.addEventListener('change',e=>{const el=e.target,f=el.dataset.trf;if(el.
  if(f&&el.value){const[k,t]=f.split(':'),v=el.value,c=el.dataset.f;setTimeout(()=>toast(L(`Kaydedildi. `,`Saved. `)+count(mutate(s=>{const r=rows(s,t).find(r=>r.k==k),o=s.trf[f];s.trf[f]={...(o?.at==r.time?o:{}),at:r.time,[c]:v}},{setup:true,note:`${teamName(t)} ${L('transferi değişti','transfer changed')}: ${X(AL,c)} ${v}`}).length)))}
  const n=e.target.dataset.lang;if(n)edit(s=>s.msgs.find(m=>m.n==n).l=e.target.value)});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset;
+ if('giris'in f){let u;try{u=new URL($('gl').value.trim())}catch{}if(!u||u.origin!=location.origin||u.pathname!=location.pathname||!/^#k=\w{10,}$/.test(u.hash))return $('gh').textContent=L('Bu bir yönetim giriş linki değil.','This is not an admin login link.');const ayni=u.search==location.search;location.href=u.href;if(ayni)location.reload();return}
  if(f.score){const id=+f.score,x=ui.draft[id]||st.res[id]||{},ok=v=>v!=null&&/^\d{1,2}$/.test(String(v)),r={h:+x.h,a:+x.a},E=s=>$('err'+id).textContent=s;
   if(!ok(x.h)||!ok(x.a))return E(L(`İki takımın golünü de girin.`,`Enter goals for both teams.`));
   if(r.h==r.a){if(!ok(x.ph)||!ok(x.pa)||+x.ph==+x.pa)return E(L(`Beraberlikte penaltı sonucunu girin, eşit olamaz.`,`After a draw, enter the shootout result. It cannot be equal.`));r.ph=+x.ph;r.pa=+x.pa}
@@ -188,7 +189,7 @@ addEventListener('hashchange',()=>{if(/^#k=/.test(location.hash))location.reload
  if(LOCAL){ME={rol:'sahip'};const s=depo.al('');if(s)st=doldur(s)}
  else{const m=location.hash.match(/^#k=(\w{10,})$/),k=await giris(m?.[1],'yonetim');
   if(k?.hata)return kapi('Bağlantı kurulamadı.','Could not connect.');
-  if(!k||!ADMIN.includes(k.rol))return kapi('Yönetim ekranı, size gönderilen kişisel giriş linkiyle açılır.','The admin page opens with your personal login link.');
+  if(!k||!ADMIN.includes(k.rol))return kapi('Yönetim ekranı, size gönderilen kişisel giriş linkiyle açılır.','The admin page opens with your personal login link.',`<form class="form wide gap" data-giris><label>${L('Giriş linkinizi buraya yapıştırın','Paste your login link here')}<input id="gl" autocomplete="off" required></label><div class="row"><button class="go">${L('Giriş yap','Log in')}</button><a class="btn" href="./${DENEME?'?deneme':''}">${L('Herkese açık sayfa','Public page')}</a><span class="err" id="gh" role="alert"></span></div></form>`);
   if(m&&depo.al(':yonetim')==k.kod)history.replaceState(null,'','#skor');
   ME=k;const c=sonKayit();if(!await guncelle(true)&&!c){ME=null;return kapi('Kayıt alınamadı. İnternetinizi kontrol edin.','Could not load the data. Check your connection.')}}
  ui.day=nx()||6;route();durumYaz();guncelle()})();
