@@ -12,11 +12,11 @@ const slotName=x=>`${dayName(x.day,AL,{day:'numeric',month:'short'})} ${x.time}`
 const waUrl=(text,tel)=>`https://wa.me/${phone(tel)}?text=${encodeURIComponent(text)}`;
 let tt;function toast(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',6000)}
 // Çizimden sonra klavye odağı aynı düğmeye döner; düğme kalktıysa bölümün başlığına gider
-function render(){const a=document.activeElement,v=a&&a!=document.body?a.id?'#'+CSS.escape(a.id):a.tagName.toLowerCase()+[...a.attributes].filter(x=>x.name.startsWith('data-')&&x.name!='data-sure'||x.name=='href').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''):'';draw();
+function render(){if(kapandi)return;const a=document.activeElement,v=a&&a!=document.body?a.id?'#'+CSS.escape(a.id):a.tagName.toLowerCase()+[...a.attributes].filter(x=>x.name.startsWith('data-')&&x.name!='data-sure'||x.name=='href').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''):'';draw();
  for(const r of document.querySelectorAll('.days')){const b=r.querySelector('[aria-pressed=true]');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2}
  if(!v||a.isConnected)return;let e=/[#[]/.test(v)&&document.querySelector(v);if(!e){e=document.querySelector('#body h2');if(e)e.tabIndex=-1}e?.focus({preventScroll:true})}
 // Takım linki: #ITA.g… yalnızca görüntüler. Sorumlu linki: #ITA.k… kişiseldir.
-const linkOf=(t,p)=>{const f=CREW[t]?CREW[t].f:'takim.html',u=new URL(f,location.href);if(LOCAL){u.search=EK;u.hash=(CREW[t]?'':t)+(p?'-'+p:'')}else{if(DENEME)u.search='deneme';u.hash=(CREW[t]?'':t)+'.'+(p?st.kod[t+'.'+p]:ME.g)}return u.href};
+const linkOf=(t,p)=>{const f=CREW[t]?CREW[t].f:'takim.html',u=new URL(f,location.href);if(LOCAL){u.search=EK;u.hash=(CREW[t]?'':t)+(p?'-'+p:'')}else{if(DENEME)u.search='deneme';u.hash=(CREW[t]?'':t)+'.'+(p?st.kod[t+'.'+p]:CREW[t]?SIR?.c:ME.g)}return u.href};
 const yonLink=k=>new URL(`yonetim.html${EK}#k=${k}`,location.href).href;
 const doldur=s=>{const f=fresh();return{...f,...s,rules:{...f.rules,...s.rules},mgr:{...f.mgr,...s.mgr}}};
 
@@ -25,23 +25,34 @@ let Q=[],akis=false,tekrar;
 const kaydet=run=>{if(LOCAL){const s=depo.al('');st=s?doldur(s):DEMO?st:fresh()}const o=run(st);if(LOCAL)depo.koy('',st);else{Q.push(run);gonder()}render();return o};
 function mutate(f,opt={}){const now=Date.now(),txt=opt.note&&clock(now)+' '+opt.note;return kaydet(s=>{const o=apply(s,f,{now,link:t=>linkOf(t),...opt});if(txt)note(s,txt,now);return o})}
 function edit(f,n){const now=Date.now(),txt=n&&clock(now)+' '+n;kaydet(s=>{f(s);if(txt)note(s,txt,now)})}
-const bol=s=>{s.gorAd=Object.fromEntries(Object.entries(s.gor).map(([k,p])=>[k,p.name||'']));s.crAd=Object.fromEntries(CREWS.map(t=>[t,Object.fromEntries(s.mgr[t].map(p=>[p.id,p.name]))]));const d={...s},o={},r={};for(const k of OZEL){o[k]=s[k];delete d[k]}for(const k of REH){r[k]=s[k];delete d[k]}return{d,o,r}};
+const kapali=()=>Object.assign(Error('link kapalı'),{kapali:1});
+let SIR=null; // {r,c}: rehber ve ekip kayıtlarının güncel kodları; yönetim kaydında durur, biri silinince değişir
 async function cek(){ // yönetimin gördüğü tam kayıt
- const yd='durum/'+ME.g,yo='oda/'+ME.o,yr='rehber/'+ME.r,b=await belgeler([yd,yo,yr]);if(!b[yd]||!b[yo])throw Error('kayıt yok');
- const s=doldur({...JSON.parse(b[yd].d.j),...JSON.parse(b[yo].d.j),...JSON.parse(b[yr].d.j)});return{s,b,yd,yo,yr,v:b[yd].d.v,ev:await olaylar(ME.g,s.m)}}
+ const yd='durum/'+ME.g,yk='kodlar/'+ME.kod;let b={};
+ for(let i=0;;i++){const yo='oda/'+ME.o;Object.assign(b,await belgeler([yd,yo,yk,...(SIR?['rehber/'+SIR.r,'ekip/'+SIR.c]:[])]));
+  const k=b[yk]?.d;if(!k?.aktif)throw kapali();if(k.o!=ME.o&&i<3){ME.o=k.o;depo.koy(':benyonetim',ME);continue}
+  if(!b[yd]||!b[yo])throw Error('kayıt yok');const O=JSON.parse(b[yo].d.j);if(!O.sir)throw Error('kayıt eski');SIR=O.sir;const yr='rehber/'+SIR.r,ye='ekip/'+SIR.c;
+  if((!b[yr]||!b[ye])&&i<3)continue;
+  const s=doldur(birles(JSON.parse(b[yd].d.j),O,JSON.parse(b[yr].d.j),JSON.parse(b[ye].d.j)));return{s,b,yd,yo,yr,ye,v:b[yd].d.v,ev:await olaylar(ME.g,s.m)}}}
 async function yolla(B){
- const s=B.s,p=bol(s),a=rnd(20),w=[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true)],eO=JSON.parse(B.b[B.yo].d.j),eski=eO.kod||{};
- // Kişi eklenince linki açılır, silinince veya yenilenince eskisi kapanır
- const R=t=>t=='ONAY'?'onay':t=='YON'?'yonetici':'takim',kd=(o,k)=>{const[t,q='']=k.split('.');return{t,p:q,ad:((k=='ONAY'?o.onay:k=='YON'?o.yon:o.mgr?.[t]?.find?.(x=>x.id==q))||{}).name||''}};
- for(const k of new Set([...Object.keys(s.kod),...Object.keys(eski)])){const y=kd(s,k),e=kd(eO,k),rol=R(k),o={rol,g:ME.g,o:rol=='takim'?'':ME.o,r:ME.r,acik:rol=='takim'?'':ME.acik||'',a};
-  if(s.kod[k]&&(s.kod[k]!=eski[k]||y.ad!=e.ad))w.push(yaz('kodlar/'+s.kod[k],{...y,...o,aktif:true},{exists:s.kod[k]==eski[k]}));
-  if(eski[k]&&eski[k]!=s.kod[k])w.push(yaz('kodlar/'+eski[k],{...e,...o,aktif:false},{exists:true}))}
- const r=JSON.stringify(p.r),dj=JSON.stringify(p.d);
- w.push(yaz(B.yd,{j:dj,v:B.v+1,res:JSON.stringify(s.res),live:!!s.live,a},{updateTime:B.b[B.yd].u}),yaz(B.yo,{j:JSON.stringify(p.o),a},{updateTime:B.b[B.yo].u}));
- if(r!=B.b[B.yr].d.j)w.push(yaz(B.yr,{j:r,a},{updateTime:B.b[B.yr].u}));
- if(ME.acik){const eD=JSON.parse(B.b[B.yd].d.j);if(acikJ(eD)!=acikJ(s)||JSON.stringify(eD.res)!=JSON.stringify(s.res))w.push(yaz('acik/'+ME.acik,{j:acikJ(s),res:JSON.stringify(s.res),at:s.at||0,a},{exists:true}))}
- w.push(yaz('yedek/'+(DENEME?'d':'')+B.v%60,{j:JSON.stringify(s),v:B.v,a})); // son 60 kaydın yedeği
- await api(':commit',{writes:w})}
+ const s=B.s,a=rnd(20),w=[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true)],eski=JSON.parse(B.b[B.yo].d.j).kod||{},eO=JSON.parse(B.b[B.yo].d.j),yon=k=>k=='ONAY'||k=='YON';
+ // Bir link kapanırsa o kişinin bildiği kodlar da değişir: rehber her zaman, hakem kaydı hakem, delege veya yönetici kapanınca, yönetim kaydı yönetici kapanınca
+ const kapanan=Object.keys(eski).filter(k=>eski[k]!=s.kod[k]),e0=eO.sir,oda0=ME.o;let oda=oda0,sir=e0;
+ if(kapanan.length)sir={r:'r'+rnd(),c:kapanan.some(k=>yon(k)||CREW[k.split('.')[0]])?'c'+rnd():e0.c};
+ if(kapanan.some(yon))oda='o'+rnd();
+ if(sir.c!=e0.c)s.msgs=JSON.parse(JSON.stringify(s.msgs).split(e0.c).join(sir.c));s.sir=sir;
+ const p=bol(s),R=k=>k=='ONAY'?'onay':k=='YON'?'yonetici':'takim',ad=(x,k,t,q)=>((k=='ONAY'?x.onay:k=='YON'?x.yon:x.mgr?.[t]?.find?.(z=>z.id==q))||{}).name||'';
+ for(const k of new Set([...Object.keys(s.kod),...Object.keys(eski)])){const[t,q='']=k.split('.'),rol=R(k),tk=rol=='takim';
+  if(s.kod[k]&&(s.kod[k]!=eski[k]||ad(s,k,t,q)!=ad(eO,k,t,q)||tk&&(sir.r!=e0.r||CREW[t]&&sir.c!=e0.c)||!tk&&oda!=oda0))w.push(yaz('kodlar/'+s.kod[k],{t,p:q,ad:ad(s,k,t,q),rol,g:ME.g,o:tk?'':oda,r:tk?sir.r:'',c:CREW[t]?sir.c:'',acik:tk?'':ME.acik||'',a,aktif:true},{exists:s.kod[k]==eski[k]}));
+  if(eski[k]&&eski[k]!=s.kod[k])w.push(yaz('kodlar/'+eski[k],{t:'',p:'',ad:'',rol,g:ME.g,o:'',r:'',c:'',acik:'',a,aktif:false},{exists:true}))}
+ const J=JSON.stringify;w.push(yaz(B.yd,{j:J(p.d),v:B.v+1,res:J(s.res),live:!!s.live,a},{updateTime:B.b[B.yd].u}));
+ const parca=(tip,e,y,j,ek)=>{const E='/'+e;if(e==y){if(tip=='oda'||j!=B.b[tip+E].d.j)w.push(yaz(tip+E,{j,...ek,a},{updateTime:B.b[tip+E].u}))}else w.push(yaz(tip+'/'+y,{j,...ek,a},{exists:false}),yaz(tip+E,{j:BOS,...ek,a},{updateTime:B.b[tip+E].u}))};
+ parca('rehber',e0.r,sir.r,J(p.r),{g:ME.g});parca('ekip',e0.c,sir.c,J(p.e),{g:ME.g});parca('oda',oda0,oda,J(p.o),{g:ME.g,sema:2});
+ if(oda!=oda0)w.push(yaz('kodlar/'+ME.kod,{...B.b['kodlar/'+ME.kod].d,o:oda,a},{exists:true}));
+ if(ME.acik){const eD=JSON.parse(B.b[B.yd].d.j);if(acikJ(eD)!=acikJ(s)||J(eD.res)!=J(s.res))w.push(yaz('acik/'+ME.acik,{j:acikJ(s),res:J(s.res),at:s.at||0,a},{exists:true}))}
+ w.push(yaz('yedek/'+(DENEME?'d':'')+B.v%60,{j:J(s),v:B.v,a})); // son 60 kaydın yedeği
+ await api(':commit',{writes:w});SIR=sir;if(oda!=oda0){ME.o=oda;depo.koy(':benyonetim',ME)}
+ if(sir.c!=e0.c)toast(L('Genel hakem ve delege linki yenilendi. Yenisi Sayfalar sekmesinde.','The general referee and delegate link was renewed. Find it under Pages.'))}
 // Sıradaki değişiklikleri sunucudaki en güncel kaydın üstüne işler. Başkası aynı anda yazdıysa baştan dener.
 async function gonder(){
  if(akis||LOCAL)return;akis=true;clearTimeout(tekrar);durumYaz();let hata=0;
@@ -52,7 +63,7 @@ async function gonder(){
     if(e.http==403)cakisma=(await belgeler([B.yd]))[B.yd]?.u!=B.b[B.yd].u;
     if(cakisma){if(n>25)throw Error('çok yoğun');await bekle(150+Math.random()*300*n);continue}throw e}
    Q.splice(0,k);n=0;st=B.s;Q.forEach(f=>{try{f(st)}catch{}});kesik=0;depo.koy(':son',{s:st,at:Date.now()});if(!typing())render()}}
- catch(e){hata=1;console.warn(e);if(e.http==403){Q=[];toast(L('Bu işlem için yetkiniz yok, kaydedilmedi.','You are not allowed to do this. Not saved.'));setTimeout(()=>guncelle(true))}else{tekrar=setTimeout(gonder,4000)}}
+ catch(e){hata=1;console.warn(e);if(e.kapali){Q=[];return linkKapandi()}if(e.http==403){Q=[];toast(L('Bu işlem için yetkiniz yok, kaydedilmedi.','You are not allowed to do this. Not saved.'));setTimeout(()=>guncelle(true))}else{tekrar=setTimeout(gonder,4000)}}
  finally{akis=false;durumYaz(hata);if(Q.length&&!hata)gonder()}}
 function durumYaz(hata){const e=$('kayit');if(!e)return;e.className=Q.length?'bekliyor':'';e.textContent=LOCAL||!ME?'':Q.length?(hata?L('Bağlantı yok. Kaydedilmedi, tekrar deneniyor. Sayfayı kapatmayın.','No connection. Not saved yet, retrying. Keep this page open.'):L('Kaydediliyor…','Saving…')):kesik?L('Bağlantı yok. Son bilgi: ','No connection. Last data: ')+stamp(kesik):Object.keys(st.pend||{}).length?L('Kaydedildi. Onay bekleyen skor var, henüz yayında değil.','Saved. A score is waiting for approval and is not public yet.'):L('Kaydedildi.','Saved.')}
 addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValue=''}});
@@ -61,14 +72,23 @@ addEventListener('online',()=>{gonder();guncelle(true)});
 // --- Güncel bilgiyi alma ---
 const yonetimde=()=>ADMIN.includes(ME?.rol)&&!!$('kayit');
 let aliyor=false,sonAlim=0;
+// Takım, hakem ve delege sayfası: linkin açık olup olmadığına her seferinde bakar, kodlar değiştiyse yenisini kullanır
+async function takimCek(){const crew=!!document.body.dataset.crew;let b;
+ for(let i=0;;i++){const yk=ME.kod&&'kodlar/'+ME.kod,ye=crew&&ME.c&&'ekip/'+ME.c;b=await belgeler([ME.g&&'durum/'+ME.g,yk,ME.r&&'rehber/'+ME.r,ye].filter(Boolean));
+  if(yk){const k=b[yk]?.d;if(!k?.aktif)throw kapali();if((k.r!=ME.r||(k.c||'')!=(ME.c||''))&&i<3){Object.assign(ME,{r:k.r,c:k.c||''});depo.koy(':ben'+team,ME);if(crew)depo.koy(':c',ME.c);continue}}
+  if(crew){const e=b[ye];if(!e||e.d.j==BOS){if(ME.kod)throw Error('kayıt yok');throw kapali()}if(!ME.g){ME.g=e.d.g;continue}}
+  const d=b['durum/'+ME.g];if(!d)throw Error('kayıt yok');
+  const s=doldur(birles(JSON.parse(d.d.j),{},ME.r&&b['rehber/'+ME.r]?JSON.parse(b['rehber/'+ME.r].d.j):{},crew?JSON.parse(b[ye].d.j):{}));replay(s,await olaylar(ME.g,s.m),Date.now());return s}}
+// Linki kapatılan kişinin tarayıcısındaki kopya da silinir
+let kapandi=false;function linkKapandi(){if(kapandi)return;kapandi=true;const yer=yonetimde()?'yonetim':team;for(const k of[':'+yer,':ben'+yer,':son',':c'])depo.sil(k);const gen=ME?.kod&&yer!='yonetim'&&!document.body.dataset.crew;ME=null;st=fresh();if(gen)return location.reload();kapi('Bu link artık geçerli değil. Lütfen organizasyondan yeni link isteyin.','This link is no longer valid. Please ask the organisers for a new one.')}
 async function guncelle(zorla){
  if(LOCAL){const s=depo.al(''),v=JSON.stringify(st);if(s)st=doldur(s);const c=structuredClone(st);if(replay(c,[],Date.now()).length)kaydet(s=>absorb(s,[],Date.now(),t=>linkOf(t)));else if(JSON.stringify(st)!=v&&!typing())render();return}
  if(aliyor||akis||Q.length||!ME||!zorla&&Date.now()-sonAlim<3000)return;aliyor=true;
  try{let s;
   if(yonetimde()){const B=await cek();if(Q.length||akis)return;const c=structuredClone(B.s);s=B.s;if(replay(c,B.ev,Date.now()).length)Q.push(()=>{}),setTimeout(gonder)}
-  else{const y=['durum/'+ME.g,...(ME.r?['rehber/'+ME.r]:[])],b=await belgeler(y);if(!b[y[0]])throw Error('kayıt yok');s=doldur({...JSON.parse(b[y[0]].d.j),...(ME.r&&b[y[1]]?JSON.parse(b[y[1]].d.j):{})});replay(s,await olaylar(ME.g,s.m),Date.now())}
+  else s=await takimCek();
   sonAlim=Date.now();const v=JSON.stringify(st)+!!kesik;kesik=0;st=s;depo.koy(':son',{s,at:sonAlim});durumYaz();if(v!=JSON.stringify(s)+false&&!typing())render();return true}
- catch(e){console.warn(e);const c=depo.al(':son');if(!kesik){kesik=c?.at||Date.now();if(!typing())render()}durumYaz();return false}
+ catch(e){console.warn(e);if(e.kapali){linkKapandi();return true}const c=depo.al(':son');if(!kesik){kesik=c?.at||Date.now();if(!typing())render()}durumYaz();return false}
  finally{aliyor=false}}
 // Takımın isteği. Sunucu saatiyle kaydedilir, sonuç guncelle() ile gelir.
 async function istek(t,tip,slot=0){
@@ -90,7 +110,7 @@ const kapi=(tr,en,ek='')=>{$('body').innerHTML=`<div class="box" style="color:va
 // --- Eski sayfaya bakılmasın ---
 // Sekmeye her dönüşte bilgi yenilenir; sayfa 1 saatten eskiyse baştan yüklenir. Yarım giriş varsa bekler.
 const BORN=Date.now(),OLD=36e5,typing=()=>{const a=document.activeElement;return busy()||!!a&&(a.matches('.box select')||a.tagName=='INPUT'&&a.type!='checkbox'&&a.value!==a.defaultValue)};
-function freshen(age=Date.now()-BORN){if(document.hidden)return'';if(age>=OLD&&!typing()&&!Q.length&&navigator.onLine!==false){location.reload();return'yenilendi'}guncelle();return'güncel'}
+function freshen(age=Date.now()-BORN){if(kapandi||document.hidden)return'';if(age>=OLD&&!typing()&&!Q.length&&navigator.onLine!==false){location.reload();return'yenilendi'}guncelle();return'güncel'}
 document.addEventListener('visibilitychange',()=>freshen());
 addEventListener('focus',()=>freshen());
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
@@ -103,7 +123,7 @@ if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWor
 
 // Demo verisi: kişiler, süreler, görevler ve ilk 16 skor. Numaralar kurgu için ayrılmış aralıktandır, kimseye ait değildir.
 function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;const ki=name=>({name,tel:'+1 202 555 0'+n++});
- s.onay=ki(L('Demo Onaylayan','Demo Approver'));s.yon=ki(L('Demo İkinci Yönetici','Demo Second Admin'));s.adm=ki(L('Demo Transfer Sorumlusu','Demo Head of Transfers'));
+ s.onay=ki(L('Demo Onaylayan','Demo Approver'));s.yon=ki(L('Demo İkinci Yönetici','Demo Second Admin'));ALL.forEach(t=>s.hotel[t]=CREW[t]?L('Bosphorus Demo Otel','Bosphorus Demo Hotel'):L('Marmara Demo Otel','Marmara Demo Hotel'));s.adm=ki(L('Demo Transfer Sorumlusu','Demo Head of Transfers'));
  for(const[k,ad]of gorYer(s))s.gor[k]=ki(k[0]=='o'?ad.split(' ')[0]+L(' Otel Görevlisi',' Hotel Contact'):ad+L(' Görevlisi',' Contact'));
  TEAMS.forEach((t,i)=>{for(let k=1;k<=1+i%3;k++)s.mgr[t].push({id:'p'+ ++s.n,...ki(teamName(t)+L(' Yetkili ',' Manager ')+k)});s.trv[t]=[30]});
  for(const[t,m,ad]of[['REF',10,L('Demo Hakem ','Demo Referee ')],['DEL',5,L('Demo Delege ','Demo Delegate ')]]){for(let k=1;k<=m;k++)s.mgr[t].push({id:'p'+ ++s.n,...ki(ad+k)});s.trv[t]=[20]}

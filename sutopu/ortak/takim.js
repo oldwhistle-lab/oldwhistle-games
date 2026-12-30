@@ -66,15 +66,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 async function route(){
  const c=document.body.dataset.crew,h=location.hash.slice(1);confirmId=null;
  if(LOCAL){const m=h.match(/^([A-Z]{3})?(?:-(\w+))?$/),s=depo.al('');if(s)st=doldur(s);team=c||(m&&T.teams[m[1]]?m[1]:null);rep=!!(team&&m?.[2]);ME={rol:'takim',t:team,p:m?.[2]||'',ad:st.mgr[team]?.find(p=>p.id==m?.[2])?.name};render();return guncelle()}
- const m=h.match(/^([A-Z]{3})?\.([gk]\w{10,})$/);team=c||(m&&T.teams[m[1]]?m[1]:null)||depo.al(':takim');
+ const m=h.match(/^([A-Z]{3})?\.([gkc]\w{10,})$/);team=c||(m&&T.teams[m[1]]?m[1]:null)||depo.al(':takim');
  if(!team)return kapi('Bu sayfa, size gönderilen kişisel linkle açılır.','Open this page with the link that was sent to you.');
- l=eng||CREW[team]?'en':OWN[team];const kod=m?.[2][0]=='k'?m[2]:null,g=m?.[2][0]=='g'?m[2]:depo.al(':g');
- if(sonKayit()&&(g||kod)){const b=depo.al(':ben'+team);ME=b&&(!DENEME||b.kod==kod)?b:{g};rep=!!ME.kod;render()}
+ l=eng||CREW[team]?'en':OWN[team];const kod=m?.[2][0]=='k'?m[2]:null,G=c?'c':'g',g=m?.[2][0]==G?m[2]:depo.al(':'+G);
+ if(sonKayit()&&(g||kod)){const b=depo.al(':ben'+team);ME=b&&(!DENEME||b.kod==kod)?b:{[G]:g};rep=!!ME.kod;render()}
  let k=DENEME&&!kod?null:await giris(kod,team);if(k?.hata)k=depo.al(':ben'+team);if(k&&k.t!=team)k=null;
  if(!k&&!g)return kapi('Bu link artık geçerli değil. Lütfen organizasyondan yeni link isteyin.','This link is no longer valid. Please ask the organisers for a new one.');
- ME=k||{g};rep=!!k;depo.koy(':g',ME.g);if(!c)depo.koy(':takim',team);
- if(DENEME){if(!await guncelle(true)&&!depo.al(':son'))return kapi('Program alınamadı.','Could not load the schedule.');return render()}
- const yeni='#'+(c?'':team)+'.'+ME.g;if((!k||depo.al(':'+team)==k.kod)&&location.hash!=yeni)history.replaceState(null,'',yeni);
- if(!await guncelle(true)&&!depo.al(':son'))return kapi('Program alınamadı. İnternetinizi kontrol edin.','Could not load the schedule. Check your connection.');
+ ME=k||{[G]:g};rep=!!k;depo.koy(':'+G,ME[G]);if(!c)depo.koy(':takim',team);
+ if(DENEME){if(!await guncelle(true)&&!depo.al(':son'))return kapandi||kapi('Program alınamadı.','Could not load the schedule.');return render()}
+ const yeni='#'+(c?'':team)+'.'+ME[G];if((!k||depo.al(':'+team)==k.kod)&&location.hash!=yeni)history.replaceState(null,'',yeni);
+ if(!await guncelle(true)&&!depo.al(':son'))return kapandi||kapi('Program alınamadı. İnternetinizi kontrol edin.','Could not load the schedule. Check your connection.');
  render()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
