@@ -16,7 +16,11 @@ const tablolar=gs=>`<h3>${x_('tab')}</h3>${gs.map(g=>tablo(g,l,team)).filter(Boo
 const gorevYazi=r=>CREWS.map(t=>{const a=gorevli(st,r.id,t).map(p=>kisiAdi(st,t,p)).filter(Boolean);return a.length?`<span>${teamName(t,l)}: ${esc(a.join(', '))}</span>`:''}).join('');
 function crewEvs(rs){let d=0;const p=rep&&ME?.p,tx=p?kisiTx(st,team,p):{};return rs.map((r,i)=>(r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'')+`<div class="ev"><strong>${r.time}</strong><div><b>${pairName(st,r,l)||x_('tbd')}</b><span>${esc(poolName(st,r.pool,l))}, ${gName(r.g,l)}</span>${gorevYazi(r)}</div>${trfLine(tx[r.k],r)}</div>${!p&&rs[i+1]?.day!=r.day?servisYazi(r.day):''}`).join('')}
 // Genel sayfada günün alım saatleri ve kimlerin alınacağı
-function servisYazi(d){const xs=servis(st,[team],d);return xs.length?`<div class="ev"><div class="yol">${[['out','arr'],['back','home']].flatMap(([a,b])=>tur(xs,a,b).map(g=>`<b>${g[0][a]||g[0][b]}</b><div>${x_(g[0][a]?a:b)}<span>${g.map(x=>esc(x.ad)).join(', ')}</span></div>`)).join('')}</div></div>`:''}
+// Son oynanan maçtan dönüş: skor girilince kaybolmaz, dönüş saatinden 2 saat sonrasına kadar durur
+const donusVar=(r,b)=>r&&b&&!M.some(m=>m.day>r.day&&st.res[m.id])&&Date.now()<startOf(r.day,b)+72e5,sonMac=rs=>rs.filter(r=>r.id&&st.res[r.id]).at(-1);
+function donus(rs,tx){const r=sonMac(rs),x=tx[r?.k];return donusVar(r,x?.back)?`<div class="card"><b>${x_('back')}</b><div class="day">${dayName(r.day,l)}${rel(r.day)}</div><div class="ev">${trfLine({back:x.back,home:x.home},r)}</div></div>`:''}
+function donusGenel(){const r=sonMac(rows(st,team));return r&&!M.some(m=>m.day==r.day&&!st.res[m.id])&&servis(st,[team],r.day).some(x=>donusVar(r,x.back))?`<div class="card"><b>${x_('back')}</b><div class="day">${dayName(r.day,l)}${rel(r.day)}</div>${servisYazi(r.day,[['back','home']])}</div>`:''}
+function servisYazi(d,yon=[['out','arr'],['back','home']]){const xs=servis(st,[team],d);return xs.length?`<div class="ev"><div class="yol">${yon.flatMap(([a,b])=>tur(xs,a,b).map(g=>`<b>${g[0][a]||g[0][b]}</b><div>${x_(g[0][a]?a:b)}<span>${g.map(x=>esc(x.ad)).join(', ')}</span></div>`)).join('')}</div></div>`:''}
 const staffCard=()=>!st.own[team]&&staff(st,team).length?`<div class="card">${staff(st,team).map(p=>`<div class="ev staff"><div><b>${esc(p.name)}</b><span>${x_(p.k)}</span></div>${p.tel?`<div class="row"><a class="btn" href="tel:+${p.tel}">${x_('call')}</a><a class="btn" href="https://wa.me/${p.tel}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}</div>`).join('')}</div>`:'';
 const chk=()=>`<p class="small gap">${x_('chk')} ${clock(sonAlim||BORN,l)}</p>`;
 const okunmadi=()=>(st.msgAt[CREW[team]&&ME?.p?team+'.'+ME.p:team]||0)>(st.seen[team]?.[ME?.p||'']||0);
@@ -25,17 +29,20 @@ const uyari=()=>kesik?`<div class="ack" role="status">${x_('off')} ${stamp(kesik
 function drawCrew(){const p=rep&&ME?.p||'',tr=l=='tr',all=rows(st,team,null,p),up=all.filter(r=>!st.res[r.id]),done=rows(st,team).filter(r=>st.res[r.id]).reverse(),msg=okunmadi();
  $('body').innerHTML=uyari()+`<h2>${teamName(team,l)}</h2>${kim()}<p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`
  +(rep&&msg?`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`:'')
- +(p?`<h3>${tr?'Görevli olduğunuz maçlar':'Your matches'}</h3>${up.length?`<div class="card">${crewEvs(up)}</div>`:`<p class="small">${tr?'Bir sonraki göreviniz seçilince burada görünecek.':'Your next assignment will appear here once it is set.'}</p>`}`:up.length?`<h3>${x_('conf')}</h3><div class="card">${crewEvs(up)}</div>`:'')+staffCard()
+ +(p?donus(all,kisiTx(st,team,p)):donusGenel())+(p?`<h3>${tr?'Görevli olduğunuz maçlar':'Your matches'}</h3>${up.length?`<div class="card">${crewEvs(up)}</div>`:`<p class="small">${tr?'Bir sonraki göreviniz seçilince burada görünecek.':'Your next assignment will appear here once it is set.'}</p>`}`:up.length?`<h3>${x_('conf')}</h3><div class="card">${crewEvs(up)}</div>`:'')+staffCard()
  +tablolar([...Object.keys(T.second),...Object.keys(T.groups)])+sonuclar(done)+chk()}
-const secim=()=>{$('body').innerHTML=`<h2 style="font-size:28px">Choose your team</h2><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}">${teamName(t,OWN[t])}</a>`).join('')}</div>${DEMO?`<h3>Team manager pages</h3><p class="small">Can cancel and request training.</p><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}-${st.mgr[t][0]?.id}">${esc(st.mgr[t][0]?.name||'')}</a>`).join('')}</div>`:''}`};
+const tarih=()=>{const p=document.querySelector('header p');if(p)p.textContent=new Intl.DateTimeFormat(X(l,'loc'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).formatRange(new Date('2027-01-11T12:00Z'),new Date('2027-01-16T12:00Z'))+', İstanbul'};
+const secim=()=>{$('trial').textContent=DEMO?'DEMO':x_('trial');$('ttl').textContent=x_('cup');$('langs').hidden=true;$('body').innerHTML=`<h2 style="font-size:28px">Choose your team</h2><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}">${teamName(t,OWN[t])}</a>`).join('')}</div>${DEMO?`<h3>Team manager pages</h3><p class="small">Can cancel and request training.</p><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}-${st.mgr[t][0]?.id}">${esc(st.mgr[t][0]?.name||'')}</a>`).join('')}</div>`:''}`};
 function draw(){if(!team)return LOCAL?secim():0;
  const own=CREW[team]?'tr':team?OWN[team]:'en';l=eng?'en':own;
- document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;$('langs').hidden=own=='en';$('langs').textContent=DIL[l=='en'?own:'en'].name;$('ttl').textContent=x_('cup');$('trial').textContent=DEMO?'DEMO':DENEME?'TEST / DENEME':x_('trial');
+ document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;$('langs').hidden=own=='en';$('langs').textContent=DIL[l=='en'?own:'en'].name;$('ttl').textContent=x_('cup');tarih();$('trial').textContent=DEMO?'DEMO':DENEME?'TEST / DENEME':x_('trial');
  if(CREW[team])return drawCrew();
  const now=Date.now(),all=rows(st,team),over=r=>r.id?st.res[r.id]:startOf(r.day,r.time)+r.dur*6e4<now||slotStart(r)>now&&gecti(st,r,now);
  const up=all.filter(r=>!over(r)),done=all.filter(r=>r.id&&st.res[r.id]),msg=okunmadi(),gf=groupFinish(st,team),fp=finalPlace(st,team),q=goesFinal(st,team);
  let h=uyari()+`<h2>${teamName(team,l)}</h2>${kim()}<p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`;
  if(rep&&msg)h+=`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`;
+ for(const x of st.tr.filter(x=>rep&&x.free&&x.from==team&&!gecti(st,x,now)))h+=`<div class="ack row"><span>${dayName(x.day,l)} ${x.time}, ${x_('train')}: ${x_('mine')}</span><button data-undo="${x.id}">${x_('undo')}</button></div>`;
+ h+=donus(all,transfers(st,team));
  if(fp)h+=`<div class="card next" style="margin-top:20px"><b>${x_('place')}: ${fp}</b>${q==null?'':`<div class="pad">${x_(q?'yes':'no')}</div>`}</div>`;
  else if(gf)h+=`<p class="fin">${x_('fin')[gf-1]}</p>`;
  if(up.length)h+=`<h3>${x_(gf?'prog':'conf')}</h3><div class="card">${evs(up)}</div>`;

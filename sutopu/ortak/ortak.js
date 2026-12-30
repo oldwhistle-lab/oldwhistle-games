@@ -10,8 +10,11 @@ const clock=(ms,l=AL)=>new Date(ms).toLocaleTimeString(X(l,'loc'),{hour:'2-digit
 const stamp=(ms,l=AL)=>new Date(ms).toLocaleString(X(l,'loc'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Istanbul'});
 const slotName=x=>`${dayName(x.day,AL,{day:'numeric',month:'short'})} ${x.time}`;
 const waUrl=(text,tel)=>`https://wa.me/${phone(tel)}?text=${encodeURIComponent(text)}`;
-let tt;function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)}
-function render(){const f=document.activeElement?.id;draw();if(f)$(f)?.focus()}
+let tt;function toast(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',6000)}
+// Çizimden sonra klavye odağı aynı düğmeye döner; düğme kalktıysa bölümün başlığına gider
+function render(){const a=document.activeElement,v=a&&a!=document.body?a.id?'#'+CSS.escape(a.id):a.tagName.toLowerCase()+[...a.attributes].filter(x=>x.name.startsWith('data-')&&x.name!='data-sure'||x.name=='href').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''):'';draw();
+ for(const r of document.querySelectorAll('.days')){const b=r.querySelector('[aria-pressed=true]');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2}
+ if(!v||a.isConnected)return;let e=/[#[]/.test(v)&&document.querySelector(v);if(!e){e=document.querySelector('#body h2');if(e)e.tabIndex=-1}e?.focus({preventScroll:true})}
 // Takım linki: #ITA.g… yalnızca görüntüler. Sorumlu linki: #ITA.k… kişiseldir.
 const linkOf=(t,p)=>{const f=CREW[t]?CREW[t].f:'takim.html',u=new URL(f,location.href);if(LOCAL){u.search=EK;u.hash=(CREW[t]?'':t)+(p?'-'+p:'')}else{if(DENEME)u.search='deneme';u.hash=(CREW[t]?'':t)+'.'+(p?st.kod[t+'.'+p]:ME.g)}return u.href};
 const yonLink=k=>new URL(`yonetim.html${EK}#k=${k}`,location.href).href;
@@ -51,7 +54,7 @@ async function gonder(){
    Q.splice(0,k);n=0;st=B.s;Q.forEach(f=>{try{f(st)}catch{}});kesik=0;depo.koy(':son',{s:st,at:Date.now()});if(!typing())render()}}
  catch(e){hata=1;console.warn(e);if(e.http==403){Q=[];toast(L('Bu işlem için yetkiniz yok, kaydedilmedi.','You are not allowed to do this. Not saved.'));setTimeout(()=>guncelle(true))}else{tekrar=setTimeout(gonder,4000)}}
  finally{akis=false;durumYaz(hata);if(Q.length&&!hata)gonder()}}
-function durumYaz(hata){const e=$('kayit');if(!e)return;e.className=Q.length?'bekliyor':'';e.textContent=LOCAL||!ME?'':Q.length?(hata?L('Bağlantı yok. Kaydedilmedi, tekrar deneniyor. Sayfayı kapatmayın.','No connection. Not saved yet, retrying. Keep this page open.'):L('Kaydediliyor…','Saving…')):kesik?L('Bağlantı yok. Son bilgi: ','No connection. Last data: ')+stamp(kesik):L('Kaydedildi, herkes görüyor.','Saved, visible to everyone.')}
+function durumYaz(hata){const e=$('kayit');if(!e)return;e.className=Q.length?'bekliyor':'';e.textContent=LOCAL||!ME?'':Q.length?(hata?L('Bağlantı yok. Kaydedilmedi, tekrar deneniyor. Sayfayı kapatmayın.','No connection. Not saved yet, retrying. Keep this page open.'):L('Kaydediliyor…','Saving…')):kesik?L('Bağlantı yok. Son bilgi: ','No connection. Last data: ')+stamp(kesik):Object.keys(st.pend||{}).length?L('Kaydedildi. Onay bekleyen skor var, henüz yayında değil.','Saved. A score is waiting for approval and is not public yet.'):L('Kaydedildi.','Saved.')}
 addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValue=''}});
 addEventListener('online',()=>{gonder();guncelle(true)});
 
@@ -93,7 +96,7 @@ addEventListener('focus',()=>freshen());
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 setInterval(()=>freshen(),15000);
 // Grup tablosu; ben: vurgulanacak takım
-function tablo(g,l=AL,ben){const t=table(st,g);if(!t)return'';return`<table class="puan"><thead><tr><th></th><th>${gName(g,l)}</th>${['pl','win','los','gd','pts'].map(k=>`<th>${X(l,k)}</th>`).join('')}</tr></thead><tbody>${t.tiers.flat().map((x,n)=>{let o=0,w=0,a=0,p=0;t.games.forEach(q=>{const i=q.t.indexOf(x);if(i>=0){o++;a+=q.g[i]-q.g[1-i];p+=q.p[i];if(q.p[i]>1)w++}});return`<tr${x==ben?' class="ben"':''}><td>${n+1}</td><td>${teamName(x,l)}</td><td>${o}</td><td>${w}</td><td>${o-w}</td><td>${a>0?'+':''}${a}</td><td><b>${p}</b></td></tr>`}).join('')}</tbody></table>`}
+function tablo(g,l=AL,ben){const t=table(st,g);if(!t)return'';return`<table class="puan"><thead><tr><th></th><th>${gName(g,l)}</th>${['pl','win','los','gd','pts'].map(k=>`<th>${X(l,k)}</th>`).join('')}</tr></thead><tbody>${t.tiers.flat().map((x,n)=>{let o=0,w=0,a=0,p=0;t.games.forEach(q=>{const i=q.t.indexOf(x);if(i>=0){o++;a+=q.g[i]-q.g[1-i];p+=q.p[i];if(q.p[i]>1)w++}});return`<tr${x==ben?' class="ben"':''}><td>${n+(T.second[g]?.from||1)}</td><td>${teamName(x,l)}</td><td>${o}</td><td>${w}</td><td>${o-w}</td><td>${a>0?'+':''}${a}</td><td><b>${p}</b></td></tr>`}).join('')}</tbody></table>`}
 const puanTablolari=()=>`<div class="stand">${[...Object.keys(T.groups),...Object.keys(T.second)].map(g=>tablo(g)).join('')}</div>`;
 addEventListener('storage',e=>{if(LOCAL&&e.key==T.key)guncelle()});
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register(new URL('../sw.js',document.currentScript.src.replace(/ortak\/[^/]*$/,'ortak/'))).catch(()=>{});
