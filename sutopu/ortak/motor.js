@@ -52,13 +52,15 @@ const poss=(st,ref,as)=>T.teams[ref]?[ref]:[...table(st,ref[0],as).at[ref[1]-1]]
 const needLot=(st,g)=>{const t=table(st,g);return t&&!t.open?t.tiers.filter(x=>x.length>1):[]};
 const sure=(st,ref)=>{if(!ref)return null;const p=poss(st,ref);return p.length==1?p[0]:null};
 
-const ORD=['birincisi','ikincisi','üçüncüsü','dördüncüsü'],ORDE=['1st','2nd','3rd','4th'];
-const refName=(r,l=0)=>T.teams[r]?.[l]??(l?`${ORDE[r[1]-1]} in Group ${r[0]}`:`${r[0]} grubu ${ORD[r[1]-1]}`);
-const join=(a,l)=>a.join(', ').replace(/, ([^,]*)$/,(l?' or ':' veya ')+'$1');
-const who=(st,r,l=0)=>{const p=poss(st,r);return p.length<=3?join(p.map(t=>T.teams[t][l]),l):refName(r,l)};
-const gName=(g,l=0)=>T.groups[g]?(l?'Group '+g:g+' grubu'):g=='1'?(l?'Places 1–4':'1–4. sıra grubu'):(l?'Places 5–8':'5–8. sıra grubu');
-const dayName=(d,l=0,o={day:'numeric',month:'long',weekday:'long'})=>new Date(T.days[d]+'T12:00:00Z').toLocaleDateString(l?'en-GB':'tr-TR',{...o,timeZone:'UTC'});
-const poolName=(st,i,l=0)=>st.pools?.[i]||(l?T.poolsEn:T.pools)[i];
+const ORD=['birincisi','ikincisi','üçüncüsü','dördüncüsü'];
+const refName=r=>T.teams[r]?teamName(r):`${r[0]} grubu ${ORD[r[1]-1]}`;
+// Yönetim ekranı için: belli değilse olası takımlar
+const who=(st,r)=>{const p=poss(st,r);return p.length<=3?p.map(t=>teamName(t)).join(', ').replace(/, ([^,]*)$/,' veya $1'):refName(r)};
+// Takımlar için: yalnızca kesin bilgi
+const oppName=(st,r,l)=>{const t=sure(st,r);return t?teamName(t,l):X(l,'tbd')};
+const gName=(g,l='tr')=>X(l,g);
+const dayName=(d,l='tr',o={day:'numeric',month:'long',weekday:'long'})=>new Date(T.days[d]+'T12:00:00Z').toLocaleDateString(X(l,'loc'),{...o,timeZone:'UTC'});
+const poolName=(st,i,l='tr')=>st.pools?.[i]||X(l,'pools')[i];
 const startOf=(day,time)=>Date.parse(`${T.days[day]}T${time}:00+03:00`);
 
 // Takımın kesin satırları; ref verilirse o sırayı alırsa oynayacağı satırlar
@@ -68,21 +70,19 @@ function rows(st,team,ref){
  M.forEach(m0=>{const i=m0.s.findIndex(is);if(i<0)return;const m=match(st,m0.id);out.push({k:'M'+m.id,id:m.id,day:m.day,time:m.time,pool:m.pool,cap:i,opp:m.s[1-i],g:m.g})});
  return out.sort((a,b)=>a.day-b.day||mins(a.time)-mins(b.time))}
 const positions=(st,t,as)=>[...table(st,groupOf(t),as).pos[t]].sort();
-function outlook(st,team){ // bugünkü grup maçına göre sıralar
- const ps=positions(st,team);if(ps.length<2)return null;
- const m=M.find(m=>T.groups[m.g]&&m.s.includes(team)&&!st.res[m.id]),left=table(st,groupOf(team)).open;
- const wl=m&&left<=2?['win','lose'].map(k=>({k,ps:positions(st,team,{id:m.id,w:k=='win'?team:m.s.find(x=>x!=team)})})):null;
- return{ps,m,wl}}
+// Takım bütün grup maçlarını oynadıysa ve sırası kesinse 1-4
+function groupFinish(st,t){if(M.some(m=>T.groups[m.g]&&m.s.includes(t)&&!st.res[m.id]))return null;const p=positions(st,t);return p.length==1?p[0]:null}
 function finalPlace(st,team){for(const g in T.second){const t=table(st,g);if(t?.pos[team]&&!t.open&&t.pos[team].size==1)return T.second[g].from-1+[...t.pos[team]][0]}return null}
 function goesFinal(st,team){const p=finalPlace(st,team),g=finalPlace(st,'GRE');if(!p||!g)return null;return team=='GRE'||p<=(g<=5?6:5)}
-const place2=(st,team)=>{for(const g in T.second){const t=table(st,g);if(t?.pos[team])return[...t.pos[team]].sort().map(p=>p+T.second[g].from-1)}return null};
 
-const TITLE={new:['programınız kesinleşti','your schedule is confirmed'],opp:['rakibiniz belli oldu','your opponent is confirmed'],chg:['PROGRAM DEĞİŞİKLİĞİ','SCHEDULE CHANGE'],fix:['DÜZELTME, önceki mesaj geçersiz','CORRECTION, ignore the previous message'],trn:['antrenman talebiniz onaylandı','your training request is confirmed'],free:['Boş antrenman saati','Training slot available']};
+const title=(k,l='tr')=>X(l,k=='opp'?'oppT':k);
 const RANK=['opp','trn','new','chg','fix'];
 function progText(st,team,days,l){let d=0;return rows(st,team).filter(r=>days.includes(r.day)).map(r=>{const h=r.day!=d?(d=r.day,'\n'+dayName(d,l)+'\n'):'';
- return h+(r.tr?`${r.time} ${l?'Training':'Antrenman'} (${r.dur} ${l?'min':'dk'}${st.trOk?'':l?', draft':', taslak'})`:`${r.time} ${l?'Match vs':'Maç, rakip'} ${who(st,r.opp,l)}`)+`, ${poolName(st,r.pool,l)}`}).join('\n')}
-const msgText=(st,t,kind,days,link,l)=>`*${T.teams[t][l]}: ${TITLE[kind][l]}*\n${progText(st,t,days,l)}\n\n${l?'Live schedule':'Güncel program'}: ${link}`;
-const snap=st=>Object.fromEntries(TEAMS.map(t=>[t,rows(st,t).map(r=>({...r,oppN:r.opp&&who(st,r.opp)}))]));
+ return h+`${r.time} `+(r.tr?`${X(l,'train')} (${r.dur} ${X(l,'min')}${st.trOk?'':', '+X(l,'draft')})`:`${X(l,'opp')}: ${oppName(st,r.opp,l)}`)+`, ${poolName(st,r.pool,l)}`}).join('\n')}
+function msgText(st,t,kind,days,link,l){const f=kind=='new'&&groupFinish(st,t);
+ return`*${teamName(t,l)}: ${title(kind,l)}*\n${f?X(l,'fin')[f-1]+'\n':''}${progText(st,t,days,l)}\n\n${X(l,'live')}: ${link}`}
+const langs=t=>[...new Set([OWN[t],'en','tr'])];
+const snap=st=>Object.fromEntries(TEAMS.map(t=>[t,rows(st,t).map(r=>({...r,oppN:r.opp&&(sure(st,r.opp)||'')}))]));
 // Değişikliği uygular; programı değişen her takım için tek mesaj hazırlar
 function apply(st,change,{now=0,link=t=>t,skip=[]}={}){
  const before=snap(st),done=new Set(Object.keys(st.res).map(k=>'M'+k));change(st);st.v++;st.at=now;const after=snap(st),out=[];
@@ -91,14 +91,14 @@ function apply(st,change,{now=0,link=t=>t,skip=[]}={}){
   for(const[k,a]of A){if(st.res[a.id])continue;const b=B.get(k);
    if(!b)hit(a,a.tr?'trn':before[t].some(x=>x.id&&!done.has(x.k)&&!A.has(x.k))?'fix':'new');
    else if(b.time!=a.time||b.pool!=a.pool||b.dur!=a.dur)hit(a,'chg');
-   else if(b.oppN!=a.oppN)hit(a,poss(st,a.opp).length==1&&b.oppN.length>=a.oppN.length||b.oppN.includes(' veya ')||b.oppN.includes(' grubu ')?'opp':'fix')}
+   else if(b.oppN!=a.oppN)hit(a,b.oppN?'fix':'opp')}
   for(const[k,b]of B)if(!A.has(k))hit(b,b.id?'fix':'chg');
   if(rank<0||skip.includes(t))continue;
   // Sıra kesinleştiğinde gelen antrenmanlar "talep" sayılmaz
   let kind=RANK[rank];
   const old=st.msgs.find(m=>m.t==t&&!m.sent);if(old){old.days.forEach(d=>days.add(d));if(RANK.indexOf(old.kind)>rank)kind=old.kind;st.msgs=st.msgs.filter(m=>m!=old)}
   if(kind=='trn'&&days.size>1)kind='new';
-  const ds=[...days].sort(),m={n:++st.n,t,kind,days:ds,at:now,sent:false,seen:false,l:1,text:[0,1].map(l=>msgText(st,t,kind,ds,link(t),l))};
+  const ds=[...days].sort(),m={n:++st.n,t,kind,days:ds,at:now,sent:false,seen:false,l:OWN[t],text:Object.fromEntries(langs(t).map(l=>[l,msgText(st,t,kind,ds,link(t),l)]))};
   st.msgs.unshift(m);out.push(m)}
  return out}
 

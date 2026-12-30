@@ -1,12 +1,11 @@
 // 1. Division erkekler, İstanbul, 11-16 Ocak 2027. Kaynak: World Aquatics Additional Rules, 26.11.2026, Ek 2.
 const T={
- key:'sutopu-d1-v1',ad:['Dünya Kupası 1. Division','World Cup Division 1'],yer:'İstanbul',
+ key:'sutopu-d1-v2',yer:'İstanbul',
  days:[null,'2027-01-11','2027-01-12','2027-01-13','2027-01-14','2027-01-15','2027-01-16'],
- teams:{ITA:['İtalya','Italy'],SRB:['Sırbistan','Serbia'],GRE:['Yunanistan','Greece'],USA:['ABD','USA'],HUN:['Macaristan','Hungary'],CRO:['Hırvatistan','Croatia'],MNE:['Karadağ','Montenegro'],ESP:['İspanya','Spain']},
+ teams:{ITA:1,SRB:1,GRE:1,USA:1,HUN:1,CRO:1,MNE:1,ESP:1}, // adlar ortak/dil.js içinde
  groups:{A:['ITA','SRB','GRE','USA'],B:['HUN','CRO','MNE','ESP']},
  // İkinci tur grupları: üyeler, ilk grubun yeri, son sıralamanın başlangıcı
  second:{1:{m:['A1','A2','B1','B2'],from:1},2:{m:['A3','A4','B3','B4'],from:5}},
- pools:['Maç havuzu','Antrenman havuzu'],poolsEn:['Competition pool','Training pool'],
  // [gün, saat, beyaz bone, mavi bone, grup]. A1 = A grubu birincisi
  matches:[
  [1,'14:30','ITA','USA','A'],[1,'16:15','SRB','GRE','A'],[1,'18:00','HUN','ESP','B'],[1,'19:45','CRO','MNE','B'],
