@@ -4,6 +4,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // ?demo: şifresiz, hazır uydurma veriyle açılır; her şey yalnızca o tarayıcıda kalır, sunucuya bağlanmaz.
 const DEMO=/[?&]demo/.test(location.search),DENEME=DEMO||/[?&]deneme/.test(location.search),LOCAL=!T.db||DEMO||/[?&]yerel/.test(location.search),EK=DEMO?'?demo':DENEME?'?deneme':LOCAL?'?yerel':'';if(DENEME)T.key+=DEMO?'-demo2':'-deneme';
 const depo={al(k){try{return JSON.parse(localStorage.getItem(T.key+k))}catch{return null}},koy(k,v){try{localStorage.setItem(T.key+k,JSON.stringify(v));return true}catch{return false}},sil(k){try{localStorage.removeItem(T.key+k)}catch{}}};
+// Son alınan kayıt: yönetim, takım, hakem ve delege sayfaları aynı tarayıcıda açılsa da birbirinin kopyasını görmez
+const SONK=()=>':son.'+(document.body.classList.contains('yon')?'yon':document.body.dataset.crew||'t');depo.sil(':son');
 let st=fresh(),ME=null,kesik=0,busy=()=>false; // ME: giriş linkinin sahibi {rol,t,g,o,r}; kesik: bağlantı yoksa son bilginin saati
 const ADMIN=['sahip','yonetici','onay'],onaylar=()=>LOCAL||['sahip','onay'].includes(ME?.rol);
 const clock=(ms,l=AL)=>new Date(ms).toLocaleTimeString(X(l,'loc'),{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Istanbul'});
@@ -62,7 +64,7 @@ async function gonder(){
     // Kurallar çakışmayı da 403 ile bildirir: kayıt bu arada değiştiyse yetki sorunu değildir
     if(e.http==403)cakisma=(await belgeler([B.yd]))[B.yd]?.u!=B.b[B.yd].u;
     if(cakisma){if(n>25)throw Error('çok yoğun');await bekle(150+Math.random()*300*n);continue}throw e}
-   Q.splice(0,k);n=0;st=B.s;Q.forEach(f=>{try{f(st)}catch{}});kesik=0;depo.koy(':son',{s:st,at:Date.now()});if(!typing())render()}}
+   Q.splice(0,k);n=0;st=B.s;Q.forEach(f=>{try{f(st)}catch{}});kesik=0;depo.koy(SONK(),{s:st,at:Date.now()});if(!typing())render()}}
  catch(e){hata=1;console.warn(e);if(e.kapali){Q=[];return linkKapandi()}if(e.http==403){Q=[];toast(L('Bu işlem için yetkiniz yok, kaydedilmedi.','You are not allowed to do this. Not saved.'));setTimeout(()=>guncelle(true))}else{tekrar=setTimeout(gonder,4000)}}
  finally{akis=false;durumYaz(hata);if(Q.length&&!hata)gonder()}}
 function durumYaz(hata){const e=$('kayit');if(!e)return;e.className=Q.length?'bekliyor':'';e.textContent=LOCAL||!ME?'':Q.length?(hata?L('Bağlantı yok. Kaydedilmedi, tekrar deneniyor. Sayfayı kapatmayın.','No connection. Not saved yet, retrying. Keep this page open.'):L('Kaydediliyor…','Saving…')):kesik?L('Bağlantı yok. Son bilgi: ','No connection. Last data: ')+stamp(kesik):Object.keys(st.pend||{}).length?L('Kaydedildi. Onay bekleyen skor var, henüz yayında değil.','Saved. A score is waiting for approval and is not public yet.'):L('Kaydedildi.','Saved.')}
@@ -80,15 +82,15 @@ async function takimCek(){const crew=!!document.body.dataset.crew;let b;
   const d=b['durum/'+ME.g];if(!d)throw Error('kayıt yok');
   const s=doldur(birles(JSON.parse(d.d.j),{},ME.r&&b['rehber/'+ME.r]?JSON.parse(b['rehber/'+ME.r].d.j):{},crew?JSON.parse(b[ye].d.j):{}));replay(s,await olaylar(ME.g,s.m),Date.now());return s}}
 // Linki kapatılan kişinin tarayıcısındaki kopya da silinir
-let kapandi=false;function linkKapandi(){if(kapandi)return;kapandi=true;const yer=yonetimde()?'yonetim':team;for(const k of[':'+yer,':ben'+yer,':son',':c'])depo.sil(k);const gen=ME?.kod&&yer!='yonetim'&&!document.body.dataset.crew;ME=null;st=fresh();if(gen)return location.reload();kapi('Bu link artık geçerli değil. Lütfen organizasyondan yeni link isteyin.','This link is no longer valid. Please ask the organisers for a new one.')}
+let kapandi=false;function linkKapandi(){if(kapandi)return;kapandi=true;const yer=yonetimde()?'yonetim':team;for(const k of[':'+yer,':ben'+yer,SONK(),':c'])depo.sil(k);const gen=ME?.kod&&yer!='yonetim'&&!document.body.dataset.crew;ME=null;st=fresh();if(gen)return location.reload();kapi('Bu link artık geçerli değil. Lütfen organizasyondan yeni link isteyin.','This link is no longer valid. Please ask the organisers for a new one.')}
 async function guncelle(zorla){
  if(LOCAL){const s=depo.al(''),v=JSON.stringify(st);if(s)st=doldur(s);const c=structuredClone(st);if(replay(c,[],Date.now()).length)kaydet(s=>absorb(s,[],Date.now(),t=>linkOf(t)));else if(JSON.stringify(st)!=v&&!typing())render();return}
  if(aliyor||akis||Q.length||!ME||!zorla&&Date.now()-sonAlim<3000)return;aliyor=true;
  try{let s;
   if(yonetimde()){const B=await cek();if(Q.length||akis)return;const c=structuredClone(B.s);s=B.s;if(replay(c,B.ev,Date.now()).length)Q.push(()=>{}),setTimeout(gonder)}
   else s=await takimCek();
-  sonAlim=Date.now();const iz1=JSON.stringify(IZLE),v=JSON.stringify(st)+!!kesik+(izle0==iz1?'':'*');izle0=iz1;kesik=0;st=s;depo.koy(':son',{s,at:sonAlim});durumYaz();if(v!=JSON.stringify(s)+false&&!typing())render();return true}
- catch(e){console.warn(e);if(e.kapali){linkKapandi();return true}const c=depo.al(':son');if(!kesik){kesik=c?.at||Date.now();if(!typing())render()}durumYaz();return false}
+  sonAlim=Date.now();const iz1=JSON.stringify(IZLE),v=JSON.stringify(st)+!!kesik+(izle0==iz1?'':'*');izle0=iz1;kesik=0;st=s;depo.koy(SONK(),{s,at:sonAlim});durumYaz();if(v!=JSON.stringify(s)+false&&!typing())render();return true}
+ catch(e){console.warn(e);if(e.kapali){linkKapandi();return true}const c=depo.al(SONK());if(!kesik){kesik=c?.at||Date.now();if(!typing())render()}durumYaz();return false}
  finally{aliyor=false}}
 // Takımın isteği. Sunucu saatiyle kaydedilir, sonuç guncelle() ile gelir.
 async function istek(t,tip,slot=0){
@@ -104,7 +106,7 @@ async function giris(kod,yer){
  try{const b=await belgeler(['kodlar/'+s]),k=b['kodlar/'+s]?.d;if(!k?.aktif){if(!kod||depo.al(':'+yer)==s){depo.sil(':'+yer);depo.sil(':ben'+yer)}return null}
   const m={...k,kod:s};depo.koy(':'+yer,s);depo.koy(':ben'+yer,m);return m}
  catch{const m=depo.al(':ben'+yer);return m?.kod==s?m:{hata:1}}}
-const sonKayit=()=>{const c=depo.al(':son');if(c){st=doldur(c.s);replay(st,[],Date.now())}return!!c};
+const sonKayit=()=>{const c=depo.al(SONK());if(c){st=doldur(c.s);replay(st,[],Date.now())}return!!c};
 const kapi=(tr,en,ek='')=>{$('body').innerHTML=`<div class="box" style="color:var(--ink)"><b>${en}</b><p class="gap">${tr}</p><div class="row gap"><button class="go" onclick="location.reload()">Try again / Tekrar dene</button></div>${ek}</div>`};
 
 // --- Eski sayfaya bakılmasın ---

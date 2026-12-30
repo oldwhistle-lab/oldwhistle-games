@@ -78,8 +78,8 @@ async function route(){
  let k=DENEME&&!kod?null:await giris(kod,team);if(k?.hata)k=depo.al(':ben'+team);if(k&&k.t!=team)k=null;
  if(!k&&!g)return kapi('Bu link artık geçerli değil. Lütfen organizasyondan yeni link isteyin.','This link is no longer valid. Please ask the organisers for a new one.');
  ME=k||{[G]:g};rep=!!k;depo.koy(':'+G,ME[G]);if(!c)depo.koy(':takim',team);
- if(DENEME){if(!await guncelle(true)&&!depo.al(':son'))return kapandi||kapi('Program alınamadı.','Could not load the schedule.');return render()}
+ if(DENEME){if(!await guncelle(true)&&!depo.al(SONK()))return kapandi||kapi('Program alınamadı.','Could not load the schedule.');return render()}
  const yeni='#'+(c?'':team)+'.'+ME[G];if((!k||depo.al(':'+team)==k.kod)&&location.hash!=yeni)history.replaceState(null,'',yeni);
- if(!await guncelle(true)&&!depo.al(':son'))return kapandi||kapi('Program alınamadı. İnternetinizi kontrol edin.','Could not load the schedule. Check your connection.');
+ if(!await guncelle(true)&&!depo.al(SONK()))return kapandi||kapi('Program alınamadı. İnternetinizi kontrol edin.','Could not load the schedule. Check your connection.');
  render()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
