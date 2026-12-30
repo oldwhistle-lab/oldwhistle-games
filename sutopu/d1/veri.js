@@ -5,6 +5,7 @@ const T={
  // Tek havuz: maç ve antrenman aynı yerde
  pools:[{ad:'Cemal Kamacı',adr:'Cemal Kamacı Spor Kompleksi, İstanbul'}],
  id:'d1',key:'sutopu-d1-v5',yer:'İstanbul',
+ on:-1, // turnuvadan önce gösterilen ilk gün: 9 Ocak (1 = ilk maç günü, 0 = bir gün öncesi)
  days:[null,'2027-01-11','2027-01-12','2027-01-13','2027-01-14','2027-01-15','2027-01-16'],
  teams:{ITA:1,SRB:1,GRE:1,USA:1,HUN:1,CRO:1,MNE:1,ESP:1}, // adlar ortak/dil.js içinde
  groups:{A:['ITA','SRB','GRE','USA'],B:['HUN','CRO','MNE','ESP']},

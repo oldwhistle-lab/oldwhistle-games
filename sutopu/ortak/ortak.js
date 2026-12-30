@@ -18,7 +18,6 @@ function render(){if(kapandi)return;const a=document.activeElement,v=a&&a!=docum
 // Takım linki: #ITA.g… yalnızca görüntüler. Sorumlu linki: #ITA.k… kişiseldir.
 const linkOf=(t,p)=>{const f=CREW[t]?CREW[t].f:'takim.html',u=new URL(f,location.href);if(LOCAL){u.search=EK;u.hash=(CREW[t]?'':t)+(p?'-'+p:'')}else{if(DENEME)u.search='deneme';u.hash=(CREW[t]?'':t)+'.'+(p?st.kod[t+'.'+p]:CREW[t]?SIR?.c:ME.g)}return u.href};
 const yonLink=k=>new URL(`yonetim.html${EK}#k=${k}`,location.href).href;
-const doldur=s=>{const f=fresh();return{...f,...s,rules:{...f.rules,...s.rules},mgr:{...f.mgr,...s.mgr}}};
 
 // --- Yönetim kaydı ---
 let Q=[],akis=false,tekrar;
@@ -26,28 +25,29 @@ const kaydet=run=>{if(LOCAL){const s=depo.al('');st=s?doldur(s):DEMO?st:fresh()}
 function mutate(f,opt={}){const now=Date.now(),txt=opt.note&&clock(now)+' '+opt.note;return kaydet(s=>{const o=apply(s,f,{now,link:t=>linkOf(t),...opt});if(txt)note(s,txt,now);return o})}
 function edit(f,n){const now=Date.now(),txt=n&&clock(now)+' '+n;kaydet(s=>{f(s);if(txt)note(s,txt,now)})}
 const kapali=()=>Object.assign(Error('link kapalı'),{kapali:1});
+let IZLE=null; // otomatik göndericinin durumu
 let SIR=null; // {r,c}: rehber ve ekip kayıtlarının güncel kodları; yönetim kaydında durur, biri silinince değişir
 async function cek(){ // yönetimin gördüğü tam kayıt
  const yd='durum/'+ME.g,yk='kodlar/'+ME.kod;let b={};
- for(let i=0;;i++){const yo='oda/'+ME.o;Object.assign(b,await belgeler([yd,yo,yk,...(SIR?['rehber/'+SIR.r,'ekip/'+SIR.c]:[])]));
+ for(let i=0;;i++){const yo='oda/'+ME.o;Object.assign(b,await belgeler([yd,yo,yk,'izle/'+ME.o,...(SIR?['rehber/'+SIR.r,'ekip/'+SIR.c]:[])]));
   const k=b[yk]?.d;if(!k?.aktif)throw kapali();if(k.o!=ME.o&&i<3){ME.o=k.o;depo.koy(':benyonetim',ME);continue}
-  if(!b[yd]||!b[yo])throw Error('kayıt yok');const O=JSON.parse(b[yo].d.j);if(!O.sir)throw Error('kayıt eski');SIR=O.sir;const yr='rehber/'+SIR.r,ye='ekip/'+SIR.c;
+  if(!b[yd]||!b[yo])throw Error('kayıt yok');const O=JSON.parse(b[yo].d.j);if(!O.sir)throw Error('kayıt eski');SIR=O.sir;{const z=b['izle/'+ME.o];IZLE=z?JSON.parse(z.d.j):null}const yr='rehber/'+SIR.r,ye='ekip/'+SIR.c;
   if((!b[yr]||!b[ye])&&i<3)continue;
   const s=doldur(birles(JSON.parse(b[yd].d.j),O,JSON.parse(b[yr].d.j),JSON.parse(b[ye].d.j)));return{s,b,yd,yo,yr,ye,v:b[yd].d.v,ev:await olaylar(ME.g,s.m)}}}
 async function yolla(B){
- const s=B.s,a=rnd(20),w=[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true)],eski=JSON.parse(B.b[B.yo].d.j).kod||{},eO=JSON.parse(B.b[B.yo].d.j),yon=k=>k=='ONAY'||k=='YON';
+ const s=B.s,a=rnd(20),w=[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true)],eO=cokla(JSON.parse(B.b[B.yo].d.j)),eski=eO.kod||{},yon=yonK;
  // Bir link kapanırsa o kişinin bildiği kodlar da değişir: rehber her zaman, hakem kaydı hakem, delege veya yönetici kapanınca, yönetim kaydı yönetici kapanınca
  const kapanan=Object.keys(eski).filter(k=>eski[k]!=s.kod[k]),e0=eO.sir,oda0=ME.o;let oda=oda0,sir=e0;
  if(kapanan.length)sir={r:'r'+rnd(),c:kapanan.some(k=>yon(k)||CREW[k.split('.')[0]])?'c'+rnd():e0.c};
  if(kapanan.some(yon))oda='o'+rnd();
  if(sir.c!=e0.c)s.msgs=JSON.parse(JSON.stringify(s.msgs).split(e0.c).join(sir.c));s.sir=sir;
- const p=bol(s),R=k=>k=='ONAY'?'onay':k=='YON'?'yonetici':'takim',ad=(x,k,t,q)=>((k=='ONAY'?x.onay:k=='YON'?x.yon:x.mgr?.[t]?.find?.(z=>z.id==q))||{}).name||'';
- for(const k of new Set([...Object.keys(s.kod),...Object.keys(eski)])){const[t,q='']=k.split('.'),rol=R(k),tk=rol=='takim';
+ const p=bol(s),R=k=>yon(k)?(yon(k)=='onay'?'onay':'yonetici'):'takim',ad=(x,k,t,q)=>((yon(k)?x[yon(k)]:x.mgr?.[t])||[]).find(z=>z.id==q)?.name||'';
+ for(const k of new Set([...Object.keys(s.kod),...Object.keys(eski)])){const[t,q='']=k.split('.'),rol=R(k),tk=rol=='takim';if(!tk&&ME.rol!='sahip'&&s.kod[k]==eski[k])continue; // yönetici linklerine yalnızca sahip dokunur
   if(s.kod[k]&&(s.kod[k]!=eski[k]||ad(s,k,t,q)!=ad(eO,k,t,q)||tk&&(sir.r!=e0.r||CREW[t]&&sir.c!=e0.c)||!tk&&oda!=oda0))w.push(yaz('kodlar/'+s.kod[k],{t,p:q,ad:ad(s,k,t,q),rol,g:ME.g,o:tk?'':oda,r:tk?sir.r:'',c:CREW[t]?sir.c:'',acik:tk?'':ME.acik||'',a,aktif:true},{exists:s.kod[k]==eski[k]}));
   if(eski[k]&&eski[k]!=s.kod[k])w.push(yaz('kodlar/'+eski[k],{t:'',p:'',ad:'',rol,g:ME.g,o:'',r:'',c:'',acik:'',a,aktif:false},{exists:true}))}
  const J=JSON.stringify;w.push(yaz(B.yd,{j:J(p.d),v:B.v+1,res:J(s.res),live:!!s.live,a},{updateTime:B.b[B.yd].u}));
  const parca=(tip,e,y,j,ek)=>{const E='/'+e;if(e==y){if(tip=='oda'||j!=B.b[tip+E].d.j)w.push(yaz(tip+E,{j,...ek,a},{updateTime:B.b[tip+E].u}))}else w.push(yaz(tip+'/'+y,{j,...ek,a},{exists:false}),yaz(tip+E,{j:BOS,...ek,a},{updateTime:B.b[tip+E].u}))};
- parca('rehber',e0.r,sir.r,J(p.r),{g:ME.g});parca('ekip',e0.c,sir.c,J(p.e),{g:ME.g});parca('oda',oda0,oda,J(p.o),{g:ME.g,sema:2});
+ parca('rehber',e0.r,sir.r,J(p.r),{g:ME.g});parca('ekip',e0.c,sir.c,J(p.e),{g:ME.g});parca('oda',oda0,oda,J(p.o),{g:ME.g,sema:3});
  if(oda!=oda0)w.push(yaz('kodlar/'+ME.kod,{...B.b['kodlar/'+ME.kod].d,o:oda,a},{exists:true}));
  if(ME.acik){const eD=JSON.parse(B.b[B.yd].d.j);if(acikJ(eD)!=acikJ(s)||J(eD.res)!=J(s.res))w.push(yaz('acik/'+ME.acik,{j:acikJ(s),res:J(s.res),at:s.at||0,a},{exists:true}))}
  w.push(yaz('yedek/'+(DENEME?'d':'')+B.v%60,{j:J(s),v:B.v,a})); // son 60 kaydın yedeği
@@ -71,7 +71,7 @@ addEventListener('online',()=>{gonder();guncelle(true)});
 
 // --- Güncel bilgiyi alma ---
 const yonetimde=()=>ADMIN.includes(ME?.rol)&&!!$('kayit');
-let aliyor=false,sonAlim=0;
+let izle0='null',aliyor=false,sonAlim=0;
 // Takım, hakem ve delege sayfası: linkin açık olup olmadığına her seferinde bakar, kodlar değiştiyse yenisini kullanır
 async function takimCek(){const crew=!!document.body.dataset.crew;let b;
  for(let i=0;;i++){const yk=ME.kod&&'kodlar/'+ME.kod,ye=crew&&ME.c&&'ekip/'+ME.c;b=await belgeler([ME.g&&'durum/'+ME.g,yk,ME.r&&'rehber/'+ME.r,ye].filter(Boolean));
@@ -87,7 +87,7 @@ async function guncelle(zorla){
  try{let s;
   if(yonetimde()){const B=await cek();if(Q.length||akis)return;const c=structuredClone(B.s);s=B.s;if(replay(c,B.ev,Date.now()).length)Q.push(()=>{}),setTimeout(gonder)}
   else s=await takimCek();
-  sonAlim=Date.now();const v=JSON.stringify(st)+!!kesik;kesik=0;st=s;depo.koy(':son',{s,at:sonAlim});durumYaz();if(v!=JSON.stringify(s)+false&&!typing())render();return true}
+  sonAlim=Date.now();const iz1=JSON.stringify(IZLE),v=JSON.stringify(st)+!!kesik+(izle0==iz1?'':'*');izle0=iz1;kesik=0;st=s;depo.koy(':son',{s,at:sonAlim});durumYaz();if(v!=JSON.stringify(s)+false&&!typing())render();return true}
  catch(e){console.warn(e);if(e.kapali){linkKapandi();return true}const c=depo.al(':son');if(!kesik){kesik=c?.at||Date.now();if(!typing())render()}durumYaz();return false}
  finally{aliyor=false}}
 // Takımın isteği. Sunucu saatiyle kaydedilir, sonuç guncelle() ile gelir.
@@ -123,10 +123,13 @@ if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWor
 
 // Demo verisi: kişiler, süreler, görevler ve ilk 16 skor. Numaralar kurgu için ayrılmış aralıktandır, kimseye ait değildir.
 function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;const ki=name=>({name,tel:'+1 202 555 0'+n++});
- s.onay=ki(L('Demo Onaylayan','Demo Approver'));s.yon=ki(L('Demo İkinci Yönetici','Demo Second Admin'));ALL.forEach(t=>s.hotel[t]=CREW[t]?L('Bosphorus Demo Otel','Bosphorus Demo Hotel'):L('Marmara Demo Otel','Marmara Demo Hotel'));s.adm=ki(L('Demo Transfer Sorumlusu','Demo Head of Transfers'));
- for(const[k,ad]of gorYer(s))s.gor[k]=ki(k[0]=='o'?ad.split(' ')[0]+L(' Otel Görevlisi',' Hotel Contact'):ad+L(' Görevlisi',' Contact'));
+ const kl=(...a)=>a.map((x,i)=>({id:String(i+1),...ki(x)}));s.onay=kl(L('Demo Onaylayan 1','Demo Approver 1'),L('Demo Onaylayan 2','Demo Approver 2'));s.yon=kl(L('Demo Yönetici 1','Demo Admin 1'),L('Demo Yönetici 2','Demo Admin 2'));ALL.forEach(t=>s.hotel[t]=CREW[t]?L('Bosphorus Demo Otel','Bosphorus Demo Hotel'):L('Marmara Demo Otel','Marmara Demo Hotel'));s.adm=kl(L('Demo Transfer Sorumlusu 1','Demo Head of Transfers 1'),L('Demo Transfer Sorumlusu 2','Demo Head of Transfers 2'));
+ for(const[k,ad]of gorYer(s))s.gor[k]=kl(...[1,2].map(i=>(k[0]=='o'?ad.split(' ')[0]+L(' Otel Görevlisi ',' Hotel Contact '):ad+L(' Görevlisi ',' Contact '))+i));
  TEAMS.forEach((t,i)=>{for(let k=1;k<=1+i%3;k++)s.mgr[t].push({id:'p'+ ++s.n,...ki(teamName(t)+L(' Yetkili ',' Manager ')+k)});s.trv[t]=[30]});
  for(const[t,m,ad]of[['REF',10,L('Demo Hakem ','Demo Referee ')],['DEL',5,L('Demo Delege ','Demo Delegate ')]]){for(let k=1;k<=m;k++)s.mgr[t].push({id:'p'+ ++s.n,...ki(ad+k)});s.trv[t]=[20]}
+ // ABD erken gelir; 9 ve 10 Ocak'ta antrenmanlar
+ TEAMS.forEach((t,i)=>{s.gelis[t]={d:t=='USA'?'2027-01-07':i%2?'2027-01-09':'2027-01-10',time:hhmm(600+i*45),yer:'IST, XX'+(101+i),n:'20'};s.gidis[t]={d:'2027-01-17',time:hhmm(480+i*50),yer:'IST, XX'+(201+i),n:'20'}});
+ {let id=Math.max(...s.tr.map(x=>x.id));const tr=(day,time,to)=>s.tr.push({id:++id,day,time,dur:60,pool:0,to,ok:false,free:!to,from:null,reqs:[],due:0});tr(-2,'11:00','USA');tr(-1,'11:00','USA');tr(-1,'17:00',null);['ITA','GRE','CRO','ESP','SRB','USA','HUN','MNE'].forEach((t,i)=>tr(0,hhmm(600+60*(i>>1)),t))}
  bol(s);const R=s.mgr.REF,D=s.mgr.DEL;for(const m of M)s.gorev[m.id]={REF:[R[m.id*2%10].id,R[(m.id*2+1)%10].id],DEL:[D[m.id%5].id,'']};
  approve(s,{now:t0,link});
  [[13,14],[12,8],[9,9,4,3],[7,10],[11,9],[10,12],[13,11],[8,9],[12,10],[9,9,2,4],[10,8],[7,11],[12,11],[9,13],[10,10,5,4],[14,12]].forEach(([h,a,ph,pa],i)=>{const g=t=>s.msgs.forEach(m=>{if(!m.sent){m.sent=true;m.sentAt=t0;s.msgAt[m.p?m.t+'.'+m.p:m.t]=t0;m.text={[m.l]:m.text[m.l]}}});s.ozet.forEach(o=>{o.sent=true;o.sentAt=t0});g();apply(s,z=>z.res[i+1]=h==a?{h,a,ph,pa}:{h,a},{now:t0,link});for(const q of['A','B'])for(const x of needLot(s,q))apply(s,z=>z.lot[q]=[...(z.lot[q]||[]),...x],{now:t0,link})});

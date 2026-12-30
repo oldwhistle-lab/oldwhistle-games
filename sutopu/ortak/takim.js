@@ -2,8 +2,8 @@
 let team,rep=false,l='en',eng=false,confirmId=null;const x_=k=>X(l,k);
 try{const v=localStorage.getItem('sutopu-dil');eng=v?v=='en':!!document.body.dataset.crew}catch{}
 const today=()=>new Date(Date.now()+108e5).toISOString().slice(0,10);
-const rel=d=>{const n=Math.round((Date.parse(T.days[d])-Date.parse(today()))/864e5);return n==0?', '+x_('today'):n==1?', '+x_('tomorrow'):''};
-function evs(rs){let d=0;const tx=transfers(st,team);const now=Date.now();return rs.map(r=>{const h=r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'',x=r.tr&&st.tr.find(x=>x.id==r.tr);
+const rel=d=>{const n=Math.round((Date.parse(gunT(d))-Date.parse(today()))/864e5);return n==0?', '+x_('today'):n==1?', '+x_('tomorrow'):''};
+function evs(rs){let d=null;const tx=transfers(st,team);const now=Date.now();return rs.map(r=>{const h=r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'',x=r.tr&&st.tr.find(x=>x.id==r.tr);
  const act=rep&&x&&!gecti(st,x,now)&&canCancel(st,x,team,now)?(confirmId==x.id?`<button class="go" data-cancel="${x.id}">${x_('sureC')}</button>`:`<button data-ask="${x.id}">${x_('cancel')}</button>`):'';
  return h+`<div class="ev"><strong>${r.time}</strong><div>${r.tr?`<b>${x_('train')} ${saatler(r)}</b>`:`<b>${x_('opp')}: ${oppName(st,r.opp,l)}</b>`}<span>${esc(poolName(st,r.pool,l))}${r.tr?(r.ok?'':', '+x_('draft')):`, ${gName(r.g,l)}, ${x_(r.cap?'blue':'white')}`}</span></div>${act}${trfLine(tx[r.k],r)}</div>`}).join('')}
 const trfLine=(x,r)=>x?`<div class="yol">${TK.filter(k=>x[k]).map(k=>{const g=gorAdi(st,gorKey(st,team,r,k));return`<b>${x[k]}</b><div>${x_(k)}${g?`<span>${esc(g)}</span>`:''}</div>`}).join('')}${x.stay?`<span class="tam">${x_('stay')}</span>`:''}${st.live?'':`<span class="tam">${x_('draft')}</span>`}</div>`:'';
@@ -46,6 +46,7 @@ function draw(){if(!team)return LOCAL?secim():0;
  if(fp)h+=`<div class="card next" style="margin-top:20px"><b>${x_('place')}: ${fp}</b>${q==null?'':`<div class="pad">${x_(q?'yes':'no')}</div>`}</div>`;
  else if(gf)h+=`<p class="fin">${x_('fin')[gf-1]}</p>`;
  if(up.length)h+=`<h3>${x_(gf?'prog':'conf')}</h3><div class="card">${evs(up)}</div>`;
+ if(rep)for(const[k,x]of[['gelis',st.gelis[team]],['gidis',st.gidis[team]]])if(x?.d&&Date.parse(x.d+'T23:59:00+03:00')>now)h+=`<div class="card"><b>${x_(k)}</b><div class="day">${new Date(x.d+'T12:00:00Z').toLocaleDateString(x_('loc'),{day:'numeric',month:'long',weekday:'long',timeZone:'UTC'})}</div><div class="ev"><strong>${esc(x.time||'')}</strong><div>${esc(x.yer||'')}</div></div></div>`;
  if(rep)h+=staffCard();
  if(!gf&&positions(st,team).length>1)h+=`<p class="small">${x_('wait')}</p>`;
  const seen={},rk=x=>x.reqs.includes(team)?0:x.from==team?1:2,fr=st.tr.filter(x=>x.free&&!gecti(st,x,now)).sort((a,b)=>rk(a)-rk(b)).filter(x=>{const k=[x.day,x.time,x.pool,x.dur];return!seen[k]&&(seen[k]=1)}).sort((a,b)=>a.day-b.day||mins(a.time)-mins(b.time));
