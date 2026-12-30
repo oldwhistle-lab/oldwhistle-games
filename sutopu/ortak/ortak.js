@@ -19,9 +19,9 @@ const doldur=s=>{const f=fresh();return{...f,...s,rules:{...f.rules,...s.rules},
 // --- Yönetim kaydı ---
 let Q=[],akis=false,tekrar;
 const kaydet=run=>{if(LOCAL){const s=depo.al('');st=s?doldur(s):fresh()}const o=run(st);if(LOCAL)depo.koy('',st);else{Q.push(run);gonder()}render();return o};
-function mutate(f,opt={}){const now=Date.now(),txt=opt.note&&clock(now)+' '+opt.note;return kaydet(s=>{const o=apply(s,f,{now,link:t=>linkOf(t),...opt});if(opt.sonra)o.push(...gunSonu(s,0,{now,link:t=>linkOf(t)}));if(txt)note(s,txt,now);return o})}
+function mutate(f,opt={}){const now=Date.now(),txt=opt.note&&clock(now)+' '+opt.note;return kaydet(s=>{const o=apply(s,f,{now,link:t=>linkOf(t),...opt});if(txt)note(s,txt,now);return o})}
 function edit(f,n){const now=Date.now(),txt=n&&clock(now)+' '+n;kaydet(s=>{f(s);if(txt)note(s,txt,now)})}
-const bol=s=>{s.gorAd=Object.fromEntries(Object.entries(s.gor).map(([k,p])=>[k,p.name||'']));const d={...s},o={},r={};for(const k of OZEL){o[k]=s[k];delete d[k]}for(const k of REH){r[k]=s[k];delete d[k]}return{d,o,r}};
+const bol=s=>{s.gorAd=Object.fromEntries(Object.entries(s.gor).map(([k,p])=>[k,p.name||'']));s.crAd=Object.fromEntries(CREWS.map(t=>[t,Object.fromEntries(s.mgr[t].map(p=>[p.id,p.name]))]));const d={...s},o={},r={};for(const k of OZEL){o[k]=s[k];delete d[k]}for(const k of REH){r[k]=s[k];delete d[k]}return{d,o,r}};
 async function cek(){ // yönetimin gördüğü tam kayıt
  const yd='durum/'+ME.g,yo='oda/'+ME.o,yr='rehber/'+ME.r,b=await belgeler([yd,yo,yr]);if(!b[yd]||!b[yo])throw Error('kayıt yok');
  const s=doldur({...JSON.parse(b[yd].d.j),...JSON.parse(b[yo].d.j),...JSON.parse(b[yr].d.j)});return{s,b,yd,yo,yr,v:b[yd].d.v,ev:await olaylar(ME.g,s.m)}}

@@ -4,32 +4,33 @@ try{const v=localStorage.getItem('sutopu-dil');eng=v?v=='en':!!document.body.dat
 const today=()=>new Date(Date.now()+108e5).toISOString().slice(0,10);
 const rel=d=>{const n=Math.round((Date.parse(T.days[d])-Date.parse(today()))/864e5);return n==0?', '+x_('today'):n==1?', '+x_('tomorrow'):''};
 function evs(rs){let d=0;const tx=transfers(st,team);const now=Date.now();return rs.map(r=>{const h=r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'',x=r.tr&&st.tr.find(x=>x.id==r.tr);
- const act=rep&&x&&canCancel(st,x,team,now)?(confirmId==x.id?`<button class="go" data-cancel="${x.id}">${x_('sureC')}</button>`:`<button data-ask="${x.id}">${x_('cancel')}</button>`):'';
+ const act=rep&&x&&!gecti(st,x,now)&&canCancel(st,x,team,now)?(confirmId==x.id?`<button class="go" data-cancel="${x.id}">${x_('sureC')}</button>`:`<button data-ask="${x.id}">${x_('cancel')}</button>`):'';
  return h+`<div class="ev"><strong>${r.time}</strong><div>${r.tr?`<b>${x_('train')} ${saatler(r)}</b>`:`<b>${x_('opp')}: ${oppName(st,r.opp,l)}</b>`}<span>${esc(poolName(st,r.pool,l))}${r.tr?(r.ok?'':', '+x_('draft')):`, ${gName(r.g,l)}, ${x_(r.cap?'blue':'white')}`}</span></div>${act}${trfLine(tx[r.k],r)}</div>`}).join('')}
 const trfLine=(x,r)=>x?`<div class="yol">${TK.filter(k=>x[k]).map(k=>{const g=gorAdi(st,gorKey(st,team,r,k));return`<b>${x[k]}</b><div>${x_(k)}${g?`<span>${esc(g)}</span>`:''}</div>`}).join('')}${x.stay?`<span class="tam">${x_('stay')}</span>`:''}${st.live?'':`<span class="tam">${x_('draft')}</span>`}</div>`:'';
 // Oynanan maçlar: iki takımın adı, skor, kazandı/kaybetti
 const sonucSatiri=m=>{const r=st.res[m.id],s=M[m.id-1].s.map(x=>sure(st,x)),w=winSide(r),i=s.indexOf(team),ad=k=>`<span class="${k==i||i<0&&k==w?'biz':''}">${teamName(s[k],l)}</span>`;
- return`<div class="sonuc"><div class="small">${dayName(m.day,l)}, ${gName(m.g,l)}</div><div class="skor">${ad(0)}<strong>${r.h} – ${r.a}</strong>${ad(1)}</div>${r.h==r.a?`<div class="small">${x_('pen')}: ${r.ph} – ${r.pa}</div>`:''}${i<0?'':`<span class="tag ${i==w?'kazandi':'kaybetti'}">${x_(i==w?'won':'lost')}</span>`}</div>`};
+ return`<div class="sonuc"><div class="small">${dayName(m.day,l)}, ${gName(m.g,l)}</div><div class="skor">${ad(0)}<strong>${r.h} – ${r.a}</strong>${ad(1)}</div>${r.h==r.a?`<div class="small">${penYazi(r,teamName(s[0],l),teamName(s[1],l),l)}</div>`:''}${i<0?'':`<span class="tag ${i==w?'kazandi':'kaybetti'}">${x_(i==w?'won':'lost')}</span>`}</div>`};
 const sonuclar=done=>done.length?`<h3>${x_('res')}</h3><div class="card">${done.map(sonucSatiri).join('')}</div>`:'';
 const tablolar=gs=>`<h3>${x_('tab')}</h3>${gs.map(g=>tablo(g,l,team)).filter(Boolean).map(t=>`<div class="card">${t}</div>`).join('')}`;
-// Hakem ve delege sayfası: bütün maçlar, günün ilk ve son maçına göre transfer
-function crewEvs(rs){let d=0;const tx=transfers(st,team);return rs.map(r=>(r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'')+`<div class="ev"><strong>${r.time}</strong><div><b>${pairName(st,r,l)||x_('tbd')}</b><span>${esc(poolName(st,r.pool,l))}, ${gName(r.g,l)}</span></div>${trfLine(tx[r.k],r)}</div>`).join('')}
+// Hakem ve delege: kişisel linkte yalnızca kendi maçları, genel sayfada bütün maçlar ve görevlileri
+const gorevYazi=r=>CREWS.map(t=>{const a=gorevli(st,r.id,t).map(p=>kisiAdi(st,t,p)).filter(Boolean);return a.length?`<span>${teamName(t,l)}: ${esc(a.join(', '))}</span>`:''}).join('');
+function crewEvs(rs){let d=0;const p=rep&&ME?.p,tx=p?kisiTx(st,team,rs):transfers(st,team);return rs.map(r=>(r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'')+`<div class="ev"><strong>${r.time}</strong><div><b>${pairName(st,r,l)||x_('tbd')}</b><span>${esc(poolName(st,r.pool,l))}, ${gName(r.g,l)}</span>${gorevYazi(r)}</div>${trfLine(tx[r.k],r)}</div>`).join('')}
 const staffCard=()=>!st.own[team]&&staff(st,team).length?`<div class="card">${staff(st,team).map(p=>`<div class="ev staff"><div><b>${esc(p.name)}</b><span>${x_(p.k)}</span></div>${p.tel?`<div class="row"><a class="btn" href="tel:+${p.tel}">${x_('call')}</a><a class="btn" href="https://wa.me/${p.tel}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}</div>`).join('')}</div>`:'';
 const chk=()=>`<p class="small gap">${x_('chk')} ${clock(sonAlim||BORN,l)}</p>`;
-const okunmadi=()=>(st.msgAt[team]||0)>(st.seen[team]?.[ME?.p||'']||0);
+const okunmadi=()=>(st.msgAt[CREW[team]&&ME?.p?team+'.'+ME.p:team]||0)>(st.seen[team]?.[ME?.p||'']||0);
 const kim=()=>rep&&ME?.ad?`<p class="small"><b>${esc(ME.ad)}</b></p>`:'';
 const uyari=()=>kesik?`<div class="ack" role="status">${x_('off')} ${stamp(kesik,l)}</div>`:'';
-function drawCrew(){const all=rows(st,team),up=all.filter(r=>!st.res[r.id]),done=all.filter(r=>st.res[r.id]).reverse(),msg=okunmadi();
+function drawCrew(){const p=rep&&ME?.p||'',tr=l=='tr',all=rows(st,team,null,p),up=all.filter(r=>!st.res[r.id]),done=rows(st,team).filter(r=>st.res[r.id]).reverse(),msg=okunmadi();
  $('body').innerHTML=uyari()+`<h2>${teamName(team,l)}</h2>${kim()}<p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`
  +(rep&&msg?`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`:'')
- +(up.length?`<h3>${x_('conf')}</h3><div class="card">${crewEvs(up)}</div>`:'')+staffCard()
+ +(p?`<h3>${tr?'Görevli olduğunuz maçlar':'Your matches'}</h3>${up.length?`<div class="card">${crewEvs(up)}</div>`:`<p class="small">${tr?'Bir sonraki göreviniz seçilince burada görünecek.':'Your next assignment will appear here once it is set.'}</p>`}`:up.length?`<h3>${x_('conf')}</h3><div class="card">${crewEvs(up)}</div>`:'')+staffCard()
  +tablolar([...Object.keys(T.second),...Object.keys(T.groups)])+sonuclar(done)+chk()}
 const secim=()=>{$('body').innerHTML=`<h2 style="font-size:28px">Choose your team</h2><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}">${teamName(t,OWN[t])}</a>`).join('')}</div>`};
 function draw(){if(!team)return LOCAL?secim():0;
  const own=CREW[team]?'tr':team?OWN[team]:'en';l=eng?'en':own;
  document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;$('langs').hidden=own=='en';$('langs').textContent=DIL[l=='en'?own:'en'].name;$('ttl').textContent=x_('cup');$('trial').textContent=DENEME?'TEST / DENEME':x_('trial');
  if(CREW[team])return drawCrew();
- const now=Date.now(),all=rows(st,team),over=r=>r.id?st.res[r.id]:startOf(r.day,r.time)+r.dur*6e4<now||all.some(m=>m.id&&m.day==r.day&&st.res[m.id]);
+ const now=Date.now(),all=rows(st,team),over=r=>r.id?st.res[r.id]:startOf(r.day,r.time)+r.dur*6e4<now||slotStart(r)>now&&gecti(st,r,now);
  const up=all.filter(r=>!over(r)),done=all.filter(r=>r.id&&st.res[r.id]),msg=okunmadi(),gf=groupFinish(st,team),fp=finalPlace(st,team),q=goesFinal(st,team);
  let h=uyari()+`<h2>${teamName(team,l)}</h2>${kim()}<p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`;
  if(rep&&msg)h+=`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`;
@@ -38,7 +39,7 @@ function draw(){if(!team)return LOCAL?secim():0;
  if(up.length)h+=`<h3>${x_(gf?'prog':'conf')}</h3><div class="card">${evs(up)}</div>`;
  if(rep)h+=staffCard();
  if(!gf&&positions(st,team).length>1)h+=`<p class="small">${x_('wait')}</p>`;
- const seen={},rk=x=>x.reqs.includes(team)?0:x.from==team?1:2,fr=st.tr.filter(x=>x.free&&slotStart(x)>now).sort((a,b)=>rk(a)-rk(b)).filter(x=>{const k=[x.day,x.time,x.pool,x.dur];return!seen[k]&&(seen[k]=1)}).sort((a,b)=>a.day-b.day||mins(a.time)-mins(b.time));
+ const seen={},rk=x=>x.reqs.includes(team)?0:x.from==team?1:2,fr=st.tr.filter(x=>x.free&&!gecti(st,x,now)).sort((a,b)=>rk(a)-rk(b)).filter(x=>{const k=[x.day,x.time,x.pool,x.dur];return!seen[k]&&(seen[k]=1)}).sort((a,b)=>a.day-b.day||mins(a.time)-mins(b.time));
  if(rep&&fr.length)h+=`<h3>${x_('free')}</h3><div class="card">${fr.map(x=>{const mine=x.from==team,asked=x.reqs.includes(team),c=clashTeam(st,team,x);
   return`<div class="ev"><strong>${x.time}</strong><div>${dayName(x.day,l)}<span>${x.dur} ${x_('min')}, ${esc(poolName(st,x.pool,l))}${mine?', '+x_('mine'):asked?`, ${x_('asked')} ${clock(x.due,l)}`:c?', '+x_(c=='tr'?'ovl':'near'):''}</span></div>${mine?`<button data-undo="${x.id}">${x_('undo')}</button>`:asked?`<button data-unask="${x.id}">${x_('with')}</button>`:c?'':`<button class="go" data-req="${x.id}">${x_('req')}</button>`}</div>`}).join('')}</div>`;
  if(rep&&up.some(r=>r.tr))h+=`<p class="small">${x_('limit').replace('{n}',st.rules.cancel)}</p>`;

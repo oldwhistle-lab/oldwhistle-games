@@ -63,3 +63,4 @@ body.team{background:var(--pool);color:#fff}.team main{max-width:640px}.team .sm
 #sekme button{font-size:15px;padding:6px 7px}
 @media(max-width:640px){#sekme{gap:4px}.grup{flex:1 1 100%;display:flex;align-items:center;padding:0 8px}.grup>span{flex:0 0 76px;padding:0}}
 a.tour{text-decoration:none}
+.son{justify-content:flex-end;gap:8px}.pen{font-weight:600}.pen input{margin-left:4px}.menu{background:var(--field);padding:4px;border-radius:8px}.mb{display:block;font-size:18px}
