@@ -145,7 +145,8 @@ const YONS={ONAY:'onay',YON:'yon'},yonK=k=>YONS[k.split('.')[0]];
 function cokla(s){const li=x=>Array.isArray(x)?x:x&&(x.name||x.tel)?[{id:'1',...x}]:[];for(const k of['onay','yon','adm'])if(k in s)s[k]=li(s[k]);for(const k in s.gor||{})s.gor[k]=li(s.gor[k]);if(HTABAN==1&&!s.pools?.[1]&&s.gor?.ant){const h=s.gor.hav??=[];for(const p of s.gor.ant)if(!h.some(q=>q.tel==p.tel&&q.name==p.name))h.push({...p,id:'a'+p.id});delete s.gor.ant}
  if(s.trv&&s.hotel)for(const t of ALL)if(s.trv[t]&&s.hotel[t]){const h=s.trv[otelKey(s.hotel[t])]??=[];s.trv[t].forEach((n,i)=>{if(n>0)h[i]=Math.max(h[i]||0,n)});delete s.trv[t]}
  for(const k in YONS)if(s.kod?.[k]){s.kod[k+'.1']=s.kod[k];delete s.kod[k]}return s}
-const doldur=s=>{const f=fresh();cokla(s);return{...f,...s,rules:{...f.rules,...s.rules},mgr:{...f.mgr,...s.mgr}}};
+// Eski sürümü açık kalan bir sayfa ek transfer listelerini nesneye çevirebilir: her okumada listeye döner
+const doldur=s=>{const f=fresh();cokla(s);for(const k of TRK)if(!Array.isArray(s[k]))s[k]=Object.values(s[k]||{});return{...f,...s,rules:{...f.rules,...s.rules},mgr:{...f.mgr,...s.mgr}}};
 // Mesaj ve özet gönderildi sayılır (yönetim ekranı ve otomatik gönderici)
 const gitti=(s,m,now)=>{m.sent=true;m.sentAt=now;m.kim=kime(s,m).map(p=>p.id);m.text={[m.l]:m.text[m.l]};s.msgAt[m.p?m.t+'.'+m.p:m.t]=now;s.msgs=s.msgs.filter((x,i)=>!x.sent||i<150)};
 const ozGitti=(s,o,now)=>{o.sent=true;o.sentAt=now;o.to={}};
