@@ -1,7 +1,8 @@
 // Ortak kayıt ve yardımcılar. Asıl kayıt sunucuda (sunucu.js); adreste ?deneme varsa ayrı deneme kaydı, ?yerel varsa yalnızca bu tarayıcı kullanılır.
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const DENEME=/[?&]deneme/.test(location.search),LOCAL=!T.db||/[?&]yerel/.test(location.search);if(DENEME)T.key+='-deneme';
+// ?demo: şifresiz, hazır uydurma veriyle açılır; her şey yalnızca o tarayıcıda kalır, sunucuya bağlanmaz.
+const DEMO=/[?&]demo/.test(location.search),DENEME=DEMO||/[?&]deneme/.test(location.search),LOCAL=!T.db||DEMO||/[?&]yerel/.test(location.search),EK=DEMO?'?demo':DENEME?'?deneme':LOCAL?'?yerel':'';if(DENEME)T.key+=DEMO?'-demo1':'-deneme';
 const depo={al(k){try{return JSON.parse(localStorage.getItem(T.key+k))}catch{return null}},koy(k,v){try{localStorage.setItem(T.key+k,JSON.stringify(v));return true}catch{return false}},sil(k){try{localStorage.removeItem(T.key+k)}catch{}}};
 let st=fresh(),ME=null,kesik=0,busy=()=>false; // ME: giriş linkinin sahibi {rol,t,g,o,r}; kesik: bağlantı yoksa son bilginin saati
 const ADMIN=['sahip','yonetici','onay'],onaylar=()=>LOCAL||['sahip','onay'].includes(ME?.rol);
@@ -12,13 +13,13 @@ const waUrl=(text,tel)=>`https://wa.me/${phone(tel)}?text=${encodeURIComponent(t
 let tt;function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)}
 function render(){const f=document.activeElement?.id;draw();if(f)$(f)?.focus()}
 // Takım linki: #ITA.g… yalnızca görüntüler. Sorumlu linki: #ITA.k… kişiseldir.
-const linkOf=(t,p)=>{const f=CREW[t]?CREW[t].f:'takim.html',u=new URL(f,location.href);if(LOCAL){u.search='yerel';u.hash=(CREW[t]?'':t)+(p?'-'+p:'')}else{if(DENEME)u.search='deneme';u.hash=(CREW[t]?'':t)+'.'+(p?st.kod[t+'.'+p]:ME.g)}return u.href};
-const yonLink=k=>new URL(`yonetim.html${DENEME?'?deneme':''}#k=${k}`,location.href).href;
+const linkOf=(t,p)=>{const f=CREW[t]?CREW[t].f:'takim.html',u=new URL(f,location.href);if(LOCAL){u.search=EK;u.hash=(CREW[t]?'':t)+(p?'-'+p:'')}else{if(DENEME)u.search='deneme';u.hash=(CREW[t]?'':t)+'.'+(p?st.kod[t+'.'+p]:ME.g)}return u.href};
+const yonLink=k=>new URL(`yonetim.html${EK}#k=${k}`,location.href).href;
 const doldur=s=>{const f=fresh();return{...f,...s,rules:{...f.rules,...s.rules},mgr:{...f.mgr,...s.mgr}}};
 
 // --- Yönetim kaydı ---
 let Q=[],akis=false,tekrar;
-const kaydet=run=>{if(LOCAL){const s=depo.al('');st=s?doldur(s):fresh()}const o=run(st);if(LOCAL)depo.koy('',st);else{Q.push(run);gonder()}render();return o};
+const kaydet=run=>{if(LOCAL){const s=depo.al('');st=s?doldur(s):DEMO?st:fresh()}const o=run(st);if(LOCAL)depo.koy('',st);else{Q.push(run);gonder()}render();return o};
 function mutate(f,opt={}){const now=Date.now(),txt=opt.note&&clock(now)+' '+opt.note;return kaydet(s=>{const o=apply(s,f,{now,link:t=>linkOf(t),...opt});if(txt)note(s,txt,now);return o})}
 function edit(f,n){const now=Date.now(),txt=n&&clock(now)+' '+n;kaydet(s=>{f(s);if(txt)note(s,txt,now)})}
 const bol=s=>{s.gorAd=Object.fromEntries(Object.entries(s.gor).map(([k,p])=>[k,p.name||'']));s.crAd=Object.fromEntries(CREWS.map(t=>[t,Object.fromEntries(s.mgr[t].map(p=>[p.id,p.name]))]));const d={...s},o={},r={};for(const k of OZEL){o[k]=s[k];delete d[k]}for(const k of REH){r[k]=s[k];delete d[k]}return{d,o,r}};
@@ -96,3 +97,16 @@ function tablo(g,l=AL,ben){const t=table(st,g);if(!t)return'';return`<table clas
 const puanTablolari=()=>`<div class="stand">${[...Object.keys(T.groups),...Object.keys(T.second)].map(g=>tablo(g)).join('')}</div>`;
 addEventListener('storage',e=>{if(LOCAL&&e.key==T.key)guncelle()});
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register(new URL('../sw.js',document.currentScript.src.replace(/ortak\/[^/]*$/,'ortak/'))).catch(()=>{});
+
+// Demo verisi: kişiler, süreler, görevler ve ilk 16 skor. Numaralar kurgu için ayrılmış aralıktandır, kimseye ait değildir.
+function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;const ki=name=>({name,tel:'+1 202 555 0'+n++});
+ s.onay=ki(L('Demo Onaylayan','Demo Approver'));s.yon=ki(L('Demo İkinci Yönetici','Demo Second Admin'));s.adm=ki(L('Demo Transfer Sorumlusu','Demo Head of Transfers'));
+ for(const[k,ad]of gorYer(s))s.gor[k]=ki(k[0]=='o'?ad.split(' ')[0]+L(' Otel Görevlisi',' Hotel Contact'):ad+L(' Görevlisi',' Contact'));
+ TEAMS.forEach((t,i)=>{for(let k=1;k<=1+i%3;k++)s.mgr[t].push({id:'p'+ ++s.n,...ki(teamName(t)+L(' Yetkili ',' Manager ')+k)});s.trv[t]=[30]});
+ for(const[t,m,ad]of[['REF',6,L('Demo Hakem ','Demo Referee ')],['DEL',3,L('Demo Delege ','Demo Delegate ')]]){for(let k=1;k<=m;k++)s.mgr[t].push({id:'p'+ ++s.n,...ki(ad+k)});s.trv[t]=[20]}
+ bol(s);const R=s.mgr.REF,D=s.mgr.DEL;for(const m of M)s.gorev[m.id]={REF:[R[m.id*2%6].id,R[(m.id*2+1)%6].id],DEL:[D[m.id%3].id,'']};
+ approve(s,{now:t0,link});
+ [[13,14],[12,8],[9,9,4,3],[7,10],[11,9],[10,12],[13,11],[8,9],[12,10],[9,9,2,4],[10,8],[7,11],[12,11],[9,13],[10,10,5,4],[14,12]].forEach(([h,a,ph,pa],i)=>{const g=t=>s.msgs.forEach(m=>{if(!m.sent){m.sent=true;m.sentAt=t0;s.msgAt[m.p?m.t+'.'+m.p:m.t]=t0;m.text={[m.l]:m.text[m.l]}}});g();apply(s,z=>z.res[i+1]=h==a?{h,a,ph,pa}:{h,a},{now:t0,link});for(const q of['A','B'])for(const x of needLot(s,q))apply(s,z=>z.lot[q]=[...(z.lot[q]||[]),...x],{now:t0,link})});
+ // 15 Ocak sonrası bütün mesajlar bekliyor olsun
+ s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
+if(DEMO){const s=depo.al('');if(s)st=doldur(s);else{st=demoKur();depo.koy('',st)}}

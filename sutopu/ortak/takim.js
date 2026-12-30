@@ -25,10 +25,10 @@ function drawCrew(){const p=rep&&ME?.p||'',tr=l=='tr',all=rows(st,team,null,p),u
  +(rep&&msg?`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`:'')
  +(p?`<h3>${tr?'Görevli olduğunuz maçlar':'Your matches'}</h3>${up.length?`<div class="card">${crewEvs(up)}</div>`:`<p class="small">${tr?'Bir sonraki göreviniz seçilince burada görünecek.':'Your next assignment will appear here once it is set.'}</p>`}`:up.length?`<h3>${x_('conf')}</h3><div class="card">${crewEvs(up)}</div>`:'')+staffCard()
  +tablolar([...Object.keys(T.second),...Object.keys(T.groups)])+sonuclar(done)+chk()}
-const secim=()=>{$('body').innerHTML=`<h2 style="font-size:28px">Choose your team</h2><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}">${teamName(t,OWN[t])}</a>`).join('')}</div>`};
+const secim=()=>{$('body').innerHTML=`<h2 style="font-size:28px">Choose your team</h2><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}">${teamName(t,OWN[t])}</a>`).join('')}</div>${DEMO?`<h3>Team manager pages</h3><p class="small">Can cancel and request training.</p><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}-${st.mgr[t][0]?.id}">${esc(st.mgr[t][0]?.name||'')}</a>`).join('')}</div>`:''}`};
 function draw(){if(!team)return LOCAL?secim():0;
  const own=CREW[team]?'tr':team?OWN[team]:'en';l=eng?'en':own;
- document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;$('langs').hidden=own=='en';$('langs').textContent=DIL[l=='en'?own:'en'].name;$('ttl').textContent=x_('cup');$('trial').textContent=DENEME?'TEST / DENEME':x_('trial');
+ document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;$('langs').hidden=own=='en';$('langs').textContent=DIL[l=='en'?own:'en'].name;$('ttl').textContent=x_('cup');$('trial').textContent=DEMO?'DEMO':DENEME?'TEST / DENEME':x_('trial');
  if(CREW[team])return drawCrew();
  const now=Date.now(),all=rows(st,team),over=r=>r.id?st.res[r.id]:startOf(r.day,r.time)+r.dur*6e4<now||slotStart(r)>now&&gecti(st,r,now);
  const up=all.filter(r=>!over(r)),done=all.filter(r=>r.id&&st.res[r.id]),msg=okunmadi(),gf=groupFinish(st,team),fp=finalPlace(st,team),q=goesFinal(st,team);
