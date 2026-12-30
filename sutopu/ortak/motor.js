@@ -1,6 +1,6 @@
 // Turnuva motoru: DOM kullanmaz. T (veri.js) üzerinden çalışır.
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3),hhmm=(n,d=(n%1440+1440)%1440)=>String(d/60|0).padStart(2,'0')+':'+String(d%60).padStart(2,'0');
-const TEAMS=Object.keys(T.teams),MDUR=90;
+const TEAMS=Object.keys(T.teams),ALL=[...TEAMS,...CREWS],MDUR=90;
 const M=T.matches.map(([day,time,a,b,g],i)=>({id:i+1,day,time,pool:0,s:[a,b],g}));
 const match=(st,id)=>({...M[id-1],...(st.ov[id]||{})});
 const groupOf=t=>Object.keys(T.groups).find(g=>T.groups[g].includes(t));
@@ -17,7 +17,7 @@ function draftTrainings(){
  return out}
 // live: bütün program bir kez onaylandı. trv: takımın otelden havuzlara yolculuk dakikası [maç havuzu, antrenman havuzu]
 const fresh=()=>({res:{},pend:{},ov:{},lot:{},tr:draftTrainings(),live:false,trf:{},hotel:{},trv:{},own:{},drv:{},mgr:{},adm:{},onay:{},addr:[],msgs:[],notes:[],n:0,v:0,at:0,pools:null,
- rules:{window:30,cancel:180,pm:90,pt:30,md:80,ch:30}});
+ rules:{window:30,cancel:180,pm:90,pt:30,pc:60,md:80,ch:30}});
 
 function splitBy(ts,f){const m=new Map;ts.forEach(t=>{const v=f(t);m.set(v,[...(m.get(v)||[]),t])});return[...m].sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
 // Ek 7, 1.3: ikili maç; 3+ takımda aradaki maçların puanı, averajı, golü; sonra gruptaki tüm maçlar; sonra faul/kura (lot).
@@ -55,19 +55,20 @@ const poss=(st,ref,as)=>T.teams[ref]?[ref]:[...table(st,ref[0],as).at[ref[1]-1]]
 const needLot=(st,g)=>{const t=table(st,g);return t&&!t.open?t.tiers.filter(x=>x.length>1):[]};
 const sure=(st,ref)=>{if(!ref)return null;const p=poss(st,ref);return p.length==1?p[0]:null};
 
-const ORD=['birincisi','ikincisi','üçüncüsü','dördüncüsü'];
-const refName=r=>T.teams[r]?teamName(r):`${r[0]} grubu ${ORD[r[1]-1]}`;
+const ORD=['birincisi','ikincisi','üçüncüsü','dördüncüsü'],ORDE=['1st','2nd','3rd','4th'];
+const refName=r=>T.teams[r]?teamName(r):L(`${r[0]} grubu ${ORD[r[1]-1]}`,`${ORDE[r[1]-1]} in Group ${r[0]}`);
 // Yönetim ekranı için: belli değilse olası takımlar
-const who=(st,r)=>{const p=poss(st,r);return p.length<=3?p.map(t=>teamName(t)).join(', ').replace(/, ([^,]*)$/,' veya $1'):refName(r)};
+const who=(st,r)=>{const p=poss(st,r);return p.length<=3?p.map(t=>teamName(t)).join(', ').replace(/, ([^,]*)$/,L(' veya $1',' or $1')):refName(r)};
 // Takımlar için: yalnızca kesin bilgi
 const oppName=(st,r,l)=>{const t=sure(st,r);return t?teamName(t,l):X(l,'tbd')};
-const gName=(g,l='tr')=>X(l,g);
-const dayMemo={},dayName=(d,l='tr',o={day:'numeric',month:'long',weekday:'long'})=>dayMemo[d+l+Object.values(o)+Object.keys(o)]??=new Date(T.days[d]+'T12:00:00Z').toLocaleDateString(X(l,'loc'),{...o,timeZone:'UTC'});
-const poolName=(st,i,l='tr')=>st.pools?.[i]||X(l,'pools')[i];
+const gName=(g,l=AL)=>X(l,g);
+const dayMemo={},dayName=(d,l=AL,o={day:'numeric',month:'long',weekday:'long'})=>dayMemo[d+l+Object.values(o)+Object.keys(o)]??=new Date(T.days[d]+'T12:00:00Z').toLocaleDateString(X(l,'loc'),{...o,timeZone:'UTC'});
+const poolName=(st,i,l=AL)=>st.pools?.[i]||X(l,'pools')[i];
 const startOf=(day,time)=>Date.parse(`${T.days[day]}T${time}:00+03:00`);
 
 // Takımın kesin satırları; ref verilirse o sırayı alırsa oynayacağı satırlar
 function rows(st,team,ref){
+ if(CREW[team])return M.map(m0=>{const m=match(st,m0.id);return{k:'M'+m.id,id:m.id,day:m.day,time:m.time,pool:m.pool,s:m.s,g:m.g,crew:true}}).sort((a,b)=>a.day-b.day||mins(a.time)-mins(b.time));
  const is=r=>ref?r==ref:sure(st,r)==team,out=[];
  st.tr.forEach(x=>{if(!x.free&&x.to&&is(x.to))out.push({k:'T'+x.id,day:x.day,time:x.time,pool:x.pool,dur:x.dur,tr:x.id,ok:x.ok})});
  M.forEach(m0=>{const i=m0.s.findIndex(is);if(i<0)return;const m=match(st,m0.id);out.push({k:'M'+m.id,id:m.id,day:m.day,time:m.time,pool:m.pool,cap:i,opp:m.s[1-i],g:m.g})});
@@ -77,6 +78,13 @@ function rows(st,team,ref){
 const TK=['out','arr','back','home'];
 function transfers(st,team,rs=rows(st,team)){
  const R=st.rules,out={};if(st.own[team])return out;
+ if(CREW[team]){ // günün ilk maçından önce gelir, son maçından sonra döner
+  const pc=R.pc??60;rs.forEach((r,i)=>{const t=st.trv[team]?.[r.pool],x={},m=mins(r.time);
+   if(rs[i-1]?.day!=r.day){x.arr=m-pc;if(t>0)x.out=x.arr-t}
+   if(rs[i+1]?.day!=r.day){x.back=m+R.md+R.ch;if(t>0)x.home=x.back+t}
+   const e=st.trf[r.k+':'+team];if(e&&e.at==r.time){x.man=true;for(const k of TK)if(e[k]&&(x[k]!=null))x[k]=mins(e[k])}
+   for(const f of TK)if(x[f]!=null)x[f]=hhmm(x[f]);if(x.arr||x.back)out[r.k]=x});
+  return out}
  rs.forEach(r=>{const m=mins(r.time),arr=m-(r.tr?R.pt:R.pm),back=m+(r.tr?r.dur:R.md)+R.ch,t=st.trv[team]?.[r.pool],x={arr,back};if(t>0){x.out=arr-t;x.home=back+t}
   const e=st.trf[r.k+':'+team];if(e&&e.at==r.time){x.man=true;for(const k of TK)if(e[k])x[k]=mins(e[k])}out[r.k]=x});
  // Otele dönmeye vakit yoksa takım havuzda kalır
@@ -95,26 +103,28 @@ function groupFinish(st,t){if(M.some(m=>T.groups[m.g]&&m.s.includes(t)&&!st.res[
 function finalPlace(st,team){for(const g in T.second){const t=table(st,g);if(t?.pos[team]&&!t.open&&t.pos[team].size==1)return T.second[g].from-1+[...t.pos[team]][0]}return null}
 function goesFinal(st,team){const p=finalPlace(st,team),g=finalPlace(st,'GRE');if(!p||!g)return null;return team=='GRE'||p<=(g<=5?6:5)}
 
-const title=(k,l='tr')=>X(l,k=='opp'?'oppT':k);
+// İki takımı da kesinse maçın adı, değilse boş
+const pairName=(st,r,l)=>r.s.every(x=>sure(st,x))?r.s.map(x=>teamName(sure(st,x),l)).join(' – '):'';
+const title=(k,l=AL)=>X(l,k=='opp'?'oppT':k);
 const RANK=['trf','opp','trn','new','chg','fix'];
 function progText(st,team,days,l){let d=0;const rs=rows(st,team),tx=transfers(st,team,rs);return rs.filter(r=>days.includes(r.day)).map(r=>{const h=r.day!=d?(d=r.day,'\n'+dayName(d,l)+'\n'):'';
- return h+`${r.time} `+(r.tr?`${X(l,'train')} (${r.dur} ${X(l,'min')}${r.ok?'':', '+X(l,'draft')})`:`${X(l,'opp')}: ${oppName(st,r.opp,l)}`)+`, ${poolName(st,r.pool,l)}`+(tx[r.k]?'\n   '+trfText(tx[r.k],l,st.live):'')}).join('\n')}
-function msgText(st,t,kind,days,link,l){const f=kind=='new'&&groupFinish(st,t);
- return`*${teamName(t,l)}: ${title(kind,l)}*\n${f?X(l,'fin')[f-1]+'\n':''}${progText(st,t,days,l)}\n${staffText(st,t,l)?'\n'+staffText(st,t,l)+'\n':''}\n${X(l,'live')}: ${link}`}
+ return h+`${r.time} `+(r.tr?`${X(l,'train')} (${r.dur} ${X(l,'min')}${r.ok?'':', '+X(l,'draft')})`:r.crew?pairName(st,r,l)||X(l,'tbd'):`${X(l,'opp')}: ${oppName(st,r.opp,l)}`)+`, ${poolName(st,r.pool,l)}`+(tx[r.k]?'\n   '+trfText(tx[r.k],l,st.live):'')}).join('\n')}
+function msgText(st,t,kind,days,link,l){const f=kind=='new'&&!CREW[t]&&groupFinish(st,t);
+ return`*${teamName(t,l)}: ${title(CREW[t]&&kind=='opp'?'new':kind,l)}*\n${f?X(l,'fin')[f-1]+'\n':''}${progText(st,t,days,l)}\n${staffText(st,t,l)?'\n'+staffText(st,t,l)+'\n':''}\n${X(l,'live')}: ${link}`}
 const langs=t=>[...new Set([OWN[t],'en','tr'])];
-const snap=st=>Object.fromEntries(TEAMS.map(t=>{const rs=rows(st,t),tx=transfers(st,t,rs);return[t,rs.map(r=>({...r,oppN:r.opp&&(sure(st,r.opp)||''),tx:JSON.stringify({...tx[r.k],man:0})}))]}));
+const snap=st=>Object.fromEntries(ALL.map(t=>{const rs=rows(st,t),tx=transfers(st,t,rs);return[t,rs.map(r=>({...r,oppN:r.crew?pairName(st,r,'en'):r.opp&&(sure(st,r.opp)||''),tx:JSON.stringify({...tx[r.k],man:0})}))]}));
 const write=(st,m,link)=>m.text=Object.fromEntries(langs(m.t).map(l=>[l,msgText(st,m.t,m.kind,m.days,link(m.t),l)]));
 // Tek onay: bütün saatler resmileşir, her takıma tam programı hazırlanır
 function approve(st,{now=0,link=t=>t}={}){st.live=true;st.tr.forEach(x=>x.ok=true);st.v++;st.at=now;st.msgs=st.msgs.filter(m=>m.sent);
- TEAMS.forEach(t=>{const days=[...new Set(rows(st,t).filter(r=>!st.res[r.id]).map(r=>r.day))];if(!days.length)return;const m={n:++st.n,t,kind:'new',days,at:now,sent:false,seen:false,l:OWN[t]};write(st,m,link);st.msgs.unshift(m)})}
+ ALL.forEach(t=>{const days=[...new Set(rows(st,t).filter(r=>!st.res[r.id]).map(r=>r.day))];if(!days.length)return;const m={n:++st.n,t,kind:'new',days,at:now,sent:false,seen:false,l:OWN[t]};write(st,m,link);st.msgs.unshift(m)})}
 // Onaylayana gidecek bildirim: gönderilmemiş olanlar tek mesajda birikir
 function note(st,text,now=0){let n=st.notes.find(n=>!n.sent);if(!n)st.notes.unshift(n={n:++st.n,sent:false,lines:[]});n.at=now;n.lines=n.lines.filter(l=>l.slice(6)!=text.slice(6));n.lines.push(text)}
 // Değişikliği uygular; programı değişen her takım için tek mesaj hazırlar
 function apply(st,change,{now=0,link=t=>t,skip=[],setup=false}={}){
  // Tek onaydan önceki hazırlık (süre, otel, antrenman) takımlara değişiklik mesajı üretmez
- if(setup&&!st.live)skip=TEAMS;
+ if(setup&&!st.live)skip=ALL;
  const before=snap(st),done=new Set(Object.keys(st.res).map(k=>'M'+k));change(st);st.v++;st.at=now;const after=snap(st),out=[];
- for(const t of TEAMS){
+ for(const t of ALL){
   const B=new Map(before[t].map(r=>[r.k,r])),A=new Map(after[t].map(r=>[r.k,r])),days=new Set;let rank=-1;const hit=(r,k)=>{days.add(r.day);rank=Math.max(rank,RANK.indexOf(k))};
   for(const[k,a]of A){if(st.res[a.id])continue;const b=B.get(k);
    if(!b)hit(a,a.tr?'trn':before[t].some(x=>x.id&&!done.has(x.k)&&!A.has(x.k))?'fix':'new');
@@ -155,8 +165,8 @@ const isDue=(st,x,now)=>x.free&&x.reqs.length&&(now>=x.due||slotStart(x)-now<72e
 function award(st,x,t){const rest=x.reqs.filter(y=>y!=t),n=sibs(st,x).find(y=>y!=x);give(x,t);if(n)rest.forEach(y=>{if(n.from!=y&&!n.reqs.includes(y)){if(!n.reqs.length)n.due=1;n.reqs.push(y)}})}
 function give(x,t){x.to=t;x.free=false;x.from=null;x.reqs=[];x.due=0}
 function poolClash(st,day,pool,time,dur,self){const a=mins(time),b=a+dur;
- for(const m0 of M){const m=match(st,m0.id);if(m.day==day&&m.pool==pool&&self!='M'+m.id&&a<mins(m.time)+MDUR&&mins(m.time)<b)return`${m.time} ${who(st,m.s[0])} – ${who(st,m.s[1])} maçı`}
- let same=0;for(const x of st.tr)if(x.day==day&&x.pool==pool&&self!='T'+x.id&&a<mins(x.time)+x.dur&&mins(x.time)<b){if(x.time==time&&x.dur==dur&&++same<2)continue;return`${x.time} antrenmanı`}
+ for(const m0 of M){const m=match(st,m0.id);if(m.day==day&&m.pool==pool&&self!='M'+m.id&&a<mins(m.time)+MDUR&&mins(m.time)<b)return`${m.time} ${who(st,m.s[0])} – ${who(st,m.s[1])} ${L(' maçı',' match')}`}
+ let same=0;for(const x of st.tr)if(x.day==day&&x.pool==pool&&self!='T'+x.id&&a<mins(x.time)+x.dur&&mins(x.time)<b){if(x.time==time&&x.dur==dur&&++same<2)continue;return`${x.time} ${L('antrenmanı','training')}`}
  return''}
 const canEnter=(st,m)=>m.s.every(r=>sure(st,r));
 const canFix=(st,m)=>!T.groups[m.g]||!M.some(x=>!T.groups[x.g]&&st.res[x.id]);
