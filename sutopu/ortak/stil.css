@@ -43,3 +43,8 @@ body.team{background:var(--pool);color:#fff}.team main{max-width:640px}.team .sm
 .fin{font:700 26px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;margin-top:18px}
 .scroll{overflow-x:auto}.tt td:not(:first-child),.tt th:not(:first-child){text-align:left}.tt input{min-width:104px}
 .ev .trf{grid-column:1/-1}.trf{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}.trf b{white-space:nowrap}
+.form{align-items:end}.form label{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.form input:not([type=checkbox]){text-align:left}.form.rules{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}.form.wide{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.trv{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}.trv .two{grid-column:span 2}.tt td{vertical-align:middle}.mini{min-height:32px;padding:3px 8px;font-size:14px}.tt a{color:inherit}
+.ev.staff{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:480px){nav{flex-wrap:wrap;overflow:visible}}
+.form.wide{align-items:start}
