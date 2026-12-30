@@ -5,14 +5,15 @@ const today=()=>new Date(Date.now()+108e5).toISOString().slice(0,10);
 const rel=d=>{const n=Math.round((Date.parse(T.days[d])-Date.parse(today()))/864e5);return n==0?', '+x_('today'):n==1?', '+x_('tomorrow'):''};
 function evs(rs){let d=0;const now=Date.now();return rs.map(r=>{const h=r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'',x=r.tr&&st.tr.find(x=>x.id==r.tr);
  const act=rep&&x&&canCancel(st,x,team,now)?(confirmId==x.id?`<button class="go" data-cancel="${x.id}">${x_('sureC')}</button>`:`<button data-ask="${x.id}">${x_('cancel')}</button>`):'';
- return h+`<div class="ev"><strong>${r.time}</strong><div>${r.tr?`${x_('train')}, ${r.dur} ${x_('min')}`:`<b>${x_('opp')}: ${oppName(st,r.opp,l)}</b>`}<span>${esc(poolName(st,r.pool,l))}${r.tr?(st.trOk?'':', '+x_('draft')):`, ${gName(r.g,l)}, ${x_(r.cap?'blue':'white')}`}</span></div>${act}</div>`}).join('')}
+ return h+`<div class="ev"><strong>${r.time}</strong><div>${r.tr?`${x_('train')}, ${r.dur} ${x_('min')}`:`<b>${x_('opp')}: ${oppName(st,r.opp,l)}</b>`}<span>${esc(poolName(st,r.pool,l))}${r.tr?(r.ok?'':', '+x_('draft')):`, ${gName(r.g,l)}, ${x_(r.cap?'blue':'white')}`}</span>${trfLine(r)}</div>${act}</div>`}).join('')}
+const trfLine=r=>{const x=transfer(st,team,r);return x?`<div class="trf">${['out','arr','back'].filter(k=>x[k]).map(k=>`<span>${x_(k)} <b>${x[k]}</b></span>`).join('')}${st.trfOk?'':`<span>${x_('draft')}</span>`}</div>`:''};
 function draw(){
  const own=team?OWN[team]:'en';l=eng?'en':own;
  document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;$('langs').hidden=own=='en';$('langs').textContent=DIL[l=='en'?own:'en'].name;$('ttl').textContent=x_('cup');$('trial').textContent=x_('trial');
  if(!team){$('body').innerHTML=`<h2 style="font-size:28px">Choose your team</h2><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}">${teamName(t,OWN[t])}</a>`).join('')}</div>`;return}
  const now=Date.now(),all=rows(st,team),over=r=>r.id?st.res[r.id]:startOf(r.day,r.time)+r.dur*6e4<now||all.some(m=>m.id&&m.day==r.day&&st.res[m.id]);
  const up=all.filter(r=>!over(r)),done=all.filter(r=>r.id&&st.res[r.id]),msg=st.msgs.find(m=>m.t==team&&m.sent),gf=groupFinish(st,team),fp=finalPlace(st,team),q=goesFinal(st,team);
- let h=`<h2>${teamName(team,l)}</h2><p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>`;
+ let h=`<h2>${teamName(team,l)}</h2><p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`;
  if(rep&&msg&&!msg.seen)h+=`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`;
  if(fp)h+=`<div class="card next" style="margin-top:20px"><b>${x_('place')}: ${fp}</b>${q==null?'':`<div class="pad">${x_(q?'yes':'no')}</div>`}</div>`;
  else if(gf)h+=`<p class="fin">${x_('fin')[gf-1]}</p>`;

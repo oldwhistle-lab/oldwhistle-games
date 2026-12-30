@@ -1,6 +1,6 @@
 // 1. Division erkekler, İstanbul, 11-16 Ocak 2027. Kaynak: World Aquatics Additional Rules, 26.11.2026, Ek 2.
 const T={
- key:'sutopu-d1-v2',yer:'İstanbul',
+ key:'sutopu-d1-v3',yer:'İstanbul',
  days:[null,'2027-01-11','2027-01-12','2027-01-13','2027-01-14','2027-01-15','2027-01-16'],
  teams:{ITA:1,SRB:1,GRE:1,USA:1,HUN:1,CRO:1,MNE:1,ESP:1}, // adlar ortak/dil.js içinde
  groups:{A:['ITA','SRB','GRE','USA'],B:['HUN','CRO','MNE','ESP']},

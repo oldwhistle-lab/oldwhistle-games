@@ -41,3 +41,5 @@ body.team{background:var(--pool);color:#fff}.team main{max-width:640px}.team .sm
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#062b3b;color:#fff;padding:10px 16px;border-radius:6px;border:1px solid #fff;width:max-content;max-width:90vw;z-index:5}
 @media(max-width:480px){.slot{grid-template-columns:56px minmax(0,1fr)}.slot>.row{grid-column:2}nav{scrollbar-width:none}nav button{padding:8px 6px;font-size:15px}}
 .fin{font:700 26px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;margin-top:18px}
+.scroll{overflow-x:auto}.tt td:not(:first-child),.tt th:not(:first-child){text-align:left}.tt input{min-width:104px}
+.ev .trf{grid-column:1/-1}.trf{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px}.trf b{white-space:nowrap}
