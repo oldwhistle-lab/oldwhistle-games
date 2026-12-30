@@ -6,7 +6,7 @@ const EKIP=['crAd','eskiAd','gorev'],BOS='{}';
 function bol(s){s.gorAd=Object.fromEntries(Object.entries(s.gor).filter(([k])=>k!='-').map(([k,p])=>[k,p.map(x=>x.name).filter(Boolean).join(', ')]));s.crAd=Object.fromEntries(CREWS.map(t=>[t,Object.fromEntries(s.mgr[t].map(p=>[p.id,p.name]))]));
  const d={...s},o={},r={},e={},tO=new Set(TEAMS.map(t=>otelKey(s.hotel[t]||''))),ay=(k,ek)=>{const g=Object.entries(s[k]||{});d[k]=Object.fromEntries(g.filter(([a])=>!ek(a)));e[k]=Object.fromEntries(g.filter(([a])=>ek(a)))};
  for(const k of OZEL){o[k]=s[k];delete d[k]}for(const k of REH){r[k]=s[k];delete d[k]}for(const k of EKIP){e[k]=s[k];delete d[k]}
- for(const k of['hotel','trv','own'])ay(k,a=>!!CREW[a.split('.')[0]]||a[0]=='o'&&!tO.has(a));ay('trf',a=>!!CREW[a.split(':')[1].split('.')[0]]);ay('gorAd',a=>a[0]=='o'&&!tO.has(a));return{d,o,r,e}}
+ for(const k of['hotel','trv','own','yerler'])ay(k,a=>!!CREW[a.split('.')[0]]||a[0]=='o'&&!tO.has(a));ay('trf',a=>!!CREW[a.split(':')[1].split('.')[0]]);ay('gorAd',a=>a[0]=='o'&&!tO.has(a));return{d,o,r,e}}
 function birles(d,o,r,e){const s={...d,...o,...r};for(const k in e||{})s[k]=EKIP.includes(k)?e[k]:{...d[k],...e[k]};return s}
 const D_=T.db&&`projects/${T.db.p}/databases/(default)/documents`,URL_='https://firestore.googleapis.com/v1/';
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
