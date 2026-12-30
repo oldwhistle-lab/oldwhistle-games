@@ -11,21 +11,22 @@ const trfLine=x=>x?`<div class="trf">${TK.filter(k=>x[k]).map(k=>`<span>${x_(k)}
 function crewEvs(rs){let d=0;const tx=transfers(st,team);return rs.map(r=>(r.day!=d?(d=r.day,`<div class="day">${dayName(d,l)}${rel(d)}</div>`):'')+`<div class="ev"><strong>${r.time}</strong><div><b>${pairName(st,r,l)||x_('tbd')}</b><span>${esc(poolName(st,r.pool,l))}, ${gName(r.g,l)}</span>${trfLine(tx[r.k])}</div></div>`).join('')}
 const staffCard=()=>!st.own[team]&&staff(st,team).length?`<div class="card">${staff(st,team).map(p=>`<div class="ev staff"><div><b>${esc(p.name)}</b><span>${x_(p.k)}</span></div>${p.tel?`<div class="row"><a class="btn" href="tel:+${p.tel}">${x_('call')}</a><a class="btn" href="https://wa.me/${p.tel}" target="_blank" rel="noopener">WhatsApp</a></div>`:''}</div>`).join('')}</div>`:'';
 const chk=()=>`<p class="small gap">${x_('chk')} ${clock(sonAlim||BORN,l)}</p>`;
-const okunmadi=()=>(st.msgAt[team]||0)>(st.seen[team]||0);
+const okunmadi=()=>(st.msgAt[team]||0)>(st.seen[team]?.[ME?.p||'']||0);
+const kim=()=>rep&&ME?.ad?`<p class="small"><b>${esc(ME.ad)}</b></p>`:'';
 const uyari=()=>kesik?`<div class="ack" role="status">${x_('off')} ${stamp(kesik,l)}</div>`:'';
 function drawCrew(){const all=rows(st,team),up=all.filter(r=>!st.res[r.id]),done=all.filter(r=>st.res[r.id]).reverse(),msg=okunmadi();
- $('body').innerHTML=uyari()+`<h2>${teamName(team,l)}</h2><p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`
+ $('body').innerHTML=uyari()+`<h2>${teamName(team,l)}</h2>${kim()}<p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`
  +(rep&&msg?`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`:'')
  +(up.length?`<h3>${x_('conf')}</h3><div class="card">${crewEvs(up)}</div>`:'')+staffCard()
  +(done.length?`<h3>${x_('res')}</h3><div class="card">${done.map(m=>{const r=st.res[m.id];return`<div class="ev"><strong>${r.h}–${r.a}</strong><div>${pairName(st,m,l)}<span>${dayName(m.day,l)}${r.h==r.a?`, ${x_('pen')} ${r.ph}–${r.pa}`:''}</span></div></div>`}).join('')}</div>`:'')+chk()}
 const secim=()=>{$('body').innerHTML=`<h2 style="font-size:28px">Choose your team</h2><div class="pick">${TEAMS.map(t=>`<a class="btn" href="#${t}">${teamName(t,OWN[t])}</a>`).join('')}</div>`};
 function draw(){if(!team)return LOCAL?secim():0;
  const own=CREW[team]?'tr':team?OWN[team]:'en';l=eng?'en':own;
- document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;$('langs').hidden=own=='en';$('langs').textContent=DIL[l=='en'?own:'en'].name;$('ttl').textContent=x_('cup');$('trial').textContent=x_('trial');
+ document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;$('langs').hidden=own=='en';$('langs').textContent=DIL[l=='en'?own:'en'].name;$('ttl').textContent=x_('cup');$('trial').textContent=DENEME?'TEST / DENEME':x_('trial');
  if(CREW[team])return drawCrew();
  const now=Date.now(),all=rows(st,team),over=r=>r.id?st.res[r.id]:startOf(r.day,r.time)+r.dur*6e4<now||all.some(m=>m.id&&m.day==r.day&&st.res[m.id]);
  const up=all.filter(r=>!over(r)),done=all.filter(r=>r.id&&st.res[r.id]),msg=okunmadi(),gf=groupFinish(st,team),fp=finalPlace(st,team),q=goesFinal(st,team);
- let h=uyari()+`<h2>${teamName(team,l)}</h2><p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`;
+ let h=uyari()+`<h2>${teamName(team,l)}</h2>${kim()}<p class="small">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}</p>${st.hotel[team]?`<p class="small">${esc(st.hotel[team])}</p>`:''}`;
  if(rep&&msg)h+=`<div class="ack row"><span>${x_('upd')}</span><button class="go" data-seen>${x_('ok')}</button></div>`;
  if(fp)h+=`<div class="card next" style="margin-top:20px"><b>${x_('place')}: ${fp}</b>${q==null?'':`<div class="pad">${x_(q?'yes':'no')}</div>`}</div>`;
  else if(gf)h+=`<p class="fin">${x_('fin')[gf-1]}</p>`;
@@ -46,17 +47,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  const is='seen'in d?['gordu',0]:d.cancel?['iptal',+d.cancel,'tC',x=>canCancel(st,x,team,now)]:d.undo?['gerial',+d.undo,'tB',x=>canTakeBack(x,team)]:d.req?['talep',+d.req,'tR',x=>canAsk(st,x,team,now)]:d.unask?['vazgec',+d.unask]:null;if(!is)return;
  confirmId=null;const x=slot(is[1]);if(is[3]&&!(x&&is[3](x))){render();return toast(x_('tL'))}
  gidiyor=true;b.disabled=true;const ok=await istek(team,is[0],is[1]);gidiyor=false;render();if(!ok)toast(x_('err'));else if(is[2])toast(x_(is[2]))});
-// Adres: #ITA.g… görüntüleme, #ITA.k… sorumlu. Denemede #ITA ve #ITA-sorumlu.
+// Adres: #ITA.g… görüntüleme, #ITA.k… sorumlu. ?yerel ile #ITA ve #ITA-kişi. Deneme kaydında kişisel link adreste kalır, aynı tarayıcıda birkaç kişi yan yana açılabilsin.
 async function route(){
  const c=document.body.dataset.crew,h=location.hash.slice(1);confirmId=null;
- if(LOCAL){const m=h.match(/^([A-Z]{3})(-sorumlu)?$/);team=c||(m&&T.teams[m[1]]?m[1]:null);rep=!!c||!!(team&&m[2]);ME={rol:'takim',t:team};const s=depo.al('');if(s)st=doldur(s);render();return guncelle()}
+ if(LOCAL){const m=h.match(/^([A-Z]{3})?(?:-(\w+))?$/),s=depo.al('');if(s)st=doldur(s);team=c||(m&&T.teams[m[1]]?m[1]:null);rep=!!(team&&m?.[2]);ME={rol:'takim',t:team,p:m?.[2]||'',ad:st.mgr[team]?.find(p=>p.id==m?.[2])?.name};render();return guncelle()}
  const m=h.match(/^([A-Z]{3})?\.([gk]\w{10,})$/);team=c||(m&&T.teams[m[1]]?m[1]:null)||depo.al(':takim');
  if(!team)return kapi('Bu sayfa, size gönderilen kişisel linkle açılır.','Open this page with the link that was sent to you.');
  l=eng||CREW[team]?'en':OWN[team];const kod=m?.[2][0]=='k'?m[2]:null,g=m?.[2][0]=='g'?m[2]:depo.al(':g');
- if(sonKayit()&&(g||kod)){ME=depo.al(':ben'+team)||{g};rep=!!ME.kod;render()}
- let k=await giris(kod,team);if(k?.hata)k=depo.al(':ben'+team);if(k&&k.t!=team)k=null;
+ if(sonKayit()&&(g||kod)){const b=depo.al(':ben'+team);ME=b&&(!DENEME||b.kod==kod)?b:{g};rep=!!ME.kod;render()}
+ let k=DENEME&&!kod?null:await giris(kod,team);if(k?.hata)k=depo.al(':ben'+team);if(k&&k.t!=team)k=null;
  if(!k&&!g)return kapi('Bu link artık geçerli değil. Lütfen organizasyondan yeni link isteyin.','This link is no longer valid. Please ask the organisers for a new one.');
  ME=k||{g};rep=!!k;depo.koy(':g',ME.g);if(!c)depo.koy(':takim',team);
+ if(DENEME){if(!await guncelle(true)&&!depo.al(':son'))return kapi('Program alınamadı.','Could not load the schedule.');return render()}
  const yeni='#'+(c?'':team)+'.'+ME.g;if((!k||depo.al(':'+team)==k.kod)&&location.hash!=yeni)history.replaceState(null,'',yeni);
  if(!await guncelle(true)&&!depo.al(':son'))return kapi('Program alınamadı. İnternetinizi kontrol edin.','Could not load the schedule. Check your connection.');
  render()}

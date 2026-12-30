@@ -16,7 +16,7 @@ function draftTrainings(){
   pairs.forEach((p,i)=>{const a=540+60*i;if(a+60<=first)p.forEach(to=>add(day,hhmm(a),to))})});
  return out}
 // live: bütün program bir kez onaylandı. trv: takımın otelden havuzlara yolculuk dakikası [maç havuzu, antrenman havuzu]
-const fresh=()=>({res:{},pend:{},ov:{},lot:{},tr:draftTrainings(),live:false,trf:{},hotel:Object.fromEntries(ALL.map(t=>[t,T.hotel?.(t)||''])),trv:{},own:{},drv:{},mgr:{},adm:{},onay:{},yon:{},kod:{},m:'',seen:{},msgAt:{},addr:T.pools?.map(x=>x.adr)||[],msgs:[],notes:[],n:0,v:0,at:0,pools:null,
+const fresh=()=>({res:{},pend:{},ov:{},lot:{},tr:draftTrainings(),live:false,trf:{},hotel:Object.fromEntries(ALL.map(t=>[t,T.hotel?.(t)||''])),trv:{},yol:{},harita:'',own:{},drv:{},mgr:Object.fromEntries(ALL.map(t=>[t,[]])),adm:{},onay:{},yon:{},kod:{},m:'',seen:{},msgAt:{},addr:T.pools?.map(x=>x.adr)||[],msgs:[],notes:[],n:0,v:0,at:0,pools:null,
  rules:{window:30,cancel:180,pm:90,pt:30,pc:60,md:80,ch:30}});
 
 function splitBy(ts,f){const m=new Map;ts.forEach(t=>{const v=f(t);m.set(v,[...(m.get(v)||[]),t])});return[...m].sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
@@ -73,19 +73,34 @@ function rows(st,team,ref){
  st.tr.forEach(x=>{if(!x.free&&x.to&&is(x.to))out.push({k:'T'+x.id,day:x.day,time:x.time,pool:x.pool,dur:x.dur,tr:x.id,ok:x.ok})});
  M.forEach(m0=>{const i=m0.s.findIndex(is);if(i<0)return;const m=match(st,m0.id);out.push({k:'M'+m.id,id:m.id,day:m.day,time:m.time,pool:m.pool,cap:i,opp:m.s[1-i],g:m.g})});
  return out.sort((a,b)=>a.day-b.day||mins(a.time)-mins(b.time))}
+// --- Yolculuk süresi: Google'ın o gün ve saat için verdiği süre + ek pay. trv elle girilen süredir, varsa o geçerlidir.
+// Ek pay: 30 dakikaya kadar 15, 45 dakikaya kadar 20, daha uzunsa 30. Toplam 5 dakikaya yukarı yuvarlanır.
+const pay=n=>n<=30?15:n<=45?20:30,topla=n=>Math.ceil((n+pay(n))/5)*5;
+const iz=s=>{let h=5381;for(const c of s)h=Math.imul(h,33)^c.charCodeAt(0);return(h>>>0).toString(36)};
+const yolOn=(st,t,pool,yon)=>iz((st.hotel[t]||'')+'>'+(st.addr[pool]||''))+yon;
+const yolKey=(st,t,pool,yon,day,mn)=>yolOn(st,t,pool,yon)+day+'.'+(mn/60|0);
+function hamYol(st,t,pool,yon,day,mn){const e=st.trv[t]?.[pool];if(e>0)return e;const v=st.yol[yolKey(st,t,pool,yon,day,mn)];if(v)return v[0];
+ const on=yolOn(st,t,pool,yon);let m=0;for(const k in st.yol)if(k.startsWith(on))m=Math.max(m,st.yol[k][0]);return m} // o saat henüz sorulmadıysa bilinen en uzun süre
+const yolSure=(...a)=>{const n=hamYol(...a);return n>0?topla(n):0};
+// Bütün olası programlar için gereken sorgular; gruplardan kimin geleceği belli olmadan da hazır olur
+function yolGerek(st){const R=st.rules,out=new Map,ms=M.map(m=>match(st,m.id)),ek=(t,pool,yon,day,mn)=>{if(!st.hotel[t]||!st.addr[pool]||st.own[t]||st.trv[t]?.[pool]>0)return;const k=yolKey(st,t,pool,yon,day,mn);if(!out.has(k))out.set(k,{k,otel:st.hotel[t],havuz:st.addr[pool],yon,day,sa:mn/60|0})};
+ for(const t of CREWS)T.days.forEach((_,d)=>{const g=ms.filter(m=>m.day==d).sort((a,b)=>mins(a.time)-mins(b.time));if(g.length){const a=g[0],z=g.at(-1);ek(t,a.pool,'g',d,mins(a.time)-R.pc-30);ek(t,z.pool,'d',d,mins(z.time)+R.md+R.ch)}});
+ for(const t of TEAMS){for(const m of ms){ek(t,m.pool,'g',m.day,mins(m.time)-R.pm-30);ek(t,m.pool,'d',m.day,mins(m.time)+R.md+R.ch)}
+  for(const x of st.tr){ek(t,x.pool,'g',x.day,mins(x.time)-R.pt-30);ek(t,x.pool,'d',x.day,mins(x.time)+x.dur+R.ch)}}
+ return[...out.values()]}
 // Transfer saatleri kendiliğinden hesaplanır: yolculuk süresi + havuzda olma + program + soyunma odası.
 // Elle değiştirilen saat, programın saati değişince geçersiz olur ve yeniden hesaplanır.
 const TK=['out','arr','back','home'];
 function transfers(st,team,rs=rows(st,team)){
  const R=st.rules,out={};if(st.own[team])return out;
  if(CREW[team]){ // günün ilk maçından önce gelir, son maçından sonra döner
-  const pc=R.pc??60;rs.forEach((r,i)=>{const t=st.trv[team]?.[r.pool],x={},m=mins(r.time);
-   if(rs[i-1]?.day!=r.day){x.arr=m-pc;if(t>0)x.out=x.arr-t}
-   if(rs[i+1]?.day!=r.day){x.back=m+R.md+R.ch;if(t>0)x.home=x.back+t}
+  const pc=R.pc??60;rs.forEach((r,i)=>{const x={},m=mins(r.time);let t;
+   if(rs[i-1]?.day!=r.day){x.arr=m-pc;t=yolSure(st,team,r.pool,'g',r.day,x.arr-30);if(t>0)x.out=x.arr-t}
+   if(rs[i+1]?.day!=r.day){x.back=m+R.md+R.ch;t=yolSure(st,team,r.pool,'d',r.day,x.back);if(t>0)x.home=x.back+t}
    const e=st.trf[r.k+':'+team];if(e&&e.at==r.time){x.man=true;for(const k of TK)if(e[k]&&(x[k]!=null))x[k]=mins(e[k])}
    for(const f of TK)if(x[f]!=null)x[f]=hhmm(x[f]);if(x.arr||x.back)out[r.k]=x});
   return out}
- rs.forEach(r=>{const m=mins(r.time),arr=m-(r.tr?R.pt:R.pm),back=m+(r.tr?r.dur:R.md)+R.ch,t=st.trv[team]?.[r.pool],x={arr,back};if(t>0){x.out=arr-t;x.home=back+t}
+ rs.forEach(r=>{const m=mins(r.time),arr=m-(r.tr?R.pt:R.pm),back=m+(r.tr?r.dur:R.md)+R.ch,x={arr,back},g=yolSure(st,team,r.pool,'g',r.day,arr-30),d=yolSure(st,team,r.pool,'d',r.day,back);if(g>0)x.out=arr-g;if(d>0)x.home=back+d;
   const e=st.trf[r.k+':'+team];if(e&&e.at==r.time){x.man=true;for(const k of TK)if(e[k])x[k]=mins(e[k])}out[r.k]=x});
  // Otele dönmeye vakit yoksa takım havuzda kalır
  rs.forEach((r,i)=>{const n=rs[i+1];if(!n||n.day!=r.day||n.pool!=r.pool)return;const a=out[r.k],b=out[n.k];
@@ -116,7 +131,7 @@ const snap=st=>Object.fromEntries(ALL.map(t=>{const rs=rows(st,t),tx=transfers(s
 const write=(st,m,link)=>m.text=Object.fromEntries(langs(m.t).map(l=>[l,msgText(st,m.t,m.kind,m.days,link(m.t),l)]));
 // Tek onay: bütün saatler resmileşir, her takıma tam programı hazırlanır
 function approve(st,{now=0,link=t=>t}={}){st.live=true;st.tr.forEach(x=>x.ok=true);st.v++;st.at=now;st.msgs=st.msgs.filter(m=>m.sent);
- ALL.forEach(t=>{const days=[...new Set(rows(st,t).filter(r=>!st.res[r.id]).map(r=>r.day))];if(!days.length)return;const m={n:++st.n,t,kind:'new',days,at:now,sent:false,seen:false,l:OWN[t]};write(st,m,link);st.msgs.unshift(m)})}
+ ALL.forEach(t=>{const days=[...new Set(rows(st,t).filter(r=>!st.res[r.id]).map(r=>r.day))];if(!days.length)return;const m={n:++st.n,t,kind:'new',days,at:now,sent:false,to:{},l:OWN[t]};write(st,m,link);st.msgs.unshift(m)})}
 // Onaylayana gidecek bildirim: gönderilmemiş olanlar tek mesajda birikir
 function note(st,text,now=0){let n=st.notes.find(n=>!n.sent);if(!n)st.notes.unshift(n={n:++st.n,sent:false,lines:[]});n.at=now;n.lines=n.lines.filter(l=>l.slice(6)!=text.slice(6));n.lines.push(text)}
 // Değişikliği uygular; programı değişen her takım için tek mesaj hazırlar
@@ -137,7 +152,7 @@ function apply(st,change,{now=0,link=t=>t,skip=[],setup=false}={}){
   let kind=rank?RANK[rank]:'chg';rank=RANK.indexOf(kind);
   const old=st.msgs.find(m=>m.t==t&&!m.sent);if(old){old.days.forEach(d=>days.add(d));if(RANK.indexOf(old.kind)>rank||old.kind=='new'&&kind=='chg')kind=old.kind;st.msgs=st.msgs.filter(m=>m!=old)}
   if(kind=='trn'&&days.size>1)kind='new';
-  const ds=[...days].sort(),m={n:++st.n,t,kind,days:ds,at:now,sent:false,seen:false,l:OWN[t]};write(st,m,link);
+  const ds=[...days].sort(),m={n:++st.n,t,kind,days:ds,at:now,sent:false,to:{},l:OWN[t]};write(st,m,link);
   st.msgs.unshift(m);out.push(m)}
  st.msgs.forEach(m=>{if(!m.sent&&!out.includes(m))write(st,m,link)}); // bekleyen mesajlar hep güncel kalır
  return out}
@@ -179,7 +194,7 @@ function settleAt(st,t,log=[]){for(let i=0;i<300;i++){const x=st.tr.filter(x=>x.
  const w=pick(st,x,()=>kura(x.id+'|'+x.due+'|'+x.reqs));if(w){award(st,x,w);log.push({tip:'verildi',t:w,x:{...x}})}else{x.reqs=[];x.due=0}}return log}
 function replay(st,evs,now){const log=[];
  for(const e of evs){if(st.m&&e.at<=st.m)continue;settleAt(st,e.ms,log);st.m=e.at;
-  if(e.tip=='gordu'){st.seen[e.t]=e.ms;st.msgs.forEach(m=>{if(m.t==e.t&&m.sent)m.seen=true});log.push(e);continue}
+  if(e.tip=='gordu'){(st.seen[e.t]??={})[e.p||'']=Math.max(e.ms,st.msgAt[e.t]||0);log.push(e);continue}
   const x=st.tr.find(x=>x.id==e.slot);if(!x||!T.teams[e.t])continue;let ok=true;
   if(e.tip=='iptal'&&canCancel(st,x,e.t,e.ms))cancel(st,x,e.t,e.ms);
   else if(e.tip=='gerial'&&canTakeBack(x,e.t))takeBack(x);
@@ -191,9 +206,26 @@ function replay(st,evs,now){const log=[];
 // Yönetim kaydına işler: mesajları ve onaylayana gidecek satırları hazırlar
 function absorb(st,evs,now,link=t=>t){
  const c=structuredClone(st),log=replay(c,evs,now);if(!log.length)return log;
+ const kisi=e=>{const n=st.mgr[e.t]?.find(p=>p.id==e.p)?.name;return e.tip!='verildi'&&n?` (${n})`:''};
  const own=new Set(log.filter(e=>['iptal','gerial'].includes(e.tip)).map(e=>e.t));log.forEach(e=>{if(e.tip=='verildi')own.delete(e.t)});
  apply(st,s=>replay(s,evs,now),{now,link,skip:[...own]});
  const ad={iptal:L('antrenmanını iptal etti','cancelled training'),gerial:L('iptalini geri aldı','took back the cancellation'),talep:L('boş saati istedi','requested a free slot'),vazgec:L('talebinden vazgeçti','withdrew the request'),verildi:L('boş antrenmanı aldı','was given the free slot')};
- log.forEach(e=>{if(ad[e.tip])note(st,`${saat(e.ms||now)} ${teamName(e.t)} ${ad[e.tip]}: ${dayName(e.x.day,AL,{day:'numeric',month:'short'})} ${e.x.time}`,now)});
+ log.forEach(e=>{if(ad[e.tip])note(st,`${saat(e.ms||now)} ${teamName(e.t)}${kisi(e)} ${ad[e.tip]}: ${dayName(e.x.day,AL,{day:'numeric',month:'short'})} ${e.x.time}`,now)});
  return log}
 const saat=ms=>new Date(ms+108e5).toISOString().slice(11,16);
+
+// Herkese açık özet: yalnızca maç, skor ve sıra. Otel, transfer, kişi yok.
+const acikJ=s=>JSON.stringify({ov:s.ov,lot:s.lot,pools:s.pools,live:s.live});
+// Denetim: kesin programlar ve gruptan çıkabilecek her sıra için çakışma, eksik bilgi arar
+function denetim(st){const H=[],E=[],kisa=x=>dayName(x.day,AL,{day:'numeric',month:'short'})+' '+x.time;
+ for(const x of st.tr){const c=poolClash(st,x.day,x.pool,x.time,x.dur,'T'+x.id);if(c)H.push(`${kisa(x)} ${L('antrenmanı, havuz dolu','training, pool is taken')}: ${c}`)}
+ for(const m0 of M){const m=match(st,m0.id),c=poolClash(st,m.day,m.pool,m.time,MDUR,'M'+m.id);if(c)H.push(`${kisa(m)} ${L('maçı, havuz dolu','match, pool is taken')}: ${c}`)}
+ const refs=[...new Set(M.flatMap(m=>m.s).concat(st.tr.map(x=>x.to).filter(Boolean)))];let n=0;
+ for(const r of refs){const rs=rows(st,null,r);n+=rs.length;const ad=refName(r);
+  rs.forEach((a,i)=>rs.slice(i+1).forEach(b=>{if(a.day!=b.day||st.res[a.id]||st.res[b.id])return;const A=mins(a.time),B=mins(b.time),son=A+(a.tr?a.dur:MDUR);
+   if(B<son)H.push(`${ad}: ${kisa(a)} ${L('ile','and')} ${b.time} ${L('çakışıyor','overlap')}`);else if(a.tr&&!b.tr&&B-son<60)H.push(`${ad}: ${kisa(b)} ${L('maçından önce 1 saatten az boşluk var','match has less than 1 hour free before it')}`)}))}
+ for(const t of ALL){const tx=transfers(st,t),ad=teamName(t);
+  if(!st.own[t]){if(!st.hotel[t])E.push(`${ad}: ${L('otel yok','no hotel')}`);else{const rs=rows(st,t);if(rs.some(r=>tx[r.k]&&(tx[r.k].arr&&!tx[r.k].out||tx[r.k].back&&!tx[r.k].home)))E.push(`${ad}: ${L('yolculuk süresi bekleniyor','waiting for travel time')}`)}}
+  const k=st.mgr[t].filter(p=>phone(p.tel));if(!k.length)E.push(`${ad}: ${CREW[t]?L('hiç kişi eklenmedi','nobody added yet'):L('yetkili ve telefonu yok','no manager with a phone')}`)}
+ if(!phone(st.onay.tel))E.push(L('Onaylayanın telefonu yok','The approver has no phone number'));
+ return{hata:H,eksik:E,mac:M.length,tr:st.tr.length,sira:n}}

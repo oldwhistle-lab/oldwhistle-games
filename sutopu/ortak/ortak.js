@@ -1,7 +1,7 @@
-// Ortak kayıt ve yardımcılar. Asıl kayıt sunucuda (sunucu.js); adreste ?deneme varsa yalnızca bu tarayıcıda çalışır.
+// Ortak kayıt ve yardımcılar. Asıl kayıt sunucuda (sunucu.js); adreste ?deneme varsa ayrı deneme kaydı, ?yerel varsa yalnızca bu tarayıcı kullanılır.
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const LOCAL=!T.db||/[?&]deneme/.test(location.search);
+const DENEME=/[?&]deneme/.test(location.search),LOCAL=!T.db||/[?&]yerel/.test(location.search);if(DENEME)T.key+='-deneme';
 const depo={al(k){try{return JSON.parse(localStorage.getItem(T.key+k))}catch{return null}},koy(k,v){try{localStorage.setItem(T.key+k,JSON.stringify(v));return true}catch{return false}},sil(k){try{localStorage.removeItem(T.key+k)}catch{}}};
 let st=fresh(),ME=null,kesik=0,busy=()=>false; // ME: giriş linkinin sahibi {rol,t,g,o,r}; kesik: bağlantı yoksa son bilginin saati
 const ADMIN=['sahip','yonetici','onay'],onaylar=()=>LOCAL||['sahip','onay'].includes(ME?.rol);
@@ -12,9 +12,9 @@ const waUrl=(text,tel)=>`https://wa.me/${phone(tel)}?text=${encodeURIComponent(t
 let tt;function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3500)}
 function render(){const f=document.activeElement?.id;draw();if(f)$(f)?.focus()}
 // Takım linki: #ITA.g… yalnızca görüntüler. Sorumlu linki: #ITA.k… kişiseldir.
-const linkOf=(t,rep)=>{const f=CREW[t]?CREW[t].f:'takim.html',u=new URL(f,location.href);if(LOCAL){u.search='deneme';if(!CREW[t])u.hash=t+(rep?'-sorumlu':'')}else u.hash=(CREW[t]?'':t)+'.'+(rep?st.kod[t]:ME.g);return u.href};
-const yonLink=k=>new URL('yonetim.html#k='+k,location.href).href;
-const doldur=s=>{const f=fresh();return{...f,...s,rules:{...f.rules,...s.rules}}};
+const linkOf=(t,p)=>{const f=CREW[t]?CREW[t].f:'takim.html',u=new URL(f,location.href);if(LOCAL){u.search='yerel';u.hash=(CREW[t]?'':t)+(p?'-'+p:'')}else{if(DENEME)u.search='deneme';u.hash=(CREW[t]?'':t)+'.'+(p?st.kod[t+'.'+p]:ME.g)}return u.href};
+const yonLink=k=>new URL(`yonetim.html${DENEME?'?deneme':''}#k=${k}`,location.href).href;
+const doldur=s=>{const f=fresh();return{...f,...s,rules:{...f.rules,...s.rules},mgr:{...f.mgr,...s.mgr}}};
 
 // --- Yönetim kaydı ---
 let Q=[],akis=false,tekrar;
@@ -26,13 +26,17 @@ async function cek(){ // yönetimin gördüğü tam kayıt
  const yd='durum/'+ME.g,yo='oda/'+ME.o,yr='rehber/'+ME.r,b=await belgeler([yd,yo,yr]);if(!b[yd]||!b[yo])throw Error('kayıt yok');
  const s=doldur({...JSON.parse(b[yd].d.j),...JSON.parse(b[yo].d.j),...JSON.parse(b[yr].d.j)});return{s,b,yd,yo,yr,v:b[yd].d.v,ev:await olaylar(ME.g,s.m)}}
 async function yolla(B){
- const s=B.s,p=bol(s),a=rnd(20),w=[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true)],eski=JSON.parse(B.b[B.yo].d.j).kod||{};
- const R=t=>t=='ONAY'?'onay':t=='YON'?'yonetici':'takim';
- for(const t in s.kod)if(s.kod[t]!=eski[t]){const o={t,rol:R(t),g:ME.g,o:R(t)=='takim'?'':ME.o,r:ME.r,a};w.push(yaz('kodlar/'+s.kod[t],{...o,aktif:true},{exists:false}));if(eski[t])w.push(yaz('kodlar/'+eski[t],{...o,aktif:false},{exists:true}))}
+ const s=B.s,p=bol(s),a=rnd(20),w=[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true)],eO=JSON.parse(B.b[B.yo].d.j),eski=eO.kod||{};
+ // Kişi eklenince linki açılır, silinince veya yenilenince eskisi kapanır
+ const R=t=>t=='ONAY'?'onay':t=='YON'?'yonetici':'takim',kd=(o,k)=>{const[t,q='']=k.split('.');return{t,p:q,ad:((k=='ONAY'?o.onay:k=='YON'?o.yon:o.mgr?.[t]?.find?.(x=>x.id==q))||{}).name||''}};
+ for(const k of new Set([...Object.keys(s.kod),...Object.keys(eski)])){const y=kd(s,k),e=kd(eO,k),rol=R(k),o={rol,g:ME.g,o:rol=='takim'?'':ME.o,r:ME.r,acik:rol=='takim'?'':ME.acik||'',a};
+  if(s.kod[k]&&(s.kod[k]!=eski[k]||y.ad!=e.ad))w.push(yaz('kodlar/'+s.kod[k],{...y,...o,aktif:true},{exists:s.kod[k]==eski[k]}));
+  if(eski[k]&&eski[k]!=s.kod[k])w.push(yaz('kodlar/'+eski[k],{...e,...o,aktif:false},{exists:true}))}
  const r=JSON.stringify(p.r),dj=JSON.stringify(p.d);
  w.push(yaz(B.yd,{j:dj,v:B.v+1,res:JSON.stringify(s.res),live:!!s.live,a},{updateTime:B.b[B.yd].u}),yaz(B.yo,{j:JSON.stringify(p.o),a},{updateTime:B.b[B.yo].u}));
  if(r!=B.b[B.yr].d.j)w.push(yaz(B.yr,{j:r,a},{updateTime:B.b[B.yr].u}));
- w.push(yaz('yedek/'+B.v%60,{j:JSON.stringify(s),v:B.v,a})); // son 60 kaydın yedeği
+ if(ME.acik){const eD=JSON.parse(B.b[B.yd].d.j);if(acikJ(eD)!=acikJ(s)||JSON.stringify(eD.res)!=JSON.stringify(s.res))w.push(yaz('acik/'+ME.acik,{j:acikJ(s),res:JSON.stringify(s.res),at:s.at||0,a},{exists:true}))}
+ w.push(yaz('yedek/'+(DENEME?'d':'')+B.v%60,{j:JSON.stringify(s),v:B.v,a})); // son 60 kaydın yedeği
  await api(':commit',{writes:w})}
 // Sıradaki değişiklikleri sunucudaki en güncel kaydın üstüne işler. Başkası aynı anda yazdıysa baştan dener.
 async function gonder(){
@@ -55,7 +59,7 @@ const yonetimde=()=>ADMIN.includes(ME?.rol)&&!!$('kayit');
 let aliyor=false,sonAlim=0;
 async function guncelle(zorla){
  if(LOCAL){const s=depo.al(''),v=JSON.stringify(st);if(s)st=doldur(s);const c=structuredClone(st);if(replay(c,[],Date.now()).length)kaydet(s=>absorb(s,[],Date.now(),t=>linkOf(t)));else if(JSON.stringify(st)!=v&&!typing())render();return}
- if(aliyor||akis||Q.length||!ME||!zorla&&Date.now()-sonAlim<4000)return;aliyor=true;
+ if(aliyor||akis||Q.length||!ME||!zorla&&Date.now()-sonAlim<3000)return;aliyor=true;
  try{let s;
   if(yonetimde()){const B=await cek();if(Q.length||akis)return;const c=structuredClone(B.s);s=B.s;if(replay(c,B.ev,Date.now()).length)Q.push(()=>{}),setTimeout(gonder)}
   else{const y=['durum/'+ME.g,...(ME.r?['rehber/'+ME.r]:[])],b=await belgeler(y);if(!b[y[0]])throw Error('kayıt yok');s=doldur({...JSON.parse(b[y[0]].d.j),...(ME.r&&b[y[1]]?JSON.parse(b[y[1]].d.j):{})});replay(s,await olaylar(ME.g,s.m),Date.now())}
@@ -64,8 +68,8 @@ async function guncelle(zorla){
  finally{aliyor=false}}
 // Takımın isteği. Sunucu saatiyle kaydedilir, sonuç guncelle() ile gelir.
 async function istek(t,tip,slot=0){
- if(LOCAL){const now=Date.now();kaydet(s=>absorb(s,[{t,tip,slot,at:new Date(now).toISOString(),ms:now}],now,t=>linkOf(t)));return true}
- const a=rnd(20);for(let n=0;n<3;n++)try{await api(':commit',{writes:[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true),yaz(`durum/${ME.g}/olay/${a}`,{t,tip,slot,a},{exists:false},true)]});await guncelle(true);return true}
+ if(LOCAL){const now=Date.now();kaydet(s=>absorb(s,[{t,p:ME.p||'',tip,slot,at:new Date(now).toISOString(),ms:now}],now,t=>linkOf(t)));return true}
+ const a=rnd(20);for(let n=0;n<3;n++)try{await api(':commit',{writes:[yaz('anahtar/'+a,{kod:ME.kod},{exists:false},true),yaz(`durum/${ME.g}/olay/${a}`,{t,p:ME.p||'',tip,slot,a},{exists:false},true)]});await guncelle(true);return true}
  catch(e){if(e.kod=='ALREADY_EXISTS'){await guncelle(true);return true}if(e.http==403)break;await bekle(700*(n+1))}
  return false}
 
@@ -86,6 +90,7 @@ function freshen(age=Date.now()-BORN){if(document.hidden)return'';if(age>=OLD&&!
 document.addEventListener('visibilitychange',()=>freshen());
 addEventListener('focus',()=>freshen());
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-let tur=0;setInterval(()=>{tur++;if(tur%(yonetimde()?1:3)==0)freshen()},20000);
+setInterval(()=>freshen(),15000);
+const puanTablolari=()=>`<div class="stand">${[...Object.keys(T.groups),...Object.keys(T.second)].map(g=>{const t=table(st,g);if(!t)return'';return`<table><thead><tr><th>${gName(g)}</th><th>${L('O','P')}</th><th>${L('Av','GD')}</th><th>${L('P','Pts')}</th></tr></thead><tbody>${t.tiers.flat().map(x=>{let o=0,a=0,p=0;t.games.forEach(q=>{const i=q.t.indexOf(x);if(i>=0){o++;a+=q.g[i]-q.g[1-i];p+=q.p[i]}});return`<tr><td>${teamName(x)}</td><td>${o}</td><td>${a>0?'+':''}${a}</td><td><b>${p}</b></td></tr>`}).join('')}</tbody></table>`}).join('')}</div>`;
 addEventListener('storage',e=>{if(LOCAL&&e.key==T.key)guncelle()});
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register(new URL('../sw.js',document.currentScript.src.replace(/ortak\/[^/]*$/,'ortak/'))).catch(()=>{});

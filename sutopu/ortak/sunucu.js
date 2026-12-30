@@ -1,6 +1,6 @@
 // Ortak veritabanı (Firestore, REST). Ek kütüphane yok. Kesintide son bilgi ekranda kalır, kayıtlar sırada bekler.
 // durum/{g}: herkesin gördüğü program; oda/{o}: yönetimin özel kaydı; rehber/{r}: transfer kişileri; olay: takımların istekleri.
-const OZEL=['pend','msgs','notes','onay','yon','mgr','kod'],REH=['drv','adm'];
+const OZEL=['pend','msgs','notes','onay','yon','mgr','kod','harita'],REH=['drv','adm'];
 const D_=T.db&&`projects/${T.db.p}/databases/(default)/documents`,URL_='https://firestore.googleapis.com/v1/';
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 const rnd=(n=24)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[b%56]).join('');
@@ -17,4 +17,4 @@ const yaz=(yol,o,kosul,saat)=>({update:{name:D_+'/'+yol,fields:F_(o)},...(kosul&
 // Olaylar: yalnızca programa henüz işlenmemiş olanlar
 async function olaylar(g,m){
  const r=await api('/durum/'+g+':runQuery',{structuredQuery:{from:[{collectionId:'olay'}],orderBy:[{field:{fieldPath:'at'},direction:'ASCENDING'}],...(m&&{where:{fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN',value:{timestampValue:m}}}})}});
- return r.filter(x=>x.document).map(x=>{const d=oku(x.document);return{t:d.t,tip:d.tip,slot:d.slot,at:d.at.replace(/\.?(\d*)Z$/,(_,f)=>'.'+f.padEnd(9,'0')+'Z'),ms:Date.parse(d.at)}})}
+ return r.filter(x=>x.document).map(x=>{const d=oku(x.document);return{t:d.t,p:d.p||'',tip:d.tip,slot:d.slot,at:d.at.replace(/\.?(\d*)Z$/,(_,f)=>'.'+f.padEnd(9,'0')+'Z'),ms:Date.parse(d.at)}})}

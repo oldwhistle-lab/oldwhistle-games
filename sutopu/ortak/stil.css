@@ -49,3 +49,4 @@ body.team{background:var(--pool);color:#fff}.team main{max-width:640px}.team .sm
 @media(max-width:480px){nav{flex-wrap:wrap;overflow:visible}}
 .form.wide{align-items:start}
 #kayit:not(:empty){max-width:1032px;margin:auto;padding:8px 16px 0;font-size:14px;font-weight:600;color:var(--soft)}#kayit.bekliyor{color:var(--red)}button:disabled{opacity:.6}
+.kisi{border-top:1px solid var(--line);padding:10px 0}.mac{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px 12px;align-items:center;border-top:1px solid var(--line);padding:9px 0}.mac .num{font-size:21px}
