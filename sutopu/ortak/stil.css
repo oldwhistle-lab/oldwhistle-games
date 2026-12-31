@@ -123,3 +123,56 @@ p.small+.box{margin-top:12px!important}.row.gap+.blok{margin-top:16px}
 .ack+.card{margin-top:14px}
 /* Beş ve üstü düğme telefonda üçerli sıraya geçer */
 @media(max-width:560px){.yon .secim.cok{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#fff}.yon .secim.cok button,.yon .secim.cok button+button{border:0;min-height:44px;box-shadow:0 0 0 1px var(--line)}.yon .secim.cok button[aria-pressed=false]{background:#fff}}
+
+/* ---- Yeni görünüm: takım sayfalarının yazısı ve renkleri ---- */
+:root{color-scheme:light;--bg:#fff;--ink:#061d30;--soft:#4b6070;--line:#cfdbe2;--pool:#061d30;--deep:#061d30;--field:#edf4f7;--ball:#ffd400;--sec:#061d30;--secink:#ffd400;--red:#c22a20;--mavi:#1267a8;--bas:'Sofia Sans Extra Condensed','Noto Sans',sans-serif}
+body.yon{font:17px/1.4 'Sofia Sans','Noto Sans',sans-serif;background:#fff}
+.yon :is(h1,h2,h3,.num,.fin,.orta b,.orta input,.ev strong){font-family:var(--bas)!important;font-weight:800!important;line-height:1}
+.yon :is(button,select,input,.btn,summary){font-family:inherit}.yon :is(button,.btn){border-radius:4px;font-weight:700}
+.yon :focus-visible{outline:3px solid var(--mavi);outline-offset:2px;box-shadow:none}.yon aside :focus-visible{outline-color:var(--ball)}
+#ornek{background:#fff;font-size:15px;border-bottom:1px solid var(--line)}#ornek summary{text-align:center;padding:7px;font-weight:700;cursor:pointer}#ornek .row{justify-content:center;padding:4px 12px 14px}#ornek [aria-pressed=true]{background:var(--sec);color:var(--secink)}
+#yp{display:grid;grid-template-columns:264px minmax(0,1fr);align-items:start}
+.yon aside{background:var(--ink);color:#fff;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff60 transparent}
+.yon header{background:none;padding:22px 18px 14px;display:flex;gap:10px;align-items:start;justify-content:space-between}.yon h1{font-size:34px;line-height:.92}.yon header p{color:#fff;font-size:14px;margin-top:6px}.yon header .kim{display:flex;gap:4px 12px;flex-wrap:wrap}.yon .kim b{color:var(--ball)}.yon header a{color:#fff;padding:0;font-size:14px}
+.yon header #alang{color:#fff;border:1px solid #ffffff80;min-height:44px;padding:4px 10px}.yon #alang:hover{background:#ffffff1f}
+.yon #sekme{display:block;margin:0;padding:0 0 12px;border:0;overflow:visible}
+.yon #sekme button{width:100%;justify-content:flex-start;color:#fff;border:0;border-radius:0;margin:0;min-height:0}
+.yon #sekme .gb{font-size:14px;font-weight:600;color:#a9c3d3;padding:14px 18px 4px;pointer-events:none}.yon #sekme .gb .say{display:none}
+.yon .alts{display:block;background:none;padding:0;border-radius:0}.yon #sekme .alts button{font:800 24px/1 var(--bas);min-height:40px;padding:6px 18px}
+.yon #sekme .alts button:hover{background:#ffffff1a}.yon #sekme .alts button[aria-current]{background:var(--ball);color:var(--ink);box-shadow:none;border:0;font-weight:800}
+.say{font:700 14px/22px 'Sofia Sans',sans-serif;min-width:22px;border-radius:11px;background:var(--ball)}.alts [aria-current] .say{background:var(--ink);color:#fff}.alts .say{margin-left:auto}
+.yk{margin-top:auto;position:relative;height:150px;flex:none;overflow:hidden}.yk img{position:absolute;right:-6px;bottom:-34px;width:112px;height:auto}.yk p{position:absolute;left:18px;bottom:16px;width:134px;font-size:14px;line-height:1.25}
+@media(max-height:900px) and (min-width:901px){.yk{display:none}}
+.yon main{max-width:none;margin:0;padding:22px clamp(16px,3vw,44px) 70px}#body{max-width:1120px}
+.yon #trial{font-size:14px;color:var(--soft);margin-bottom:14px}.yon #kayit:not(:empty){padding:0;margin:0 0 10px;max-width:none}
+.yon .bh{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:0 0 16px!important}.yon main h2{font-size:44px;margin:0 0 16px}.yon main .item h2,.yon main .panel h2{font-size:30px}.yon h3{font-size:28px;margin:30px 0 12px}.yon .gunbas{font-size:32px;margin:14px 0 14px}
+/* günler ve seçimler */
+.bolum button{border:0;border-radius:4px;background:var(--field)}.yon .bolum b{font:800 27px/1 var(--bas)}.bolum button{flex-basis:58px;max-width:76px;min-height:56px}.bolum button:hover{background:#dbe8ee}.bolum button[aria-pressed=true]:hover{background:var(--sec)}
+.yon .secim{border:0;border-radius:4px;gap:4px;width:fit-content;max-width:100%}.yon .secim button,.yon .secim button+button{border:0;border-radius:4px;background:var(--field);padding:8px 16px;font-size:16px}.yon .secim button[aria-pressed=true]{background:var(--sec);color:var(--secink)}
+/* maç kartı */
+.kart-m,.yon .blok{border:0;border-radius:0;border-top:3px solid var(--ink);padding:12px 0 22px;margin:0}.kart-m .mbas b{font:800 30px/1 var(--bas)}.kart-m .mbas{margin-bottom:12px}
+.yon .bs{width:74px;height:auto}.tk{font:800 27px/1 var(--bas);grid-template-columns:auto auto;gap:6px 8px;justify-content:center;align-items:center}.tk .bs{grid-column:1/-1}.tk>span{font-size:27px}.tk .maybe{font:600 16px/1.2 'Sofia Sans',sans-serif}.cap{width:15px;height:15px;border:2px solid var(--ink)}.cap.b{background:var(--mavi);border-color:var(--mavi)}
+.orta b{font-size:64px;min-width:54px}.w0 .tk:last-child,.w1 .tk:first-child{font-weight:800}.w0 .orta b:last-child,.w1 .orta b:first-child{color:#7b8d99}
+.yon .orta input{width:72px;min-height:68px;font-size:42px;border:2px solid var(--ink);border-radius:4px}.yon .pens input{min-height:52px;font-size:30px}.pens>b,.pent{font-size:17px}
+.onaya{border:2px solid var(--ink)}.sade{color:var(--mavi)}.yon .go,.yon form:valid .onaya{font-size:17px;padding:10px 20px}.go:hover{background:#ffe04d!important}
+body[data-tab=skor] #body,body[data-tab=program] #body,body[data-tab=onay] .oy{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px}
+:is(body[data-tab=skor],body[data-tab=program]) #body>:not(.kart-m){grid-column:1/-1}
+.box,.panel.box,.form.box{border-radius:4px}.box{background:var(--field)}.box.okbar{padding:12px 16px}
+/* onay */
+.bas2{font-size:clamp(40px,5vw,60px)!important}.nt{font-size:17px;margin:-8px 0 16px}.oyk{display:flex;flex-direction:column}.oyk .box{flex:1;display:flex;flex-direction:column;padding:14px 16px;margin-top:16px}.oyk .box ul{list-style:none;padding:0;margin:4px 0 12px}.oyk .box .row{margin-top:auto}.oyk .box .row.gap{margin-top:8px}.oyk .go{flex:1 1 200px;justify-content:center;min-height:54px;font-size:19px}
+.sonl>div{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-top:1px solid var(--line);min-height:50px}.sonl b{font:800 23px/1 var(--bas)}
+.kedi{display:flex;align-items:end;gap:20px;background:var(--ball);padding:20px 22px 0;overflow:hidden;max-width:620px}.kedi img{width:150px;height:auto;margin-bottom:-26px}.kedi p{padding-bottom:26px;font-size:18px}.kedi b{display:block;font:800 36px/.95 var(--bas);margin-bottom:6px}
+/* listeler */
+.liste .slot .num,.mac .num{font-size:28px}.liste .slot b{font-size:18px}.yon .tt th{font-size:15px;color:var(--soft)}.link{border-radius:4px}.tag{border-radius:3px}.tag.hot{background:var(--ball)}
+.yon .kon b,.kisi.satir b,.yer>b,.mb{font-size:18px}#toast{border:0;border-radius:4px;background:var(--ink);font-weight:600;padding:14px 20px;box-shadow:0 6px 24px #0005}
+@media(max-width:1180px){body[data-tab] #body,body[data-tab=onay] .oy{grid-template-columns:minmax(0,1fr)!important}}
+/* telefon ve tablet: menü üstte iki sıra */
+@media(max-width:900px){#yp{display:block}.yon aside{position:static;height:auto;display:block;overflow:visible}.yon header{padding:12px 16px 8px}.yon h1{font-size:30px}.yon header #sub{display:none}.yk{display:none}
+.yon #sekme{display:grid;grid-template-columns:repeat(4,auto);padding:0}.yon #sekme .gb{grid-row:1;pointer-events:auto;font:800 21px/1 var(--bas);color:#fff;justify-content:center;min-height:46px;padding:4px 2px;white-space:nowrap}.yon #sekme .gb .say{display:inline-block;margin-left:5px}.yon #sekme .gb[aria-current]{color:var(--ball);box-shadow:inset 0 -4px var(--ball)}
+.yon .alts{display:none}.yon .alts.acik{display:flex;grid-row:2;grid-column:1/-1;background:var(--field)}.yon #sekme .alts button{color:var(--ink);justify-content:center;font:700 15px/1.1 'Sofia Sans',sans-serif;min-height:46px;padding:4px;flex:1 1 auto;width:auto;border:0}.yon #sekme .alts button:hover{background:none}.yon #sekme .alts button[aria-current]{background:#fff;color:var(--ink);box-shadow:inset 0 3px var(--ball)}.alts .say,.alts [aria-current] .say{margin-left:5px;background:var(--ball);color:var(--ink)}
+.yon main{padding:14px 16px 60px}.yon main h2{font-size:36px}.yon .bh{display:none}.bas2{font-size:38px!important}.yon #trial{margin-bottom:8px}}
+@media(max-width:480px){.yon .secim{width:100%}.yon .secim button,.yon .secim button+button{padding:8px 6px;font-size:15px}.yon .bs{width:62px}.orta b{font-size:52px;min-width:42px}.yon .orta input{width:56px;min-height:58px;font-size:34px}.tk>span{font-size:24px}.yon .tabela{gap:6px}.sonl>div{grid-template-columns:58px minmax(0,1fr) auto}.kedi{padding:16px 14px 0;gap:12px}.kedi img{width:104px}.kedi b{font-size:30px}.kedi p{font-size:16px;padding-bottom:18px}.yon .secim.cok{background:none;gap:4px}.yon .secim.cok button,.yon .secim.cok button+button{box-shadow:none}.yon .secim.cok button[aria-pressed=false]{background:var(--field)}}
+
+.yon .blok{border-top:1px solid var(--line);padding:16px 0 18px}.yon .blok:first-of-type{border-top:0}.yon[data-tab=takimlar] .blok>b:first-child{font:800 25px/1 var(--bas)}
+.yon[data-tab=mesajlar] main h2:not(.bh){font-size:30px;margin:28px 0 12px}.yon pre{font:16px/1.45 'Sofia Sans','Noto Sans',sans-serif;border-radius:4px}
+.demo #ornek{position:sticky;top:0;z-index:9}@media(min-width:901px){.demo.yon aside{top:36px;height:calc(100vh - 36px)}}[hidden]{display:none!important}

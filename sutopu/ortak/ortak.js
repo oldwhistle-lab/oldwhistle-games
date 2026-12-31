@@ -7,7 +7,7 @@ const depo={al(k){try{return JSON.parse(localStorage.getItem(T.key+k))}catch{ret
 // Son alınan kayıt: yönetim, takım, hakem ve delege sayfaları aynı tarayıcıda açılsa da birbirinin kopyasını görmez
 const SONK=()=>':son.'+(document.body.classList.contains('yon')?'yon':document.body.dataset.crew||'t');depo.sil(':son');
 let st=fresh(),ME=null,kesik=0,busy=()=>false; // ME: giriş linkinin sahibi {rol,t,g,o,r}; kesik: bağlantı yoksa son bilginin saati
-const ADMIN=['sahip','yonetici','onay'],onaylar=()=>LOCAL||['sahip','onay'].includes(ME?.rol);
+const ADMIN=['sahip','yonetici','onay'],onaylar=()=>LOCAL&&!DEMO||['sahip','onay'].includes(ME?.rol);
 const clock=(ms,l=AL)=>new Date(ms).toLocaleTimeString(X(l,'loc'),{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Istanbul'});
 const stamp=(ms,l=AL)=>new Date(ms).toLocaleString(X(l,'loc'),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Europe/Istanbul'});
 const slotName=x=>`${dayName(x.day,AL,{day:'numeric',month:'short'})} ${x.time}`;
@@ -109,7 +109,7 @@ async function giris(kod,yer){
   const m={...k,kod:s};depo.koy(':'+yer,s);depo.koy(':ben'+yer,m);return m}
  catch{const m=depo.al(':ben'+yer);return m?.kod==s?m:{hata:1}}}
 const sonKayit=()=>{const c=depo.al(SONK());if(c){st=doldur(c.s);replay(st,[],Date.now())}return!!c};
-const kapi=(tr,en,ek='')=>{$('body').innerHTML=`<div class="box" style="color:var(--ink)"><b>${en}</b><p class="gap">${tr}</p><div class="row gap"><button class="go" onclick="location.reload()">Try again / Tekrar dene</button></div>${ek}</div>`};
+const kapi=(tr,en,ek='')=>{for(const i of['ust','sek'])if($(i))$(i).innerHTML='';$('body').innerHTML=`<div class="box" style="color:var(--ink)"><b>${en}</b><p class="gap">${tr}</p><div class="row gap"><button class="go" onclick="location.reload()">Try again / Tekrar dene</button></div>${ek}</div>`};
 
 // --- Eski sayfaya bakılmasın ---
 // Sekmeye her dönüşte bilgi yenilenir; sayfa 1 saatten eskiyse baştan yüklenir. Yarım giriş varsa bekler.
@@ -145,4 +145,5 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  // 15 Ocak sonrası bütün mesajlar bekliyor olsun
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 // Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
-if(DEMO){const DV='27',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();depo.koy('',st);depo.koy('.dv',DV)}}
+const ORNEK={17:{h:11,a:9,by:'YON.1'},18:{h:10,a:10,ph:4,pa:2,by:'YON.1'}};
+if(DEMO){const DV='29',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}

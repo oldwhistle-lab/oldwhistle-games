@@ -1,6 +1,7 @@
+const ROLAD=[{sahip:'Sahip',onay:'Onaylayan',yonetici:'Yönetici'},{sahip:'Owner',onay:'Approver',yonetici:'Admin'}];
 let ui={tab:'skor',kon:'OTEL',trs:'gun',kisi:TEAMS[0],hak:'gorev',sayfa:'',day:1,edit:null,fix:null,draft:{},err:''};
 // Skor tablosu: beyaz başlık solda, mavi başlık sağda, skor ortada
-const taraf=(m,i)=>{const p=poss(st,m.s[i]);return`<div class="tk"><i class="cap ${i?'b':''}" role="img" aria-label="${X(AL,i?'blue':'white')}"></i><span class="${p.length>1?'maybe':''}">${p.length>1?who(st,m.s[i]):teamName(p[0])}</span></div>`};
+const taraf=(m,i)=>{const p=poss(st,m.s[i]);return`<div class="tk"><img class="bs" src="../ortak/k/${p.length>1?(i?'MAVI':'BEYAZ'):p[0]}.webp" alt=""><i class="cap ${i?'b':''}" role="img" aria-label="${X(AL,i?'blue':'white')}"></i><span class="${p.length>1?'maybe':''}">${p.length>1?who(st,m.s[i]):teamName(p[0])}</span></div>`};
 const tabela=(m,orta,r)=>`<div class="tabela${r?' w'+winSide(r):''}">${taraf(m,0)}<div class="orta">${orta}</div>${taraf(m,1)}</div>`;
 const penKisa=r=>r.h==r.a?`<p class="pent">${L('Penaltı','Shootout')} ${r.ph} – ${r.pa}</p>`:'';
 const skorYaz=r=>`<b>${r.h}</b><i>–</i><b>${r.a}</b>`;
@@ -8,11 +9,14 @@ const meta=m=>`<div class="mbas"><b>${m.time}</b><span>${esc(poolName(st,m.pool)
 // Uzun açıklama kapalı durur, isteyen açar
 const bilgi=t=>`<details class="bilgi"><summary>${L('Nasıl çalışır?','How does it work?')}</summary><p>${t}</p></details>`;
 const penTxt=(m,r)=>penYazi(r,...m.s.map(x=>teamName(sure(st,x))));
+const bekler=()=>M.filter(m=>st.pend[m.id]).map(m=>match(st,m.id)),onayN=()=>bekler().length+(st.live?0:1);
+function onayEkran(){const b=bekler(),son=M.filter(m=>st.res[m.id]&&!st.pend[m.id]).map(m=>match(st,m.id)).reverse().slice(0,4);
+ return`<h2 class="bas2">${b.length?L(`${b.length} skor onay bekliyor`,`${b.length} score${b.length>1?'s':''} waiting for approval`):L('Onay bekleyen skor yok','No scores waiting for approval')}</h2>${onaylar()?'':`<p class="small nt">${L('Bunları onaylayan yayınlar. Siz yalnızca skoru değiştirebilirsiniz.','The approver publishes these. You can only change the score.')}</p>`}${okBar()}${b.length?`<div class="oy">${b.map(m=>game(m).replace('class="kart-m"','class="kart-m oyk"')).join('')}</div>`:`<div class="kedi"><img src="../ortak/g/kedi.webp" alt=""><p>${L('<b>Kedi hepsini onaylardı.</b>Akreditasyonu yok, yetkisi hiç yok.','<b>The cat would approve everything.</b>It has no accreditation, let alone authority.')}</p></div>`}${son.length?`<h3>${L('Son yayınlananlar','Last published')}</h3><div class="sonl">${son.map(m=>`<div><b>${dayName(m.day,AL,{day:'numeric',month:'short'})}</b><span>${esc(scoreTxt(m,st.res[m.id]))}</span><button class="sade" data-gitskor="${m.id}">${L('Skoru aç','Open score')}</button></div>`).join('')}</div>`:''}`}
 const nx=()=>M.find(m=>!st.res[m.id])?.day??0;
 const count=n=>n?L(`${n} mesaj hazır.`,`${n} message${n>1?'s':''} ready.`):L('Yeni mesaj yok.','No new messages.');
 
-// Skoru giren kendi skorunu onaylayamaz. Demo tek kişiliktir, orada bu kural çalışmaz.
-const benim=()=>ME?.rol=='sahip'?'sahip':(ME?.t||'')+'.'+(ME?.p||''),kendi=p=>!LOCAL&&!!p?.by&&p.by==benim();
+// Skoru giren kendi skorunu onaylayamaz. Demoda da geçerlidir: üstteki çubuktan kişi değiştirilir.
+const benim=()=>ME?.rol=='sahip'?'sahip':(ME?.t||'')+'.'+(ME?.p||''),kendi=p=>(!LOCAL||DEMO)&&!!p?.by&&p.by==benim();
 function game(m){
  const id=m.id,r=st.res[id],p=st.pend[id],fix=ui.fix==id;
  if(p){const c=structuredClone(st);const ba={now:Date.now(),link:t=>linkOf(t)};if(!c.live)ilkOnay(c,ba);const o=apply(c,s=>s.res[id]=p,ba),bekleyen=c.msgs.filter(x=>!x.sent).length-o.length;
@@ -213,12 +217,13 @@ async function exAc(f){let x;const taninmadi=L('Bu dosyada kişi listesi bulunam
  ui.ex=x;render()}
 document.addEventListener('change',e=>{const d=e.target.dataset;if('exd'in d&&e.target.files[0])exAc(e.target.files[0]);if('tk'in d)$('tadl').hidden=e.target.value!='-';if('kisisec'in d){ui.kisi=e.target.value;ui.edit=null;ui.err='';render()}if('gt'in d){ui.gt=e.target.value;render()}});
 document.addEventListener('change',e=>{if('ozl'in e.target.dataset){ui.ozl=e.target.value;render()}});
-const TABS={skor:['Skor','Scores'],program:['Maç Programı','Match schedule'],antrenman:['Antrenman','Training'],transfer:['Transferler','Transfers'],yolculuk:['Konaklama','Accommodation'],tanim:['Tanımlamalar','Definitions'],kisiler:['Takım ve görevliler','Teams and staff'],hakem:['Maç görevlileri','Match officials'],mesajlar:['Mesajlar','Messages'],takimlar:['Sayfalar','Pages']};
-const GRUPLAR=[[['Müsabaka','Competition'],['skor','program','antrenman']],[['Ulaşım','Transport'],['transfer','yolculuk','tanim']],[['Kişiler','People'],['kisiler','hakem']],[['İletişim','Contact'],['mesajlar','takimlar']]];
+V.onay=onayEkran;
+const TABS={onay:['Onay','Approval'],skor:['Skor','Scores'],program:['Maç Programı','Match schedule'],antrenman:['Antrenman','Training'],transfer:['Transferler','Transfers'],yolculuk:['Konaklama','Accommodation'],tanim:['Tanımlamalar','Definitions'],kisiler:['Takım ve görevliler','Teams and staff'],hakem:['Maç görevlileri','Match officials'],mesajlar:['Mesajlar','Messages'],takimlar:['Sayfalar','Pages']};
+const GRUPLAR=[[['Müsabaka','Competition'],['onay','skor','program','antrenman']],[['Ulaşım','Transport'],['transfer','yolculuk','tanim']],[['Kişiler','People'],['kisiler','hakem']],[['İletişim','Contact'],['mesajlar','takimlar']]];
 function head(){document.documentElement.lang=AL;$('trial').textContent=DEMO?L('DEMO: isimler uydurma, kayıt bu tarayıcıda kalır','DEMO: names are made up, changes stay here'):LOCAL||DENEME?L('DENEME ALANI: gerçek programa dokunmaz','PRACTICE AREA: the real schedule is safe'):L('Hazırlık aşaması, resmi program değildir.','In preparation, not the official schedule.');durumYaz();$('up').textContent=L('Ana sayfa','Home page');$('up').href='./'+EK;$('ttl').textContent=document.title=L('Division 1 yönetimi','Division 1 admin');$('sub').textContent=L('Erkekler, 11–16 Ocak 2027, İstanbul','Men, 11–16 January 2027, Istanbul');$('alang').textContent=L('English','Türkçe')}
 busy=()=>ui.edit!=null||ui.fix!=null||Object.keys(ui.draft).some(i=>!st.res[i]&&!st.pend[i]);
 const sonTab={};
-function draw(){if(!gunVar())ui.day=ui.day<1?1:SON;sonTab[GRUPLAR.findIndex(([,ks])=>ks.includes(ui.tab))]=ui.tab;head();$('body').innerHTML=V[ui.tab]();const n=[...st.msgs,...st.notes,...st.ozet,...sevkM(st)].filter(m=>!m.sent).length;$('sekme').innerHTML=`<div class="gruplar">${GRUPLAR.map(([ad,ks],i)=>`<button data-grup="${i}" ${ks.includes(ui.tab)?'aria-current="true"':''}>${L(...ad)}${ks.includes('mesajlar')&&n?`<span class="say">${n}</span>`:''}</button>`).join('')}</div>${GRUPLAR.map(([,ks])=>`<div class="alts" ${ks.includes(ui.tab)?'':'hidden'}>${ks.map(k=>`<button id="s${k}" data-tab="${k}" ${k==ui.tab?'aria-current="page"':''}>${L(...TABS[k])}${k=='mesajlar'&&n?` (${n})`:''}</button>`).join('')}</div>`).join('')}`;seritKur()}
+function draw(){if(!gunVar())ui.day=ui.day<1?1:SON;sonTab[GRUPLAR.findIndex(([,ks])=>ks.includes(ui.tab))]=ui.tab;head();$('body').innerHTML=(ui.tab=='mesajlar'?`<h2 class="bh">${L('Mesajlar','Messages')}</h2>`:'')+V[ui.tab]()+(ui.tab=='takimlar'?`<p class="small gap">${L('Kedi fotoğrafı','Cat photo')}: Maurice Flesier, CC BY-SA 4.0</p>`:'');const n=[...st.msgs,...st.notes,...st.ozet,...sevkM(st)].filter(m=>!m.sent).length;const on_=onayN(),say=n=>n?`<span class="say">${n}</span>`:'';document.body.dataset.tab=ui.tab;$('sekme').innerHTML=GRUPLAR.map(([ad,ks],i)=>`<button class="gb" data-grup="${i}" ${ks.includes(ui.tab)?'aria-current="true"':''}>${L(...ad)}${say(ks.includes('mesajlar')?n:ks.includes('onay')?on_:0)}</button><div class="alts${ks.includes(ui.tab)?' acik':''}">${ks.map(k=>`<button id="s${k}" data-tab="${k}" ${k==ui.tab?'aria-current="page"':''}>${L(...TABS[k])}${say(k=='mesajlar'?n:k=='onay'?on_:0)}</button>`).join('')}</div>`).join('');$('kim').textContent=ME.ad||ROLAD[AL=='tr'?0:1][ME.rol]+(DEMO&&ME.rol=='onay'?' '+ME.p:'');$('kedi').textContent=L('Kedi akredite değil. Kullanıcı adı da yok, yine de içeride.','The cat has no accreditation and no login. It is inside anyway.');document.querySelectorAll('[data-rol]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rol==ME.rol&&b.dataset.kisi==ME.p));seritKur()}
 const copy=async(t,ok=L('Kopyalandı.','Copied.'))=>{try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast(L(`Kopyalanamadı.`,`Could not copy.`))}};
 // Deneme: kişiler, oteller, süreler ve linkler kalır; skor, onay, mesaj ve değişiklikler silinir
 const sifirla=s=>{const f=fresh();for(const k of['hotel','trv','yol','harita','own','drv','gor','gorAd','mgr','adm','onay','yon','kod','m','addr','rules','pools','grupla','gorev','eskiAd','sir','gelis','gidis','trT','trC','trD','gunEk','oteller','yerler','oto','davet'])f[k]=s[k];for(const k in f.gorev)for(const t of CREWS)if(f.gorev[k][t])f.gorev[k][t]=f.gorev[k][t].map(p=>f.mgr[t].some(x=>x.id==p)?p:'');f.v=s.v+1;f.at=s.at;f.n=s.n;Object.assign(s,f)};
@@ -229,6 +234,9 @@ const publish=(id,r)=>{const now=Date.now(),link=t=>linkOf(t),txt=clock(now)+L(`
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id=='alang'){AL=AL=='tr'?'en':'tr';try{localStorage.setItem('sutopu-yonetim-dil',AL)}catch{}render()}
+ else if(DEMO&&d.rol){ME={rol:d.rol,t:d.rol=='onay'?'ONAY':'YON',p:d.kisi};depo.koy('.rol',ME);ui.tab=d.rol=='onay'?'onay':'skor';location.hash=ui.tab;render();$('ornek').open=false}
+ else if(DEMO&&d.bosalt){edit(s=>s.pend={});$('ornek').open=false}else if(DEMO&&d.doldur){edit(s=>{for(const i in ORNEK){delete s.res[i];s.pend[i]={...ORNEK[i]}}});$('ornek').open=false}
+ else if(d.gitskor){ui.day=match(st,+d.gitskor).day;location.hash='skor'}
  else if(d.tab)location.hash=d.tab;
  else if(d.grup){const t=sonTab[d.grup]||GRUPLAR[d.grup][1][0];if(t!=ui.tab)location.hash=t}
  else if(d.day){ui.day=+d.day;ui.edit=ui.fix=null;ui.err='';render()}
@@ -338,11 +346,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
 try{if(localStorage.getItem('sutopu-yonetim-dil')=='en')AL='en'}catch{}
 function route(){const h=location.hash.slice(1);if(V[h])ui.tab=h;ui.edit=null;ui.err='';if(ME)render()}
 addEventListener('hashchange',()=>{if(/^#k=/.test(location.hash))location.reload();else route()});
-(async()=>{head();
- if(LOCAL){ME={rol:'sahip'};const s=depo.al('');if(s)st=doldur(s)}
+(async()=>{if(DEMO){document.body.classList.add('demo');$('ornek').hidden=false}head();
+ if(LOCAL){ME=DEMO?depo.al('.rol')||{rol:'onay',t:'ONAY',p:'1'}:{rol:'sahip'};const s=depo.al('');if(s)st=doldur(s)}
  else{const m=location.hash.match(/^#k=(\w{10,})$/),k=await giris(m?.[1],'yonetim');
   if(k?.hata)return kapi('Bağlantı kurulamadı.','Could not connect.');
   if(!k||!ADMIN.includes(k.rol))return kapi('Yönetim ekranı, size gönderilen kişisel giriş linkiyle açılır.','The admin page opens with your personal login link.',`<form class="form wide gap" data-giris><label>${L('Giriş linkinizi buraya yapıştırın','Paste your login link here')}<input id="gl" autocomplete="off" required></label><div class="row"><button class="go">${L('Giriş yap','Log in')}</button><a class="btn" href="./${EK}">${L('Herkese açık sayfa','Public page')}</a><a class="btn" href="yonetim.html?demo">${L('Şifresiz demo','Demo, no login')}</a><span class="err" id="gh" role="alert"></span></div></form>`);
-  if(m&&depo.al(':yonetim')==k.kod)history.replaceState(null,'','#skor');
+  if(m&&depo.al(':yonetim')==k.kod)history.replaceState(null,'',k.rol=='onay'?'#onay':'#skor');
   ME=k;const c=sonKayit();if(kapandi)return;if(!await guncelle(true)&&!c){ME=null;return kapi('Kayıt alınamadı. İnternetinizi kontrol edin.','Could not load the data. Check your connection.')}}
- if(kapandi)return;ui.day=nx()||6;route();durumYaz();guncelle()})();
+ if(kapandi)return;ui.day=nx()||6;if(ME.rol=='onay')ui.tab='onay';route();durumYaz();guncelle()})();
