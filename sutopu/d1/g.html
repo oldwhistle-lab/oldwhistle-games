@@ -1,10 +1,10 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../ortak/stil.css?v=24"><title>Water Polo World Cup</title></head><body><main><p id="m" role="status" style="padding:24px 0">Opening your page…</p></main>
-<script src="veri.js?v=24"></script><script>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="../ortak/stil.css?v=25"><title>Water Polo World Cup</title></head><body><main><p id="m" role="status" style="padding:24px 0">Opening your page…</p></main>
+<script src="veri.js?v=25"></script><script>
 // WhatsApp düğmesi buraya gelir, kişiyi kendi sayfasına götürür. Kod adresin # kısmındadır, sunucuya gitmez.
 (async()=>{const h=location.hash.slice(1),d=h[0]=='d',k=d?h.slice(1):h,e=d?'?deneme':'',m=t=>document.getElementById('m').textContent=t;
  if(k=='o')return location.replace('./'+e);if(!/^k\w{10,}$/.test(k))return m('This link is not complete. Please open it again from the WhatsApp message.');
  for(let n=0;n<4;n++)try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/${T.db.p}/databases/(default)/documents/kodlar/${k}?key=${T.db.k}`,{cache:'no-store',signal:AbortSignal.timeout(9000)});
    if(r.status==404)return m('This link is no longer valid. Please ask the organisers for a new one.');if(!r.ok)throw 0;const f=(await r.json()).fields,t=f.t.stringValue,rol=f.rol.stringValue;
    if(!f.aktif.booleanValue)return m('This link is no longer valid. Please ask the organisers for a new one.');
-   return location.replace(rol!='takim'?`yonetim.html${e}#k=${k}`:t=='REF'?`hakem.html${e}#.${k}`:t=='DEL'?`delege.html${e}#.${k}`:`takim.html${e}#${t}.${k}`)}catch{await new Promise(r=>setTimeout(r,800*(n+1)))}
+   return location.replace(rol!='takim'?`yonetim.html${e}#k=${k}`:t=='REF'?`hakem.html${e}#.${k}`:t=='DEL'?`delege.html${e}#.${k}`:t=='WAO'?`wa.html${e}#.${k}`:`takim.html${e}#${t}.${k}`)}catch{await new Promise(r=>setTimeout(r,800*(n+1)))}
  m('No connection. Please check your internet and try again.')})()</script></body></html>

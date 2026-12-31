@@ -1,6 +1,7 @@
 // Turnuva motoru: DOM kullanmaz. T (veri.js) üzerinden çalışır.
 const mins=t=>+t.slice(0,2)*60+ +t.slice(3),hhmm=(n,d=(n%1440+1440)%1440)=>String(d/60|0).padStart(2,'0')+':'+String(d%60).padStart(2,'0');
-const TEAMS=Object.keys(T.teams),ALL=[...TEAMS,...CREWS],MDUR=90;
+// Mihmandar yalnızca veri.js'te mihmandar:true olan turnuvada vardır
+const MIH=!!T.mihmandar,TEAMS=Object.keys(T.teams),ALL=[...TEAMS,...CREWS],MDUR=90;
 const M=T.matches.map(([day,time,a,b,g],i)=>({id:i+1,day,time,pool:0,s:[a,b],g}));
 const match=(st,id)=>({...M[id-1],...(st.ov[id]||{})});
 const groupOf=t=>Object.keys(T.groups).find(g=>T.groups[g].includes(t));
@@ -73,7 +74,7 @@ const startOf=(day,time)=>Date.parse(`${gunT(day)}T${time}:00+03:00`);
 
 // Takımın kesin satırları; ref verilirse o sırayı alırsa oynayacağı satırlar
 // Hakem ve delegede p verilirse yalnızca o kişinin görevli olduğu maçlar
-const gorevli=(st,id,t)=>st.gorev[id]?.[t]||[];
+const gorevli=(st,id,t)=>st.gorev[id]?.[t]||[],gorevEksik=(st,id)=>CREWS.some(t=>gorevli(st,id,t).filter(Boolean).length<CREW[t].az);
 const kisiAdi=(st,t,p)=>st.mgr[t]?.find(x=>x.id==p)?.name||st.crAd[t]?.[p]||st.eskiAd[t+'.'+p]||'';
 function rows(st,team,ref,p){
  if(CREW[team])return M.filter(m=>!p||gorevli(st,m.id,team).includes(p)).map(m0=>{const m=match(st,m0.id);return{k:'M'+m.id,id:m.id,day:m.day,time:m.time,pool:m.pool,s:m.s,g:m.g,crew:true}}).sort((a,b)=>a.day-b.day||mins(a.time)-mins(b.time));
@@ -151,7 +152,7 @@ const doldur=s=>{const f=fresh();cokla(s);for(const k of TRK)if(!Array.isArray(s
 const gitti=(s,m,now)=>{m.sent=true;m.sentAt=now;m.kim=kime(s,m).map(p=>p.id);m.text={[m.l]:m.text[m.l]};s.msgAt[m.p?m.t+'.'+m.p:m.t]=now;s.msgs=s.msgs.filter((x,i)=>!x.sent||i<150)};
 const ozGitti=(s,o,now)=>{o.sent=true;o.sentAt=now;o.to={}};
 const gorAdi=(st,k)=>(st.gor[k]||[]).map(p=>p.name).filter(Boolean).join(', ')||st.gorAd[k]||'';
-const staff=(st,t)=>[['gO',st.gor[otelKey(otelOf(st,t))]],...havuzlar(st).filter(i=>!CREW[t.split('.')[0]]||M.some(m=>match(st,m.id).pool==i)).map(i=>[i,st.gor[havK(i)]]),['drv',st.drv[t.split('.')[0]]],['adm',st.adm]].flatMap(([k,p])=>Array.isArray(p)?p.map(x=>[k,x]):[[k,p]]).filter(([,p])=>p&&(p.name||phone(p.tel))).map(([k,p])=>({k,name:p.name||'',gorev:p.gorev||'',tel:phone(p.tel)}));
+const staff=(st,t)=>[['gO',st.gor[otelKey(otelOf(st,t))]],...havuzlar(st).filter(i=>!CREW[t.split('.')[0]]||M.some(m=>match(st,m.id).pool==i)).map(i=>[i,st.gor[havK(i)]]),...(MIH?[['drv',st.drv[t.split('.')[0]]]]:[]),['adm',st.adm]].flatMap(([k,p])=>Array.isArray(p)?p.map(x=>[k,x]):[[k,p]]).filter(([,p])=>p&&(p.name||phone(p.tel))).map(([k,p])=>({k,name:p.name||'',gorev:p.gorev||'',tel:phone(p.tel)}));
 const saatler=r=>r.time+'–'+hhmm(mins(r.time)+r.dur);
 const positions=(st,t,as)=>[...table(st,groupOf(t),as).pos[t]].sort();
 // Takım bütün grup maçlarını oynadıysa ve sırası kesinse 1-4
@@ -227,11 +228,11 @@ function ozetle(st,now){const gun=[...new Set(M.map(m=>m.day))].filter(d=>M.ever
  for(const d of gun){const v=st.ozet.find(o=>o.d==d);if(!v&&d!=son)continue;const q=oGun(st,d);if([...Object.keys(T.groups),...Object.keys(T.second)].some(g=>needLot(q,g).length))continue;const z=iz(ozetText(st,d,'en'));
   if(!v||v.iz!=z&&v.sent)st.ozet.unshift({n:++st.n,d,iz:z,at:now,sent:false,to:{},...(v&&{fix:true})});else if(v.iz!=z)Object.assign(v,{iz:z,at:now})}}
 const YROL=()=>({onay:L('Onaylayan','Approver'),yon:L('Yönetici','Admin'),adm:L('Transfer sorumlusu','Head of transfers')});
-// Özeti alacak herkes: takım yetkilileri, hakemler, delegeler, yönetim ve görevliler; aynı numara bir kez
+// Özeti alacak herkes: takım yetkilileri, hakemler, delegeler, WA yetkilileri, yönetim ve görevliler; aynı numara bir kez
 function ozetKisi(st){const out=[],tel=new Set,ek=(id,p,rol,l)=>{const n=phone(p?.tel);if(!n||tel.has(n))return;tel.add(n);out.push({id,name:p.name||rol,rol,tel:p.tel,l})};
  for(const t of TEAMS)for(const p of st.mgr[t])ek(t+'.'+p.id,p,teamName(t),OWN[t]);for(const t of CREWS)for(const p of st.mgr[t])ek(t+'.'+p.id,p,teamName(t),'en');
  for(const k in YROL())for(const p of st[k])ek(k+'.'+p.id,p,YROL()[k],'tr');
- for(const[k,ad]of[...gorYer(st),['-',L('Görevli','Staff')]])for(const p of st.gor[k]||[])ek('gor.'+k+'.'+p.id,p,ad,'tr');for(const t of ALL)ek('drv.'+t,st.drv[t],teamName(t)+L(' mihmandarı',' liaison'),'tr');return out}
+ for(const[k,ad]of[...gorYer(st),['-',L('Görevli','Staff')]])for(const p of st.gor[k]||[])ek('gor.'+k+'.'+p.id,p,ad,'tr');for(const t of MIH?ALL:[])ek('drv.'+t,st.drv[t],teamName(t)+L(' mihmandarı',' liaison'),'tr');return out}
 // --- Transfer ekibi: transfer sorumlusu bütün araçları, görevli yalnızca kendi otelini ya da havuzunu, mihmandar yalnızca kendi takımını alır ---
 // Liste bir gün önce 18:00'de ya da o günün son skoru girilince çıkar; sorumluya her değişiklik, ötekilere listesi gitmiş günün değişikliği hemen yazılır.
 // Kayıt bil içinde durur: yalnızca yönetimin gördüğü yerdir ve eski sürümü açık kalan sayfa onu olduğu gibi korur. m: mesajlar, b: kişiye son bildirilen saatler
@@ -239,7 +240,7 @@ const SV='*sevk',sevkM=st=>st.bil?.[SV]?.m||[];
 function sevkKisi(st){const out=[],tel=new Set,ek=(id,p,rol,yer)=>{const n=phone(p?.tel);if(!n||tel.has(n))return;if(yer=='*')tel.add(n);out.push({id,name:p.name||rol,rol,tel:p.tel,yer})};
  for(const p of st.adm)ek('adm.'+p.id,p,L('Transfer sorumlusu','Head of transfers'),'*');
  for(const[k,ad]of gorYer(st))for(const p of st.gor[k]||[])ek(`gor.${k}.${p.id}`,p,ad,k);
- for(const t of ALL)ek('drv.'+t,st.drv[t],teamName(t)+L(' mihmandarı',' liaison'),'='+t);return out}
+ for(const t of MIH?ALL:[])ek('drv.'+t,st.drv[t],teamName(t)+L(' mihmandarı',' liaison'),'='+t);return out}
 // Her yolculuk: anahtar "program/kim/saat türü", değer "saat|otel|havuz|yazı". Ek transferde otel kişinin oteli, havuz adı geçen öteki yerlerdir
 function hareket(st){const h={},duz=x=>String(x||'').replace(/[|\n]/g,' '),yer=gorYer(st),koy=(d,k,...v)=>(h[d]??={})[k]=v.join('|');
  const isle=(u,rs,tx)=>{const o=otelOf(st,u)&&otelKey(otelOf(st,u));for(const r of rs)for(const f of TK)if(tx[r.k]?.[f])koy(r.day,`${r.k}/${u}/${f}`,tx[r.k][f],o,havK(r.pool),'')};
@@ -249,7 +250,7 @@ function hareket(st){const h={},duz=x=>String(x||'').replace(/[|\n]/g,' '),yer=g
  return h}
 const sevkBak=(yer,k,v)=>{if(yer=='*')return true;const[,u,f]=k.split('/'),[,o,h]=v.split('|');if(yer[0]=='=')return u==yer.slice(1)||u.startsWith(yer.slice(1)+'.');
  return f=='ek'?o==yer||h.split(',').includes(yer):f=='out'||f=='home'?o==yer:h==yer};
-const sevkAd=(st,u)=>{const[t,p]=u.split('.');return p?`${kisiAdi(st,t,p)||'?'} (${t=='REF'?'hakem':'delege'})`:!t?'':CREW[t]?(t=='REF'?'Hakemler':'Delegeler'):teamName(t,'tr')};
+const sevkAd=(st,u)=>{const[t,p]=u.split('.');return p?`${kisiAdi(st,t,p)||'?'} (${CREW[t].tek[0]})`:!t?'':teamName(t,'tr')};
 const sevkIs=(st,k)=>{if(k[0]=='E')return'';const id=+k.slice(1),x=k[0]=='M'?match(st,id):st.tr.find(x=>x.id==id);return(k[0]=='M'?'maç':'antrenman')+(x?' '+x.time:'')};
 const sevkGun=d=>dayName(d,'tr'),SF={out:'otelden çıkış',arr:'havuza varış',back:'havuzdan çıkış',home:'otele varış',ek:'transfer'};
 // Günün tam listesi: aynı saatte aynı yere gidenler tek satırda
@@ -370,7 +371,7 @@ function denetim(st){const H=[],E=[],kisa=x=>dayName(x.day,AL,{day:'numeric',mon
  for(const r of refs){const rs=rows(st,null,r);n+=rs.length;const ad=refName(r);
   rs.forEach((a,i)=>rs.slice(i+1).forEach(b=>{if(a.day!=b.day||st.res[a.id]||st.res[b.id])return;const A=mins(a.time),B=mins(b.time),son=A+(a.tr?a.dur:MDUR);
    if(B<son)H.push(`${ad}: ${kisa(a)} ${L('ile','and')} ${b.time} ${L('çakışıyor','overlap')}`);else if(a.tr&&!b.tr&&B-son<60)H.push(`${ad}: ${kisa(b)} ${L('maçından önce 1 saatten az boşluk var','match has less than 1 hour free before it')}`)}))}
- for(const t of ALL){const tx=transfers(st,t),ad=teamName(t);
+ for(const t of ALL){if(CREW[t]?.az===0&&!st.mgr[t].length)continue;const tx=transfers(st,t),ad=teamName(t);
   const ps=CREW[t]?st.mgr[t].map(p=>p.id):[],ks=[...new Set(ps.length?ps.map(p=>st.hotel[t+'.'+p]||(t+'.'+p)in st.own?p:''):[''])];
   for(const p of ks){const K=t+(p?'.'+p:''),kad=p?kisiAdi(st,t,p):ad;if(ownOf(st,K))continue;if(!otelOf(st,K))E.push(`${kad}: ${L('otel yok','no hotel')}`);else{const rs=rows(st,t,null,p),kx=p?kisiTx(st,t,p):tx;if(rs.some(r=>kx[r.k]&&(kx[r.k].arr&&!kx[r.k].out||kx[r.k].back&&!kx[r.k].home)))E.push(`${kad}: ${L('yolculuk süresi bekleniyor','waiting for travel time')}`)}}
   for(const r of rows(st,t))if(tx[r.k]?.havuz2&&!st.res[r.id])H.push(`${ad}: ${kisa(r)} ${L('için havuzlar arası yol süresi yetmiyor','not enough time to travel between pools')}`);

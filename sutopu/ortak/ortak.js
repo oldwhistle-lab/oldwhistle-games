@@ -54,7 +54,7 @@ async function yolla(B){
  if(ME.acik){const eD=JSON.parse(B.b[B.yd].d.j);if(acikJ(eD)!=acikJ(s)||J(eD.res)!=J(s.res))w.push(yaz('acik/'+ME.acik,{j:acikJ(s),res:J(s.res),at:s.at||0,a},{exists:true}))}
  w.push(yaz('yedek/'+(DENEME?'d':'')+B.v%60,{j:J(s),v:B.v,a})); // son 60 kaydın yedeği
  await api(':commit',{writes:w});SIR=sir;if(oda!=oda0){ME.o=oda;depo.koy(':benyonetim',ME)}
- if(sir.c!=e0.c)toast(L('Genel hakem ve delege linki yenilendi. Yenisi Sayfalar sekmesinde.','The general referee and delegate link was renewed. Find it under Pages.'))}
+ if(sir.c!=e0.c)toast(L('Maç görevlilerinin genel linkleri yenilendi. Yenileri Sayfalar sekmesinde.','The general links for match officials were renewed. Find them under Pages.'))}
 // Sıradaki değişiklikleri sunucudaki en güncel kaydın üstüne işler. Başkası aynı anda yazdıysa baştan dener.
 async function gonder(){
  if(akis||LOCAL)return;akis=true;clearTimeout(tekrar);durumYaz();let hata=0;
@@ -129,18 +129,19 @@ if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWor
 function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;const ki=name=>({name,tel:'+1 202 555 0'+n++});
  const kl=(...a)=>a.map((x,i)=>({id:String(i+1),...ki(x)}));s.onay=kl(L('Demo Onaylayan 1','Demo Approver 1'),L('Demo Onaylayan 2','Demo Approver 2'));s.yon=kl(L('Demo Yönetici 1','Demo Admin 1'),L('Demo Yönetici 2','Demo Admin 2'));ALL.forEach(t=>s.hotel[t]=CREW[t]?L('Bosphorus Demo Otel','Bosphorus Demo Hotel'):L('Marmara Demo Otel','Marmara Demo Hotel'));s.adm=kl(L('Demo Transfer Sorumlusu 1','Demo Head of Transfers 1'),L('Demo Transfer Sorumlusu 2','Demo Head of Transfers 2'));
  TEAMS.forEach((t,i)=>{for(let k=1;k<=1+i%3;k++)s.mgr[t].push({id:'p'+ ++s.n,...ki(teamName(t)+L(' Yetkili ',' Manager ')+k)});});
- for(const[t,m,ad]of[['REF',10,L('Demo Hakem ','Demo Referee ')],['DEL',5,L('Demo Delege ','Demo Delegate ')]]){for(let k=1;k<=m;k++)s.mgr[t].push({id:'p'+ ++s.n,...ki(ad+k)})}
+ for(const[t,m,ad]of[['REF',12,L('Demo Hakem ','Demo Referee ')],['DEL',6,L('Demo Delege ','Demo Delegate ')],['WAO',2,L('Demo WA Yetkilisi ','Demo WA Official ')]]){for(let k=1;k<=m;k++)s.mgr[t].push({id:'p'+ ++s.n,...ki(ad+k)})}
  // Bir otelde herkes, iki hakem ve bir delege başka otelde; görevliler yerlerine göre
  {const u=L('Haliç Demo Otel','Golden Horn Demo Hotel');for(const k of['REF.'+s.mgr.REF[1].id,'REF.'+s.mgr.REF[2].id,'DEL.'+s.mgr.DEL[1].id])s.hotel[k]=u;s.oteller=oteller(s);s.oteller.forEach((h,i)=>s.trv[otelKey(h)]=[[30,20,40][i]]);
   const is=[L('Otobüsleri karşılar','Meets the buses'),L('Soyunma odaları ve antrenman düzeni','Changing rooms and training')];for(const[k,ad]of gorYer(s))s.gor[k]=[1,2].map(i=>({id:String(i),...ki((k[0]=='o'?ad.split(' ')[0]:L('Havuz','Pool'))+L(' Görevlisi ',' Staff ')+i),gorev:k[0]=='o'?L('Lobide bekler, araç listesini tutar','Waits in the lobby, keeps the bus list'):is[i-1]}));s.gor['-']=[{id:'1',...ki(L('Demo Gönüllü','Demo Volunteer')),gorev:L('Genel yardım','General help')}]}
  // ABD erken gelir; 9 ve 10 Ocak'ta antrenmanlar
  TEAMS.forEach((t,i)=>{s.gelis[t]={d:t=='USA'?'2027-01-07':i%2?'2027-01-09':'2027-01-10',time:hhmm(600+i*45),yer:'IST, XX'+(101+i),n:'20'};s.gidis[t]={d:'2027-01-17',time:hhmm(480+i*50),yer:'IST, XX'+(201+i),n:'20'}});
  {let id=Math.max(...s.tr.map(x=>x.id));const tr=(day,time,to)=>s.tr.push({id:++id,day,time,dur:60,pool:0,to,ok:false,free:!to,from:null,reqs:[],due:0});tr(-2,'11:00','USA');tr(-1,'11:00','USA');tr(-1,'17:00',null);['ITA','GRE','CRO','ESP','SRB','USA','HUN','MNE'].forEach((t,i)=>tr(0,hhmm(600+60*(i>>1)),t))}
- TEAMS.forEach(t=>s.drv[t]=ki(teamName(t)+L(' Mihmandarı',' Liaison')));
- bol(s);const R=s.mgr.REF,D=s.mgr.DEL;for(const m of M)s.gorev[m.id]={REF:[R[m.id*2%10].id,R[(m.id*2+1)%10].id],DEL:[D[m.id%5].id,'']};
+ if(MIH)TEAMS.forEach(t=>s.drv[t]=ki(teamName(t)+L(' Mihmandarı',' Liaison')));
+ // Günde 4 maç: ikişer hakem ve birer delege, bazı maçlarda 3 hakem, 2 delege ve WA yetkilisi; kimse aynı gün iki maça yazılmaz
+ bol(s);const R=s.mgr.REF,D=s.mgr.DEL,W=s.mgr.WAO;for(const m of M){const k=(m.id-1)%4,r=i=>R[(k*3+i+m.day)%12].id,d=i=>D[(k+i+m.day)%6].id;s.gorev[m.id]={REF:[r(0),r(1),k%2?r(2):''],DEL:[d(0),k==3?d(1):''],WAO:[k==2?W[m.day%2].id:'','']}}
  approve(s,{now:t0,link});
  [[13,14],[12,8],[9,9,4,3],[7,10],[11,9],[10,12],[13,11],[8,9],[12,10],[9,9,2,4],[10,8],[7,11],[12,11],[9,13],[10,10,5,4],[14,12]].forEach(([h,a,ph,pa],i)=>{const g=t=>s.msgs.forEach(m=>{if(!m.sent){m.sent=true;m.sentAt=t0;s.msgAt[m.p?m.t+'.'+m.p:m.t]=t0;m.text={[m.l]:m.text[m.l]}}});s.ozet.forEach(o=>{o.sent=true;o.sentAt=t0});sevkM(s).filter(m=>!m.sent).forEach(m=>sevkGitti(s,m,t0));g();apply(s,z=>z.res[i+1]=h==a?{h,a,ph,pa}:{h,a},{now:t0,link});for(const q of['A','B'])for(const x of needLot(s,q))apply(s,z=>z.lot[q]=[...(z.lot[q]||[]),...x],{now:t0,link})});
  // 15 Ocak sonrası bütün mesajlar bekliyor olsun
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 // Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
-if(DEMO){const DV='23',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();depo.koy('',st);depo.koy('.dv',DV)}}
+if(DEMO){const DV='25',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();depo.koy('',st);depo.koy('.dv',DV)}}
