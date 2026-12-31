@@ -72,6 +72,8 @@ addEventListener('beforeunload',e=>{if(Q.length){e.preventDefault();e.returnValu
 addEventListener('online',()=>{gonder();guncelle(true)});
 
 // --- Güncel bilgiyi alma ---
+// Transfer ekibine zamanı gelen liste var mı (gönderici kapalıyken bunu açık olan yönetim sayfası hazırlar)
+const sevkVar=c=>{const v=JSON.stringify(c.bil);sevkle(c,Date.now());return JSON.stringify(c.bil)!=v};
 const yonetimde=()=>ADMIN.includes(ME?.rol)&&!!$('kayit');
 let izle0='null',aliyor=false,sonAlim=0;
 // Takım, hakem ve delege sayfası: linkin açık olup olmadığına her seferinde bakar, kodlar değiştiyse yenisini kullanır
@@ -84,10 +86,10 @@ async function takimCek(){const crew=!!document.body.dataset.crew;let b;
 // Linki kapatılan kişinin tarayıcısındaki kopya da silinir
 let kapandi=false;function linkKapandi(){if(kapandi)return;kapandi=true;const yer=yonetimde()?'yonetim':team;for(const k of[':'+yer,':ben'+yer,SONK(),':c'])depo.sil(k);const gen=ME?.kod&&yer!='yonetim'&&!document.body.dataset.crew;ME=null;st=fresh();if(gen)return location.reload();kapi('Bu link artık geçerli değil. Lütfen organizasyondan yeni link isteyin.','This link is no longer valid. Please ask the organisers for a new one.')}
 async function guncelle(zorla){
- if(LOCAL){const s=depo.al(''),v=JSON.stringify(st);if(s)st=doldur(s);const c=structuredClone(st);if(replay(c,[],Date.now()).length)kaydet(s=>absorb(s,[],Date.now(),t=>linkOf(t)));else if(JSON.stringify(st)!=v&&!typing())render();return}
+ if(LOCAL){const s=depo.al(''),v=JSON.stringify(st);if(s)st=doldur(s);const c=structuredClone(st);if(replay(c,[],Date.now()).length)kaydet(s=>absorb(s,[],Date.now(),t=>linkOf(t)));else if(yonetimde()&&sevkVar(c))kaydet(s=>sevkle(s,Date.now()));else if(JSON.stringify(st)!=v&&!typing())render();return}
  if(aliyor||akis||Q.length||!ME||!zorla&&Date.now()-sonAlim<3000)return;aliyor=true;
  try{let s;
-  if(yonetimde()){const B=await cek();if(Q.length||akis)return;const c=structuredClone(B.s);s=B.s;if(replay(c,B.ev,Date.now()).length)Q.push(()=>{}),setTimeout(gonder)}
+  if(yonetimde()){const B=await cek();if(Q.length||akis)return;const c=structuredClone(B.s);s=B.s;if(replay(c,B.ev,Date.now()).length||!s.oto&&sevkVar(c))Q.push(s=>sevkle(s,Date.now())),setTimeout(gonder)}
   else s=await takimCek();
   sonAlim=Date.now();const iz1=JSON.stringify(IZLE),v=JSON.stringify(st)+!!kesik+(izle0==iz1?'':'*');izle0=iz1;kesik=0;st=s;depo.koy(SONK(),{s,at:sonAlim});durumYaz();if(v!=JSON.stringify(s)+false&&!typing())render();return true}
  catch(e){console.warn(e);if(e.kapali){linkKapandi();return true}const c=depo.al(SONK());if(!kesik){kesik=c?.at||Date.now();if(!typing())render()}durumYaz();return false}
@@ -136,7 +138,7 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  {let id=Math.max(...s.tr.map(x=>x.id));const tr=(day,time,to)=>s.tr.push({id:++id,day,time,dur:60,pool:0,to,ok:false,free:!to,from:null,reqs:[],due:0});tr(-2,'11:00','USA');tr(-1,'11:00','USA');tr(-1,'17:00',null);['ITA','GRE','CRO','ESP','SRB','USA','HUN','MNE'].forEach((t,i)=>tr(0,hhmm(600+60*(i>>1)),t))}
  bol(s);const R=s.mgr.REF,D=s.mgr.DEL;for(const m of M)s.gorev[m.id]={REF:[R[m.id*2%10].id,R[(m.id*2+1)%10].id],DEL:[D[m.id%5].id,'']};
  approve(s,{now:t0,link});
- [[13,14],[12,8],[9,9,4,3],[7,10],[11,9],[10,12],[13,11],[8,9],[12,10],[9,9,2,4],[10,8],[7,11],[12,11],[9,13],[10,10,5,4],[14,12]].forEach(([h,a,ph,pa],i)=>{const g=t=>s.msgs.forEach(m=>{if(!m.sent){m.sent=true;m.sentAt=t0;s.msgAt[m.p?m.t+'.'+m.p:m.t]=t0;m.text={[m.l]:m.text[m.l]}}});s.ozet.forEach(o=>{o.sent=true;o.sentAt=t0});g();apply(s,z=>z.res[i+1]=h==a?{h,a,ph,pa}:{h,a},{now:t0,link});for(const q of['A','B'])for(const x of needLot(s,q))apply(s,z=>z.lot[q]=[...(z.lot[q]||[]),...x],{now:t0,link})});
+ [[13,14],[12,8],[9,9,4,3],[7,10],[11,9],[10,12],[13,11],[8,9],[12,10],[9,9,2,4],[10,8],[7,11],[12,11],[9,13],[10,10,5,4],[14,12]].forEach(([h,a,ph,pa],i)=>{const g=t=>s.msgs.forEach(m=>{if(!m.sent){m.sent=true;m.sentAt=t0;s.msgAt[m.p?m.t+'.'+m.p:m.t]=t0;m.text={[m.l]:m.text[m.l]}}});s.ozet.forEach(o=>{o.sent=true;o.sentAt=t0});sevkM(s).filter(m=>!m.sent).forEach(m=>sevkGitti(s,m,t0));g();apply(s,z=>z.res[i+1]=h==a?{h,a,ph,pa}:{h,a},{now:t0,link});for(const q of['A','B'])for(const x of needLot(s,q))apply(s,z=>z.lot[q]=[...(z.lot[q]||[]),...x],{now:t0,link})});
  // 15 Ocak sonrası bütün mesajlar bekliyor olsun
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 if(DEMO){const s=depo.al('');if(s)st=doldur(s);else{st=demoKur();depo.koy('',st)}}

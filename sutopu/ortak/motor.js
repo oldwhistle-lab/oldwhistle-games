@@ -22,7 +22,7 @@ const fresh=()=>({res:{},pend:{},ov:{},lot:{},tr:draftTrainings(),live:false,trf
  rules:{window:30,cancel:180,pm:90,pt:30,pc:60,md:80,ch:30}});
 
 function splitBy(ts,f){const m=new Map;ts.forEach(t=>{const v=f(t);m.set(v,[...(m.get(v)||[]),t])});return[...m].sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
-// Ek 7, 1.3: ikili maç; 3+ takımda aradaki maçların puanı, averajı, golü; sonra gruptaki tüm maçlar; sonra faul/kura (lot).
+// Dünya Kupası 2027 kuralları, 5 Aralık 2026, Ek 7, 1.3: ikili maç; 3+ takımda aradaki maçların puanı, averajı, golü; sonra gruptaki tüm maçlar (4 takımlı grupta 4. ve 5. adımla aynı); sonra faul/kura (lot).
 function order(ts,games,lot,all=games){
  if(ts.length<2)return[ts];
  const gs=games.filter(g=>ts.includes(g.t[0])&&ts.includes(g.t[1]));
@@ -158,7 +158,9 @@ const positions=(st,t,as)=>[...table(st,groupOf(t),as).pos[t]].sort();
 function groupFinish(st,t){if(M.some(m=>T.groups[m.g]&&m.s.includes(t)&&!st.res[m.id]))return null;const p=positions(st,t);return p.length==1?p[0]:null}
 // Takımın bütün maçları bitince ve sırası kesinse; gruptaki diğer maç beklenmez
 function finalPlace(st,team){for(const g in T.second){const t=table(st,g);if(t?.pos[team]&&t.pos[team].size==1&&!M.some(m=>m.g==g&&!st.res[m.id]&&m.s.some(x=>sure(st,x)==team)))return T.second[g].from-1+[...t.pos[team]][0]}return null}
-function goesFinal(st,team){const p=finalPlace(st,team);if(!p)return null;if(team=='GRE'||p<=5)return true;if(p>6)return false;const g=finalPlace(st,'GRE')||0,k=groupFinish(st,'GRE');return g?g<=5:k&&k<=2?true:null}
+// Finallerin ev sahibi (ör. 'GRE'). Boşken kimin gittiği hiçbir yerde yazılmaz, yalnız turnuva sıralaması gider
+const EVSAHIBI='';
+function goesFinal(st,team){if(!EVSAHIBI)return null;const p=finalPlace(st,team);if(!p)return null;if(team==EVSAHIBI||p<=5)return true;if(p>6)return false;const g=finalPlace(st,EVSAHIBI)||0,k=groupFinish(st,EVSAHIBI);return g?g<=5:k&&k<=2?true:null}
 
 // İki takımı da kesinse maçın adı, değilse boş
 const pairName=(st,r,l)=>r.s.every(x=>sure(st,x))?r.s.map(x=>teamName(sure(st,x),l)).join(' – '):'';
@@ -204,12 +206,12 @@ function hazirla(st,{now=0,link=t=>t,ek={},skip=[]}={}){const out=[];if(!st.live
   const days=[...new Set([...need,...dis])].sort((x,y)=>x-y);let m=null;
   if(days.length){const v=Object.values(E),kind=days.every(d=>yalin(d)&&(E[d]=='trf'||es.some(x=>x.day==d)))?'trf':!deg.length&&!dis.length?'new':v.length?(v.every(k=>k==v[0])?v[0]:'chg'):old&&old.kind!='son'&&old.kind!='new'?old.kind:'chg';
    m={t:a.t,...(a.p&&{p:a.p}),kind,days,ek:dis,sig:Object.fromEntries([...need,...dis.filter(yalin)].map(d=>[d,iz_(d)]))}}
-  else if(w.bitti&&!a.p&&finalPlace(st,a.t)&&goesFinal(st,a.t)!=null){const yer=finalPlace(st,a.t)+'/'+goesFinal(st,a.t);if(gitmis.find(x=>x.kind=='son')?.yer!=yer)m={t:a.t,kind:'son',days:[],yer}}
+  else if(w.bitti&&!a.p&&finalPlace(st,a.t)&&(!EVSAHIBI||goesFinal(st,a.t)!=null)){const yer=finalPlace(st,a.t)+'/'+goesFinal(st,a.t);if(gitmis.find(x=>x.kind=='son')?.yer!=yer)m={t:a.t,kind:'son',days:[],yer}}
   if(!m){if(old)st.msgs=st.msgs.filter(x=>x!=old);continue}
   write(st,m,link);
   if(old&&old.kind==m.kind&&JSON.stringify(old.text)==JSON.stringify(m.text)){old.sig=m.sig;continue}
   Object.assign(m,{n:++st.n,at:now,sent:false,to:{},l:old&&m.text[old.l]?old.l:OWN[a.t]});st.msgs=st.msgs.filter(x=>x!=old);st.msgs.unshift(m);out.push(m)}
- ozetle(st,now);return out}
+ ozetle(st,now);sevkle(st,now);return out}
 // Tek onay: bütün saatler resmileşir, herkesin ilk günü hazırlanır
 function approve(st,{now=0,link=t=>t}={}){st.live=true;st.izv=IZV;st.tr.forEach(x=>x.ok=true);st.v++;st.at=now;st.msgs=st.msgs.filter(m=>m.sent);return hazirla(st,{now,link})}
 // İlk skor onay yerine geçerse: o günün programını herkes zaten biliyor, yalnızca maçı biten yeni mesaj alır. O gün görevi olmayan gün sonunu bekler.
@@ -230,6 +232,59 @@ function ozetKisi(st){const out=[],tel=new Set,ek=(id,p,rol,l)=>{const n=phone(p
  for(const t of TEAMS)for(const p of st.mgr[t])ek(t+'.'+p.id,p,teamName(t),OWN[t]);for(const t of CREWS)for(const p of st.mgr[t])ek(t+'.'+p.id,p,teamName(t),'en');
  for(const k in YROL())for(const p of st[k])ek(k+'.'+p.id,p,YROL()[k],'tr');
  for(const[k,ad]of[...gorYer(st),['-',L('Görevli','Staff')]])for(const p of st.gor[k]||[])ek('gor.'+k+'.'+p.id,p,ad,'tr');for(const t of ALL)ek('drv.'+t,st.drv[t],teamName(t)+L(' mihmandarı',' liaison'),'tr');return out}
+// --- Transfer ekibi: transfer sorumlusu bütün araçları, görevli yalnızca kendi otelini ya da havuzunu, mihmandar yalnızca kendi takımını alır ---
+// Liste bir gün önce 18:00'de ya da o günün son skoru girilince çıkar; sorumluya her değişiklik, ötekilere listesi gitmiş günün değişikliği hemen yazılır.
+// Kayıt bil içinde durur: yalnızca yönetimin gördüğü yerdir ve eski sürümü açık kalan sayfa onu olduğu gibi korur. m: mesajlar, b: kişiye son bildirilen saatler
+const SV='*sevk',sevkM=st=>st.bil?.[SV]?.m||[];
+function sevkKisi(st){const out=[],tel=new Set,ek=(id,p,rol,yer)=>{const n=phone(p?.tel);if(!n||tel.has(n))return;if(yer=='*')tel.add(n);out.push({id,name:p.name||rol,rol,tel:p.tel,yer})};
+ for(const p of st.adm)ek('adm.'+p.id,p,L('Transfer sorumlusu','Head of transfers'),'*');
+ for(const[k,ad]of gorYer(st))for(const p of st.gor[k]||[])ek(`gor.${k}.${p.id}`,p,ad,k);
+ for(const t of ALL)ek('drv.'+t,st.drv[t],teamName(t)+L(' mihmandarı',' liaison'),'='+t);return out}
+// Her yolculuk: anahtar "program/kim/saat türü", değer "saat|otel|havuz|yazı". Ek transferde otel kişinin oteli, havuz adı geçen öteki yerlerdir
+function hareket(st){const h={},duz=x=>String(x||'').replace(/[|\n]/g,' '),yer=gorYer(st),koy=(d,k,...v)=>(h[d]??={})[k]=v.join('|');
+ const isle=(u,rs,tx)=>{const o=otelOf(st,u)&&otelKey(otelOf(st,u));for(const r of rs)for(const f of TK)if(tx[r.k]?.[f])koy(r.day,`${r.k}/${u}/${f}`,tx[r.k][f],o,havK(r.pool),'')};
+ for(const t of TEAMS){const rs=rows(st,t);isle(t,rs,transfers(st,t,rs))}
+ for(const t of CREWS)for(const p of st.mgr[t])isle(t+'.'+p.id,rows(st,t,null,p.id),kisiTx(st,t,p.id));
+ for(const x of ekler(st))koy(x.day,`E${x.id}/${x.kim||''}/ek`,x.time,x.kim&&otelOf(st,x.kim)?otelKey(otelOf(st,x.kim)):'',x.kim?yer.filter(([,ad])=>ad==x.nere||ad==x.nereye).map(([k])=>k).join():'',duz((x.kim?'':(x.ad||'')+': ')+ekYol(x)+(x.not?` (${x.not})`:'')));
+ return h}
+const sevkBak=(yer,k,v)=>{if(yer=='*')return true;const[,u,f]=k.split('/'),[,o,h]=v.split('|');if(yer[0]=='=')return u==yer.slice(1)||u.startsWith(yer.slice(1)+'.');
+ return f=='ek'?o==yer||h.split(',').includes(yer):f=='out'||f=='home'?o==yer:h==yer};
+const sevkAd=(st,u)=>{const[t,p]=u.split('.');return p?`${kisiAdi(st,t,p)||'?'} (${t=='REF'?'hakem':'delege'})`:!t?'':CREW[t]?(t=='REF'?'Hakemler':'Delegeler'):teamName(t,'tr')};
+const sevkIs=(st,k)=>{if(k[0]=='E')return'';const id=+k.slice(1),x=k[0]=='M'?match(st,id):st.tr.find(x=>x.id==id);return(k[0]=='M'?'maç':'antrenman')+(x?' '+x.time:'')};
+const sevkGun=d=>dayName(d,'tr'),SF={out:'otelden çıkış',arr:'havuza varış',back:'havuzdan çıkış',home:'otele varış',ek:'transfer'};
+// Günün tam listesi: aynı saatte aynı yere gidenler tek satırda
+function sevkListe(st,yer,g){const m=new Map,oad=k=>oteller(st).find(h=>otelKey(h)==k)||'Otel',had=k=>gorYer(st).find(x=>x[0]==k)?.[1]||'Havuz',genis=yer=='*'||yer[0]=='=';
+ for(const k in g){const[r,u,f]=k.split('/'),[t,o,h,y]=g[k].split('|');let s;
+  if(f=='ek')s=y;else if(genis){if(f=='arr'&&g[`${r}/${u}/out`]||f=='home'&&g[`${r}/${u}/back`])continue;s=f=='arr'?`${had(h)}, varış`:f=='out'?`${oad(o)} → ${had(h)}`:`${had(h)} → ${o?oad(o):'otel'}`}
+  else s={out:'çıkış',home:'dönüş',arr:'geliş',back:'ayrılış'}[f];
+  const is=f=='ek'?'':sevkIs(st,r),z=[t,s,is].join('|');m.set(z,[...(m.get(z)||[]),sevkAd(st,u)].filter(Boolean))}
+ return[...m].map(([z,us])=>{const[t,s,is]=z.split('|');return{t,y:`${t} ${s}${us.length?': '+us.join(', '):''}${is?` · ${is}`:''}`}}).sort((a,b)=>mins(a.t)-mins(b.t)||a.y.localeCompare(b.y,'tr')).map(x=>x.y)}
+// İki liste arasındaki fark. Oynanmış maçın ve geçmiş saatin farkı yazılmaz
+function sevkFark(st,yer,d,A,B,now){const gec=(k,v)=>k[0]=='M'&&st.res[k.slice(1).split('/')[0]]||startOf(d,v.split('|')[0])<now,R=new Map;
+ for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const a=A[k],b=B[k];if(a==b||(b==null?gec(k,a):gec(k,b)&&(a==null||gec(k,a))))continue;const[r,u,f]=k.split('/');(R.get(r+'/'+u)||R.set(r+'/'+u,{}).get(r+'/'+u))[f]=[a,b]}
+ const out=new Map;for(const[ru,x]of R){const[r,u]=ru.split('/'),fs=[...TK,'ek'].filter(f=>x[f]&&!((yer=='*'||yer[0]=='=')&&(f=='arr'&&x.out||f=='home'&&x.back))),yeni=fs.every(f=>x[f][0]==null),yok=fs.every(f=>x[f][1]==null);
+  const s=fs.map(f=>{const[a,b]=x[f].map(v=>v?.split('|')),y=f=='ek'?(b||a)[3]:SF[f];if(!a||!b)return f=='ek'?`${(b||a)[0]} ${y}`:`${y} ${(b||a)[0]}`+(yeni||yok?'':b?' (yeni)':' (iptal)');
+   return f=='ek'?`${a[0]==b[0]?b[0]:a[0]+' yerine '+b[0]} ${y}`:a[0]==b[0]?`${y} ${b[0]}, yeri değişti: ${gorYer(st).find(z=>z[0]==b[f=='out'||f=='home'?1:2])?.[1]||'?'}`:`${y} ${a[0]} yerine ${b[0]}`}).join(', ');
+  const is=sevkIs(st,r),z=`${yeni?'Yeni':yok?'İptal':'Değişti'}|${is?', '+is:''}: ${s}`;out.set(z,[...(out.get(z)||[]),sevkAd(st,u)].filter(Boolean))}
+ return[...out].map(([z,us])=>{const i=z.indexOf('|');return z.slice(0,i)+': '+(us.join(', ')+z.slice(i+1)).replace(/^[:,] /,'')})}
+// Günün listesi ne zaman çıkar; bütün takımları belli olmayan gün 23:00'e kadar beklenir
+const sevkBelli=(st,d)=>M.every(m=>m.day!=d||m.s.every(r=>sure(st,r)))&&st.tr.every(x=>x.day!=d||x.free||!x.to||sure(st,x.to));
+const sevkVakti=(st,d,now)=>now>=startOf(d-1,'23:00')||sevkBelli(st,d)&&(now>=startOf(d-1,'18:00')||M.some(m=>m.day==d-1)&&M.every(m=>m.day>=d||st.res[m.id]));
+const sevkBitti=(st,d,now)=>now>=startOf(d+1,'04:00')||M.some(m=>m.day>d&&st.res[m.id]);
+function sevkle(st,now){if(!st.live||!now)return;const ks=sevkKisi(st),S=st.bil[SV];if(!ks.length&&!S)return;
+ const{m:ms,b}=st.bil[SV]=S||{m:[],b:{}},H=hareket(st),var_=new Set(ks.map(k=>k.id));for(const k in b)if(!var_.has(k))delete b[k];st.bil[SV].m=ms.filter(x=>x.sent||var_.has(x.k));
+ for(const k of ks){const ben=d=>Object.fromEntries(Object.entries(H[d]||{}).filter(([a,v])=>sevkBak(k.yer,a,v))),hep=k.yer=='*',ilk=!b[k.id],B=b[k.id]??={g:{},p:[]};
+  for(const d in B.g)if(sevkBitti(st,+d,now))delete B.g[d];B.p=B.p.filter(d=>!sevkBitti(st,d,now));
+  const days=[...new Set([...Object.keys(H),...Object.keys(B.g)].map(Number))].filter(d=>!sevkBitti(st,d,now)).sort((x,y)=>x-y),sn={},ps=[],y=[];let fark=0;
+  for(const d of days){const g=ben(d);if(hep&&ilk)B.g[d]=g;
+   if(!B.p.includes(d)&&sevkVakti(st,d,now)){const l=sevkListe(st,k.yer,g);if(l.length){ps.push(d);sn[d]=g;y.push(sevkGun(d),...l,'');continue}if(!hep)B.g[d]={};B.p.push(d)}
+   if(!hep&&!B.p.includes(d))continue;const l=sevkFark(st,k.yer,d,B.g[d]||{},g,now);if(l.length){fark=1;sn[d]=g;y.push(sevkGun(d),...l,'')}}
+  const old=sevkM(st).find(x=>!x.sent&&x.k==k.id);if(!y.length){if(old)st.bil[SV].m=sevkM(st).filter(x=>x!=old);continue}
+  const yn=hep?'':k.yer[0]=='='?teamName(k.yer.slice(1),'tr'):gorYer(st).find(z=>z[0]==k.yer)?.[1]||'',bas=(fark?ps.length?'Transfer listesi ve değişiklik':'Transfer değişikliği':'Transfer listesi')+(yn?': '+yn:''),text=y.slice(0,-1).join('\n');
+  if(old&&old.text==text&&old.bas==bas){Object.assign(old,{sn,ps});continue}
+  st.bil[SV].m=[{n:++st.n,k:k.id,at:now,sent:false,bas,text,sn,ps},...sevkM(st).filter(x=>x!=old)]}}
+function sevkGitti(st,m,now){const B=st.bil[SV].b[m.k];if(B){for(const d in m.sn)B.g[d]=m.sn[d];B.p=[...new Set([...B.p,...m.ps])]}m.sent=true;m.sentAt=now;delete m.sn;delete m.ps;let i=0;st.bil[SV].m=sevkM(st).filter(x=>!x.sent||i++<60)}
+const sevkYazi=m=>`*${m.bas}*\n\n${m.text}`;
 // Onaylayana gidecek bildirim: gönderilmemiş olanlar tek mesajda birikir
 function note(st,text,now=0){let n=st.notes.find(n=>!n.sent);if(!n)st.notes.unshift(n={n:++st.n,sent:false,lines:[]});n.at=now;n.lines=n.lines.filter(l=>l.slice(6)!=text.slice(6));n.lines.push(text)}
 // Değişikliği uygular. Skor ve sıra değişikliği yalnızca kesinleşen programı gönderir; elle yapılan saat değişikliği ileri bir gün için de olsa bildirilir.
