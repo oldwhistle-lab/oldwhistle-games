@@ -136,9 +136,11 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  // ABD erken gelir; 9 ve 10 Ocak'ta antrenmanlar
  TEAMS.forEach((t,i)=>{s.gelis[t]={d:t=='USA'?'2027-01-07':i%2?'2027-01-09':'2027-01-10',time:hhmm(600+i*45),yer:'IST, XX'+(101+i),n:'20'};s.gidis[t]={d:'2027-01-17',time:hhmm(480+i*50),yer:'IST, XX'+(201+i),n:'20'}});
  {let id=Math.max(...s.tr.map(x=>x.id));const tr=(day,time,to)=>s.tr.push({id:++id,day,time,dur:60,pool:0,to,ok:false,free:!to,from:null,reqs:[],due:0});tr(-2,'11:00','USA');tr(-1,'11:00','USA');tr(-1,'17:00',null);['ITA','GRE','CRO','ESP','SRB','USA','HUN','MNE'].forEach((t,i)=>tr(0,hhmm(600+60*(i>>1)),t))}
+ TEAMS.forEach(t=>s.drv[t]=ki(teamName(t)+L(' Mihmandarı',' Liaison')));
  bol(s);const R=s.mgr.REF,D=s.mgr.DEL;for(const m of M)s.gorev[m.id]={REF:[R[m.id*2%10].id,R[(m.id*2+1)%10].id],DEL:[D[m.id%5].id,'']};
  approve(s,{now:t0,link});
  [[13,14],[12,8],[9,9,4,3],[7,10],[11,9],[10,12],[13,11],[8,9],[12,10],[9,9,2,4],[10,8],[7,11],[12,11],[9,13],[10,10,5,4],[14,12]].forEach(([h,a,ph,pa],i)=>{const g=t=>s.msgs.forEach(m=>{if(!m.sent){m.sent=true;m.sentAt=t0;s.msgAt[m.p?m.t+'.'+m.p:m.t]=t0;m.text={[m.l]:m.text[m.l]}}});s.ozet.forEach(o=>{o.sent=true;o.sentAt=t0});sevkM(s).filter(m=>!m.sent).forEach(m=>sevkGitti(s,m,t0));g();apply(s,z=>z.res[i+1]=h==a?{h,a,ph,pa}:{h,a},{now:t0,link});for(const q of['A','B'])for(const x of needLot(s,q))apply(s,z=>z.lot[q]=[...(z.lot[q]||[]),...x],{now:t0,link})});
  // 15 Ocak sonrası bütün mesajlar bekliyor olsun
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
-if(DEMO){const s=depo.al('');if(s)st=doldur(s);else{st=demoKur();depo.koy('',st)}}
+// Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
+if(DEMO){const DV='23',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();depo.koy('',st);depo.koy('.dv',DV)}}
