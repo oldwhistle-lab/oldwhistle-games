@@ -1,5 +1,7 @@
 // 1. Division erkekler, İstanbul, 11-16 Ocak 2027. Kaynak: World Aquatics Additional Rules, 26.11.2026, Ek 2.
 const T={
+ // Takım mihmandarı eklenebilir, zorunlu değildir; boşsa hiçbir yerde görünmez
+ mihmandar:true,
  // Bu anahtar gizli değildir, yalnızca projeyi gösterir; yetkiyi sunucu/kurallar.rules verir.
  db:{p:'waterpolo-worldcup-2027-div1',k:'AIzaSyDKX-BNALNHOPOHPX9Jq4LX6VMtHF1HnNY'},
  // Tek havuz: maç ve antrenman aynı yerde

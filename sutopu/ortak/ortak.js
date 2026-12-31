@@ -136,7 +136,8 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  // ABD erken gelir; 9 ve 10 Ocak'ta antrenmanlar
  TEAMS.forEach((t,i)=>{s.gelis[t]={d:t=='USA'?'2027-01-07':i%2?'2027-01-09':'2027-01-10',time:hhmm(600+i*45),yer:'IST, XX'+(101+i),n:'20'};s.gidis[t]={d:'2027-01-17',time:hhmm(480+i*50),yer:'IST, XX'+(201+i),n:'20'}});
  {let id=Math.max(...s.tr.map(x=>x.id));const tr=(day,time,to)=>s.tr.push({id:++id,day,time,dur:60,pool:0,to,ok:false,free:!to,from:null,reqs:[],due:0});tr(-2,'11:00','USA');tr(-1,'11:00','USA');tr(-1,'17:00',null);['ITA','GRE','CRO','ESP','SRB','USA','HUN','MNE'].forEach((t,i)=>tr(0,hhmm(600+60*(i>>1)),t))}
- if(MIH)TEAMS.forEach(t=>s.drv[t]=ki(teamName(t)+L(' Mihmandarı',' Liaison')));
+ // Mihmandar isteğe bağlı: üç takımda var, ötekilerde yok
+ if(MIH)['ITA','USA','HUN'].forEach(t=>s.drv[t]=ki(teamName(t)+L(' Mihmandarı',' Liaison')));
  // Günde 4 maç: ikişer hakem ve birer delege, bazı maçlarda 3 hakem, 2 delege ve WA yetkilisi; kimse aynı gün iki maça yazılmaz
  bol(s);const R=s.mgr.REF,D=s.mgr.DEL,W=s.mgr.WAO;for(const m of M){const k=(m.id-1)%4,r=i=>R[(k*3+i+m.day)%12].id,d=i=>D[(k+i+m.day)%6].id;s.gorev[m.id]={REF:[r(0),r(1),k%2?r(2):''],DEL:[d(0),k==3?d(1):''],WAO:[k==2?W[m.day%2].id:'','']}}
  approve(s,{now:t0,link});
@@ -144,4 +145,4 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  // 15 Ocak sonrası bütün mesajlar bekliyor olsun
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 // Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
-if(DEMO){const DV='26',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();depo.koy('',st);depo.koy('.dv',DV)}}
+if(DEMO){const DV='27',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();depo.koy('',st);depo.koy('.dv',DV)}}
