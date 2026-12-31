@@ -11,7 +11,7 @@ const T={
  groups:{A:['ITA','SRB','GRE','USA'],B:['HUN','CRO','MNE','ESP']},
  // İkinci tur grupları: üyeler, ilk grubun yeri, son sıralamanın başlangıcı
  second:{1:{m:['A1','A2','B1','B2'],from:1},2:{m:['A3','A4','B3','B4'],from:5}},
- // [gün, saat, beyaz bone, mavi bone, grup]. A1 = A grubu birincisi
+ // [gün, saat, beyaz başlık, mavi başlık, grup]. A1 = A grubu birincisi
  matches:[
  [1,'14:30','ITA','USA','A'],[1,'16:15','SRB','GRE','A'],[1,'18:00','HUN','ESP','B'],[1,'19:45','CRO','MNE','B'],
  [2,'14:30','USA','SRB','A'],[2,'16:15','GRE','ITA','A'],[2,'18:00','ESP','CRO','B'],[2,'19:45','MNE','HUN','B'],
