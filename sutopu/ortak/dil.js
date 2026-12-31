@@ -15,8 +15,8 @@ const OWN={ITA:'it',SRB:'sr',GRE:'el',USA:'en',HUN:'hu',CRO:'hr',MNE:'cnr',ESP:'
 // Yönetim ekranının dili: AL. L('Türkçe','English') o dildekini verir.
 let AL='tr';const L=(tr,en)=>AL=='en'?en:tr;
 // Takım olmayan gruplar: hakemler ve delegeler. Sayfaları İngilizce ve Türkçe.
-// Maç görevlileri. tek: tekil adı, enc: maça en çok kaç kişi, az: en az kaç kişi gerekir (0: isteğe bağlı)
-const CREW={REF:{tr:'Hakemler',en:'Referees',f:'hakem.html',tek:['hakem','referee'],enc:3,az:2},DEL:{tr:'Delegeler',en:'Delegates',f:'delege.html',tek:['delege','delegate'],enc:2,az:1},WAO:{tr:'WA yetkilileri',en:'WA officials',f:'wa.html',tek:['WA yetkilisi','WA official'],enc:2,az:0}},CREWS=Object.keys(CREW);
+// Maç görevlileri. tek: tekil adı, enc: maça en çok kaç kişi, az: en az kaç kişi gerekir (0: isteğe bağlı), gun: maça atanmadığı maç günlerinde de bütün gün havuzdadır
+const CREW={REF:{tr:'Hakemler',en:'Referees',f:'hakem.html',tek:['hakem','referee'],enc:3,az:2},DEL:{tr:'Delegeler',en:'Delegates',f:'delege.html',tek:['delege','delegate'],enc:2,az:1},WAO:{tr:'WA yetkilileri',en:'WA officials',f:'wa.html',tek:['WA yetkilisi','WA official'],enc:2,az:0,gun:true}},CREWS=Object.keys(CREW);
 for(const t of CREWS)OWN[t]='en';
 const X=(l,k)=>DIL[l][k];
 const teamName=(t,l=AL)=>CREW[t]?CREW[t][l]||CREW[t].en:DIL[l].ad.split('|')[DILSIRA.indexOf(t)];

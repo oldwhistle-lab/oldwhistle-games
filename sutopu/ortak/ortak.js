@@ -144,4 +144,4 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  // 15 Ocak sonrası bütün mesajlar bekliyor olsun
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 // Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
-if(DEMO){const DV='25',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();depo.koy('',st);depo.koy('.dv',DV)}}
+if(DEMO){const DV='26',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();depo.koy('',st);depo.koy('.dv',DV)}}
