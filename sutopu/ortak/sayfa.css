@@ -125,3 +125,5 @@ td .t{display:flex;align-items:center;gap:10px;min-height:clamp(33px,4.9vh,42px)
 /* telefonda şeritler ve ilk açılış */
 #tam .alt .kap{flex:2.4;font:800 26px/1 'Sofia Sans Extra Condensed','Noto Sans',sans-serif;background:var(--kir);color:#fff}.kay2{cursor:pointer}
 @media(max-width:520px){.renk .yan{height:86px}.renk .n p,.renk .n.t p{font-size:18px}}
+
+.ist{display:flex;align-items:center;justify-content:center;min-height:32px;color:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px}
