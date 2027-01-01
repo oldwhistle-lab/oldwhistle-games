@@ -223,3 +223,4 @@ body[data-tab=skor] .stand{margin-bottom:10px}
 @media(max-width:560px){.yon .ub{grid-template-areas:"t d" "k u" "s s";gap:6px 12px}.yon .ub .ubb{grid-area:t}.yon .ub .ubs{display:contents}.yon .ub #kim{grid-area:k;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;align-self:center}.yon .ub #up{grid-area:u;justify-self:end;align-self:center}.yon .ub #alang{grid-area:d}.yon .ub #araK{grid-area:s;margin-top:4px}.yon header.ub #karaS a.btn{padding:4px 9px}.yon .hakb button,.yon [data-hak]{padding-left:8px;padding-right:8px}}
 .yon header.ub #karaS a.btn{color:var(--ink);padding:4px 12px}
 @media(max-width:560px){.yon :has(>[data-hak]){display:grid!important;grid-template-columns:1fr 1fr}}
+#ms-trf,#ms-tak,#ms-git{scroll-margin-top:110px}
