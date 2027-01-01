@@ -29,13 +29,13 @@ section{position:relative}
 /* giriş */
 #giris{position:relative;height:100svh;min-height:600px;max-height:1100px;overflow:hidden;background:var(--gece)}
 #giris img,#giris canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#resim{object-position:62% 45%}
+#resim{object-position:30% 12%}
 .oyna #giris img{visibility:hidden}
-#giris::after{content:'';position:absolute;inset:0;background:radial-gradient(60% 74% at 0 100%,#061d30f0 22%,#061d30b0 56%,#061d3000);transition:opacity .9s;pointer-events:none}
+#giris::after{content:'';position:absolute;inset:0;background:linear-gradient(#061d30a0,#061d3000 110px),radial-gradient(56% 70% at 100% 100%,#061d30e0 22%,#061d3090 56%,#061d3000);transition:opacity .9s;pointer-events:none}
 .oyna #giris::after{opacity:0}
-.ust{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding-block:14px;color:var(--ink);font-weight:700}
+.ust{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding-block:14px;color:#fff;font-weight:700}
 .ust .b{font-size:28px;margin-right:auto}
-.dil{border:2px solid var(--ink);border-radius:4px;background:none;color:var(--ink);font:700 16px 'Sofia Sans',sans-serif;min-height:44px;padding:0 14px;cursor:pointer}.dil:hover{background:var(--ink);color:#fff}
+.dil{border:2px solid #fff;border-radius:4px;background:none;color:#fff;font:700 16px 'Sofia Sans',sans-serif;min-height:44px;padding:0 14px;cursor:pointer}.dil:hover{background:#fff;color:var(--ink)}
 .ust nav{display:flex;gap:28px}.ust a{text-decoration:none;padding:11px 0}.ust a:hover{text-decoration:underline}
 #soz{position:absolute;z-index:1;left:0;right:0;bottom:clamp(24px,5vh,56px)}
 #soz h1{font-size:clamp(54px,min(6.2vw,12vh),116px);line-height:.9;max-width:5.2em}
@@ -46,16 +46,16 @@ section{position:relative}
 #film{visibility:hidden}.oyna #film{visibility:visible}
 #gec{position:absolute;z-index:2;right:clamp(16px,4vw,44px);bottom:26px;display:none}
 .oyna #gec{display:inline-flex}
-@media(min-aspect-ratio:1/1) and (min-width:761px){#giris .w{max-width:none;padding-inline:4.5vw}}
+@media(min-aspect-ratio:1/1) and (min-width:761px){#giris .w{max-width:none;padding-inline:4.5vw}#soz .w{padding-left:62vw}}
 @media(max-width:760px){.ust nav{display:none}.ust{flex-wrap:nowrap;gap:12px}}
 @media(max-aspect-ratio:1/1){
  #resim{object-position:50% 45%}
- #giris::after{background:linear-gradient(#061d3000 60%,#061d30d0 72%,#061d30 90%)}
+ #giris::after{background:linear-gradient(#061d30a0,#061d3000 110px),linear-gradient(#061d3000 61%,#061d30c8 73%,#061d30 90%)}
  #soz{top:67.5%;bottom:34px;display:flex}#soz .w{display:flex;flex-direction:column;width:100%;margin-block:0}#soz .gn{display:none}
  #soz h1{font-size:clamp(44px,min(13.6vw,7vh),104px)}
  #soz p{font-size:18px;margin:10px 0 14px}#soz .iki{margin-top:auto}#soz .dgm{flex:1 1 auto}
 }
-@media(min-aspect-ratio:66/100) and (max-aspect-ratio:1/1){#resim{object-position:50% 14%}#giris::after{background:linear-gradient(#061d3000 74%,#061d30 96%),radial-gradient(64% 56% at 0 88%,#061d30f0 22%,#061d30b0 56%,#061d3000)}}
+@media(min-aspect-ratio:66/100) and (max-aspect-ratio:1/1){#resim{object-position:0 12%}#giris::after{background:linear-gradient(#061d30a0,#061d3000 110px),linear-gradient(#061d3000 74%,#061d30 96%),radial-gradient(64% 56% at 0 88%,#061d30f0 22%,#061d30b0 56%,#061d3000)}}
 /* program */
 #program{padding-block:clamp(48px,6vw,88px)}
 .bas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 30px;margin-bottom:24px}
@@ -152,7 +152,7 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
 if(!g&&location.hash!='#kurallar'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('oyna')}
 </script>
 <header id="giris">
- <picture><source media="(max-aspect-ratio:1/1)" srcset="gorsel/kapak-tel.jpg"><img id="resim" src="gorsel/kapak.jpg" alt="Gün batımında Süleymaniye ve Haliç; öne doğru havuz mavisine dönen suda bir sutopu topu yüzüyor" data-alt="The Süleymaniye Mosque and the Golden Horn at sunset, with a water polo ball floating where the water turns pool blue"></picture>
+ <picture><source media="(max-aspect-ratio:66/100)" srcset="gorsel/kapak-tel.jpg?v=35"><img id="resim" src="gorsel/kapak.jpg?v=35" alt="Gün doğarken Ortaköy Camii ve Boğaz; öne doğru havuz mavisine dönen suda bir sutopu topu yüzüyor" data-alt="Ortaköy Mosque and the Bosphorus at sunrise, with a water polo ball floating where the water turns pool blue"></picture>
  <canvas id="film" aria-hidden="true"></canvas>
  <div class="ust w"><span class="b" data-en="Water Polo Istanbul 2027">Sutopu İstanbul 2027</span><nav aria-label="Ana menü" id="menu"><a href="#program" data-en="Matches">Program</a><a href="#takimlar" data-en="Teams">Takımlar</a><a href="#yol" data-en="Finals">Finaller</a><a href="#kurallar" data-en="Rules">Kurallar</a><a href="#salon" data-en="Venue">Salon</a></nav><button class="dil" type="button" data-dil>English</button></div>
  <div id="soz"><div class="w"><h1 data-en="The water polo world comes to Istanbul">Sutopu dünyası İstanbul’da</h1><p data-en="28 men’s national teams, &lt;span style=&quot;white-space:nowrap&quot;&gt;11–24 January 2027.&lt;/span&gt;&lt;span class=&quot;gn&quot;&gt; World Aquatics World Cup, Divisions 1 and 2.&lt;/span&gt;">28 erkek milli takım, <span style="white-space:nowrap">11–24 Ocak 2027.</span><span class="gn"> World Aquatics Dünya Kupası, Division 1 ve 2.</span></p><div class="iki"><a class="dgm" href="#program" data-en="Match schedule">Maç programı</a><a class="dgm ak" href="#takimlar" data-en="Teams">Takımlar</a></div></div></div>
@@ -191,8 +191,8 @@ if(!g&&location.hash!='#kurallar'&&!matchMedia('(prefers-reduced-motion:reduce)'
 <div><h3 data-en="Points">Puanlar</h3><p data-en="A win in normal time is worth 3 points, a shootout win 2 and a shootout loss 1. A loss in normal time earns no points.">Normal sürede galibiyet 3, penaltılarla galibiyet 2, penaltılarla yenilgi 1 puan. Normal sürede yenilgi puan getirmez.</p></div></div></section>
 <div class="kyn w"><p data-en="Source: World Aquatics water polo rules (with the June 2025 changes) and the additional rules for the 2027 World Cup. This is a short version; the full rules apply in matches.">Kaynak: World Aquatics sutopu kuralları (Haziran 2025 değişiklikleriyle) ve 2027 Dünya Kupası ek kuralları. Burada kısaltılmış hali var, maçta tam metin geçerlidir.</p><a class="dgm" href="#program" data-en="Back to the schedule">Maç programına dön</a></div>
 </main>
-<footer><div class="w"><p data-en="In preparation, not the official schedule.">Hazırlık aşaması, resmi program değildir.</p><details><summary data-en="Photos">Fotoğraflar</summary><p data-en="Cover: Istanbul, Adobe Stock 221124932; pool water and ball, &lt;a href=&quot;https://www.pexels.com/photo/31003831/&quot;&gt;Pexels&lt;/a&gt;. Two photos combined. Match in the intro: Georgia–Chile, World University Games 2025, MFonzatti (&lt;a href=&quot;https://commons.wikimedia.org/wiki/File:RR2025_D4_011_Besarion_Akhvlediani.jpg&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by-sa/4.0/&quot;&gt;CC BY-SA 4.0&lt;/a&gt;). Event lettering in the background was removed. Brand names on the balls were removed, photos were cropped. Colour and light were matched across all photos on the page.&lt;br&gt;Finals: USA–Italy, Rio 2016, Ricardo Arcanjo de Lima (&lt;a href=&quot;https://commons.wikimedia.org/wiki/File:Polo_Aqu%C3%A1tico_-_USA_10_X_ITA_07.jpg&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by-sa/4.0/&quot;&gt;CC BY-SA 4.0&lt;/a&gt;). Goal in the venue section: Rio 2016, Carlos Antonio Azevedo (&lt;a href=&quot;https://commons.wikimedia.org/wiki/File:Reflexo_do_Gol.jpg&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by-sa/4.0/&quot;&gt;CC BY-SA 4.0&lt;/a&gt;). Our versions of the CC BY-SA photos are available under the same licence. Silhouette: &lt;a href=&quot;https://www.pexels.com/photo/5733482/&quot;&gt;Pexels&lt;/a&gt;.&lt;br&gt;Rules page: Sète–Douai, French League Cup 2014, Marie-Lan Nguyen (&lt;a href=&quot;https://commons.wikimedia.org/wiki/Category:DFC_S%C3%A8te-FNC_Douai,_15_March_2014&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by/3.0/&quot;&gt;CC BY 3.0&lt;/a&gt;).&lt;br&gt;Caps: &lt;a href=&quot;https://unsplash.com/photos/2Mke9Eute2g&quot;&gt;Unsplash&lt;/a&gt;, recoloured in team colours.">Kapak: İstanbul, Adobe Stock 221124932; havuz suyu ve top, <a href="https://www.pexels.com/photo/31003831/">Pexels</a>. İki fotoğraf birleştirildi. Açılıştaki maç: Gürcistan–Şili, Üniversite Oyunları 2025, MFonzatti (<a href="https://commons.wikimedia.org/wiki/File:RR2025_D4_011_Besarion_Akhvlediani.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Arkadaki organizasyon yazısı silindi. Toplardaki marka yazıları silindi, fotoğraflar kırpıldı. Sayfadaki bütün fotoğrafların rengi ve ışığı birbirine yaklaştırıldı.<br>Finaller: ABD–İtalya, Rio 2016, Ricardo Arcanjo de Lima (<a href="https://commons.wikimedia.org/wiki/File:Polo_Aqu%C3%A1tico_-_USA_10_X_ITA_07.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Salon bölümündeki kale: Rio 2016, Carlos Antonio Azevedo (<a href="https://commons.wikimedia.org/wiki/File:Reflexo_do_Gol.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). CC BY-SA fotoğrafların buradaki halleri de aynı lisansla kullanılabilir. Siluet: <a href="https://www.pexels.com/photo/5733482/">Pexels</a>.<br>Kurallar sayfası: Sète–Douai, Fransa Lig Kupası 2014, Marie-Lan Nguyen (<a href="https://commons.wikimedia.org/wiki/Category:DFC_S%C3%A8te-FNC_Douai,_15_March_2014">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).<br>Başlıklar: <a href="https://unsplash.com/photos/2Mke9Eute2g">Unsplash</a>, ülke renklerine boyandı.</p></details><button id="tekrar" type="button" data-en="Replay the intro">Açılışı yeniden izle</button></div></footer>
-<script src="d1/veri.js?v=34"></script><script src="ortak/dil.js?v=34"></script><script src="ortak/motor.js?v=34"></script><script src="ortak/sunucu.js?v=34"></script>
+<footer><div class="w"><p data-en="In preparation, not the official schedule.">Hazırlık aşaması, resmi program değildir.</p><details><summary data-en="Photos">Fotoğraflar</summary><p data-en="Cover: Ortaköy, Istanbul; ball, &lt;a href=&quot;https://www.pexels.com/photo/31003831/&quot;&gt;Pexels&lt;/a&gt;. Two photos combined; the right side of the cover was extended with AI. The cover and the Türkiye team photo were sharpened with AI. Intro: Brazil–Australia, 2015, Jared Gray (&lt;a href=&quot;https://commons.wikimedia.org/wiki/File:Water_Polo_(17035688162).jpg&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by/2.0/&quot;&gt;CC BY 2.0&lt;/a&gt;); Türkiye men’s national team, 2026 European Championship, Turkish Water Polo Federation. Brand names on the balls and the cap were removed, photos were cropped. Colour and light were matched across all photos on the page.&lt;br&gt;Finals: USA–Italy, Rio 2016, Ricardo Arcanjo de Lima (&lt;a href=&quot;https://commons.wikimedia.org/wiki/File:Polo_Aqu%C3%A1tico_-_USA_10_X_ITA_07.jpg&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by-sa/4.0/&quot;&gt;CC BY-SA 4.0&lt;/a&gt;). Goal in the venue section: Rio 2016, Carlos Antonio Azevedo (&lt;a href=&quot;https://commons.wikimedia.org/wiki/File:Reflexo_do_Gol.jpg&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by-sa/4.0/&quot;&gt;CC BY-SA 4.0&lt;/a&gt;). Our versions of the CC BY-SA photos are available under the same licence. Silhouette: &lt;a href=&quot;https://www.pexels.com/photo/5733482/&quot;&gt;Pexels&lt;/a&gt;.&lt;br&gt;Rules page: Sète–Douai, French League Cup 2014, Marie-Lan Nguyen (&lt;a href=&quot;https://commons.wikimedia.org/wiki/Category:DFC_S%C3%A8te-FNC_Douai,_15_March_2014&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by/3.0/&quot;&gt;CC BY 3.0&lt;/a&gt;).&lt;br&gt;Caps: &lt;a href=&quot;https://unsplash.com/photos/2Mke9Eute2g&quot;&gt;Unsplash&lt;/a&gt;, recoloured in team colours.">Kapak: Ortaköy, İstanbul; top, <a href="https://www.pexels.com/photo/31003831/">Pexels</a>. İki fotoğraf birleştirildi, kapağın sağ tarafı yapay zekâyla uzatıldı. Kapak ve Türkiye takım fotoğrafı yapay zekâyla netleştirildi. Açılış: Brezilya–Avustralya, 2015, Jared Gray (<a href="https://commons.wikimedia.org/wiki/File:Water_Polo_(17035688162).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>); Türkiye Erkek Milli Takımı, 2026 Avrupa Şampiyonası, Türkiye Sutopu Federasyonu. Toplardaki ve başlıktaki marka yazıları silindi, fotoğraflar kırpıldı. Sayfadaki bütün fotoğrafların rengi ve ışığı birbirine yaklaştırıldı.<br>Finaller: ABD–İtalya, Rio 2016, Ricardo Arcanjo de Lima (<a href="https://commons.wikimedia.org/wiki/File:Polo_Aqu%C3%A1tico_-_USA_10_X_ITA_07.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Salon bölümündeki kale: Rio 2016, Carlos Antonio Azevedo (<a href="https://commons.wikimedia.org/wiki/File:Reflexo_do_Gol.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). CC BY-SA fotoğrafların buradaki halleri de aynı lisansla kullanılabilir. Siluet: <a href="https://www.pexels.com/photo/5733482/">Pexels</a>.<br>Kurallar sayfası: Sète–Douai, Fransa Lig Kupası 2014, Marie-Lan Nguyen (<a href="https://commons.wikimedia.org/wiki/Category:DFC_S%C3%A8te-FNC_Douai,_15_March_2014">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).<br>Başlıklar: <a href="https://unsplash.com/photos/2Mke9Eute2g">Unsplash</a>, ülke renklerine boyandı.</p></details><button id="tekrar" type="button" data-en="Replay the intro">Açılışı yeniden izle</button></div></footer>
+<script src="d1/veri.js?v=35"></script><script src="ortak/dil.js?v=35"></script><script src="ortak/motor.js?v=35"></script><script src="ortak/sunucu.js?v=35"></script>
 <script>
 {
 const $=i=>document.getElementById(i),kok=document.documentElement;
@@ -274,9 +274,9 @@ function sayfa(){
 }
 addEventListener('hashchange',sayfa);
 
-// açılış: maç, kamera havuz suyuna dalar, ekran yalnızca suyken çıkış suyuna geçer, kamera İstanbul'a açılır
+// açılış: şut, parmağını uzatan oyuncu, Türkiye takımı; kamera havuz suyuna dalar, ekran yalnızca suyken çıkış suyuna geçer, İstanbul'a açılır
 const film=$('film'),gl=film.getContext('webgl',{alpha:false,antialias:false}),sakin=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SURE=6000;let bas=0,bekle,hazir=0,U,kare=0,dikey;
+const SURE=7800;let bas=0,bekle,hazir=0,U,kare=0,dikey;
 const VS='attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0,1);}';
 const FS=`precision highp float;varying vec2 v;uniform sampler2D A,B;uniform vec4 a0,a1,b0,b1;uniform float t,p,da,db;
 float h(vec2 q){return fract(sin(dot(q,vec2(41.3,289.1)))*43758.5);}
@@ -297,8 +297,8 @@ void main(){
 const yukle=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=s});
 async function kur(){
  if(!gl||sakin)throw 0;
- dikey=innerWidth<=innerHeight;const k=dikey?'-tel':'';
- const l=await Promise.all([yukle('gorsel/mac'+k+'.jpg'),yukle('gorsel/kapak'+k+'.jpg')]);
+ dikey=innerWidth<=innerHeight*.66;const k=dikey?'-tel':'';
+ const l=await Promise.all(['g1','g2','g3','kapak'].map(x=>yukle('gorsel/'+x+k+'.jpg?v=35')));
  if(!U){
   const pr=gl.createProgram();
   for(const[tp,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(tp);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(pr,s)}
@@ -309,28 +309,31 @@ async function kur(){
  }
  l.forEach((im,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
   for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b)});
- gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);hazir=l.map(i=>i.width/i.height);
+ hazir=l.map(i=>i.width/i.height);
 }
 // kadraj: fotoğrafın ekranda görünen dikdörtgeni (x,y,en,boy; 0-1)
 const yum=x=>{x=Math.max(0,Math.min(1,x));return x*x*x*(x*(6*x-15)+10)};
 function kap(e,a,px,py,z=1,ox=.5,oy=.5){const w=Math.min(1,e/a),h=Math.min(1,a/e);return[(1-w)*px+w*(1-z)*ox,(1-h)*py+h*(1-z)*oy,w*z,h*z]}
 function arasi(r,s,k){const w=r[2]*(s[2]/r[2])**k,h=r[3]*(s[3]/r[3])**k,o=Math.abs(s[3]-r[3])<1e-6?k:(h-r[3])/(s[3]-r[3]);return[r[0]+(s[0]-r[0])*o,r[1]+(s[1]-r[1])*o,w,h]}
 function sukap(e,a,x,y,w,h){const k=Math.min(w*a/e,h);return[x-k*e/a/2,y-k/2,k*e/a,k]}
-function kadraj(q,e){
- const[A,B]=hazir,yavas=1-.06*Math.min(1,q/.3);
- const mac=kap(e,A,dikey?.5:.3,dikey?1:.1,yavas,.45,dikey?.7:.35),havuz=sukap(e,A,dikey?.6:.72,dikey?.925:.88,dikey?.5:.3,dikey?.13:.2);
- const su=sukap(e,B,dikey?.5:.3,.835,dikey?.6:.34,.29),son=kap(e,B,dikey?.5:.62,dikey?(e>=.66?.14:.45):.45);
- return[arasi(mac,havuz,yum((q-.2)/.36)),arasi(su,son,yum((q-.52)/.48))];
+// dört görüntü, üç geçiş: [geçişin başı, süresi]; sonuncusunda ekranın tamamı sudur
+const GEC=[[.21,.07],[.39,.07],[.64,.1]];
+function kadraj(i,q,e){
+ const a=hazir[i],z=(b,s)=>1-.09*Math.min(1,Math.max(0,(q-b)/s));
+ if(i==0)return kap(e,a,dikey?.45:.2,dikey?.4:.35,z(0,.28),.35,.35);
+ if(i==1)return kap(e,a,.5,dikey?.3:.12,z(.2,.27),.5,.35);
+ if(i==2)return arasi(kap(e,a,.5,dikey?.5:.15,z(.38,.2),.5,.35),sukap(e,a,dikey?.84:.88,dikey?.15:.2,dikey?.3:.2,dikey?.2:.26),yum((q-.53)/.2));
+ return arasi(sukap(e,a,dikey?.45:.5,.86,dikey?.6:.34,.25),kap(e,a,dikey?.5:e<=1?0:.3,dikey?.45:.12),yum((q-.67)/.33));
 }
 let incelik=1.35,agir=0,onceki=0; // yavaş cihazda çözünürlük kendiliğinden düşer
 function ciz2(z){
  if(z-onceki>45&&z-onceki<200&&++agir>5){agir=0;incelik=Math.max(.8,incelik*.75)}onceki=z;
  const D=Math.min(devicePixelRatio||1,incelik),W=Math.round(film.clientWidth*D),H=Math.round(film.clientHeight*D);
  if(!W)return;if(film.width!=W||film.height!=H){film.width=W;film.height=H;gl.viewport(0,0,W,H)}
- const q=kok.dataset.kare?+kok.dataset.kare:Math.min(1,(z-bas)/SURE),e=W/H,s=kadraj(q,e),o=kadraj(Math.max(0,q-.004),e);
- gl.uniform4fv(U.a0,o[0]);gl.uniform4fv(U.a1,s[0]);gl.uniform4fv(U.b0,o[1]);gl.uniform4fv(U.b1,s[1]);
- gl.uniform1f(U.t,q*SURE/1000);gl.uniform1f(U.p,Math.max(0,Math.min(1,(q-.47)/.13)));
- gl.uniform1f(U.da,.055*yum((q-.4)/.12));gl.uniform1f(U.db,(dikey?.022:.032)*(1-yum((q-.52)/.2)));
+ const q=kok.dataset.kare?+kok.dataset.kare:Math.min(1,(z-bas)/SURE),e=W/H,y=Math.max(0,q-.003),i=q<GEC[0][0]+GEC[0][1]?0:q<GEC[1][0]+GEC[1][1]?1:2,p=Math.max(0,Math.min(1,(q-GEC[i][0])/GEC[i][1]));
+ gl.uniform1i(U.A,i);gl.uniform1i(U.B,i+1);gl.uniform4fv(U.a0,kadraj(i,y,e));gl.uniform4fv(U.a1,kadraj(i,q,e));gl.uniform4fv(U.b0,kadraj(i+1,y,e));gl.uniform4fv(U.b1,kadraj(i+1,q,e));
+ gl.uniform1f(U.t,q*SURE/1000);gl.uniform1f(U.p,p);
+ gl.uniform1f(U.da,i<2?.05*yum(p):.055*yum((q-.58)/.1));gl.uniform1f(U.db,i<2?.03*(1-yum((q-GEC[i][0])/(GEC[i][1]*1.4))):(dikey?.022:.032)*(1-yum((q-.69)/.16)));
  gl.drawArrays(gl.TRIANGLES,0,3);
  if(q==1)bitir(1);
 }
@@ -340,7 +343,7 @@ function bitir(izledi){clearTimeout(bekle);bas=0;kok.classList.remove('oyna');if
 function oynat(){if(!hazir)return bitir();kok.classList.add('oyna');bas=performance.now()}
 $('gec').onclick=()=>bitir(1);
 $('tekrar').onclick=()=>{if(kok.classList.contains('kural')){location.hash='giris'}setTimeout(()=>{scrollTo({top:0,behavior:'instant'});oynat()},60)};
-addEventListener('resize',()=>{if(hazir&&(innerWidth<=innerHeight)!=dikey)kur().catch(()=>{})});
+addEventListener('resize',()=>{if(hazir&&(innerWidth<=innerHeight*.66)!=dikey)kur().catch(()=>{})});
 sayfa();
 bekle=setTimeout(()=>{if(!hazir)bitir()},6000);
 kur().then(()=>{clearTimeout(bekle);if(kok.classList.contains('oyna'))oynat();if(!kare)don(performance.now())}).catch(e=>{film.remove();$('tekrar').hidden=true;bitir()});
