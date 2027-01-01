@@ -66,7 +66,7 @@ const who=(st,r)=>{const p=poss(st,r);return p.length<=3?p.map(t=>teamName(t)).j
 const oppName=(st,r,l)=>{const t=sure(st,r);return t?teamName(t,l):X(l,'tbd')};
 const gName=(g,l=AL)=>X(l,g);
 const gunT=d=>T.days[d]||new Date(Date.parse(T.days[1]+'T12:00:00Z')+(d-1)*864e5).toISOString().slice(0,10),erkenler=st=>{const s=new Set([...(st.gunEk||[]),...st.tr.map(x=>x.day)].filter(d=>d<1));for(let d=T.on??1;d<1;d++)s.add(d);return[...s].sort((a,b)=>a-b)},ilkGun=st=>erkenler(st)[0]??1,gunler=(st,on)=>[...(on?erkenler(st):[]),...T.days.keys()].filter((d,i,a)=>(d||on&&i<a.length-T.days.length));
-const dayMemo={},dayName=(d,l=AL,o={day:'numeric',month:'long',weekday:'long'})=>dayMemo[d+l+Object.values(o)+Object.keys(o)]??=new Date(gunT(d)+'T12:00:00Z').toLocaleDateString(X(l,'loc'),{...o,timeZone:'UTC'});
+const dayMemo={},dayName=(d,l=AL,o={day:'numeric',month:'long',weekday:'long'})=>dayMemo[d+l+Object.values(o)+Object.keys(o)]??=new Date(gunT(d)+'T12:00:00Z').toLocaleDateString(X(l,'loc'),{...o,timeZone:'UTC'}).replace(l=='cnr'?/ponedeljak|nedelja|sreda|sre(?=$|,)/:/$^/,x=>({ponedeljak:'ponedjeljak',nedelja:'nedjelja',sreda:'srijeda',sre:'sri'})[x]); // bazı cihazlar Karadağca gün adlarını Sırpça yazıyor
 const poolName=(st,i,l=AL)=>st.pools?.[i]||T.pools?.[i]?.ad||X(l,'pools')[i]||'';
 // Havuzlar: ilk sıradakiler turnuva ayarından gelir, sonrakiler yönetimden eklenir. 0: silinmiş (sıra numaraları kaymaz)
 const HTABAN=T.pools?.length||2,havuzlar=st=>Array.from({length:Math.max(HTABAN,st.pools?.length||0)},(_,i)=>i).filter(i=>st.pools?.[i]!==0),havK=i=>['hav','ant'][i]||'h'+i;

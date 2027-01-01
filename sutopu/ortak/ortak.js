@@ -59,7 +59,7 @@ async function yolla(B){
 async function gonder(){
  if(akis||LOCAL)return;akis=true;clearTimeout(tekrar);durumYaz();let hata=0;
  try{for(let n=0;Q.length;n++){const k=Q.length,B=await cek();absorb(B.s,B.ev,Date.now(),t=>linkOf(t));
-   for(const f of Q.slice(0,k))try{f(B.s)}catch(e){console.warn('işlenemedi',e);toast(L('Bir değişiklik artık geçerli değil, kontrol edin.','One change no longer applies, please check.'))}
+   for(const f of Q.slice(0,k))try{f(B.s)}catch(e){console.warn('işlenemedi',e);toast(L('Bir değişiklik artık geçerli değil, kontrol edin.','One change no longer applies. Please check.'))}
    try{await yolla(B)}catch(e){let cakisma=['FAILED_PRECONDITION','ABORTED','ALREADY_EXISTS'].includes(e.kod);
     // Kurallar çakışmayı da 403 ile bildirir: kayıt bu arada değiştiyse yetki sorunu değildir
     if(e.http==403)cakisma=(await belgeler([B.yd]))[B.yd]?.u!=B.b[B.yd].u;
@@ -146,4 +146,4 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 // Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
 const ORNEK={17:{h:11,a:9,by:'YON.1'},18:{h:10,a:10,ph:4,pa:2,by:'YON.1'}};
-if(DEMO){const DV='29',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}
+if(DEMO){const DV='32',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}

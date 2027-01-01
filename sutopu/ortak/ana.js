@@ -5,7 +5,7 @@ const bit_=()=>M.every(m=>st.res[m.id]),siradaki=()=>M.filter(m=>!st.res[m.id]).
 const bone=(r,i)=>{const t=sure(st,r);return`<img src="../ortak/k/${t||(i?'MAVI':'BEYAZ')}.webp" alt="" width="330" height="368">`};
 const adi=r=>{const t=sure(st,r);return`<span class="b${t?'':' bel'}">${t?teamName(t):refName(r)}</span>`};
 const pen=r=>r&&r.h==r.a?`${L('Penaltılar','Shootout')} <span style="white-space:nowrap">${r.ph}–${r.pa}</span>`:'';
-const kalan=m=>{const dk=Math.floor((startOf(m.day,m.time)-Date.now())/6e4);if(dk<0)return'';const g=dk/1440|0,s=dk%1440/60|0;return g?L(`${g} gün ${s} saat sonra`,`in ${g} days ${s} hours`):L(`${s} saat ${dk%60} dakika sonra`,`in ${s} h ${dk%60} min`)};
+const kalan=m=>{const dk=Math.floor((startOf(m.day,m.time)-Date.now())/6e4);if(dk<0)return'';const g=dk/1440|0,s=dk%1440/60|0;return g?L(`${g} gün ${s} saat sonra`,`in ${g} ${g==1?"day":"days"} ${s} h`):L(`${s} saat ${dk%60} dakika sonra`,`in ${s} h ${dk%60} min`)};
 function satir(m,alt){const r=st.res[m.id],w=r?winSide(r):-1;
  return`<div class="mac"><div class="tk${w==1?' kay':''}">${bone(m.s[0],0)}${adi(m.s[0])}</div><div class="sa"><span class="b">${r?r.h+'–'+r.a:m.time}</span>${[pen(r),pen(r)&&!takim?'':alt].filter(Boolean).join('<br>')}</div><div class="tk${w==0?' kay':''}">${bone(m.s[1],1)}${adi(m.s[1])}</div></div>`}
 function buyuk(m){return`<div class="one"><div class="t">${bone(m.s[0],0)}${adi(m.s[0])}</div><div class="o"><p>${gName(m.g)}</p><span class="b">${m.time}</span><p>${kalan(m)||L('Skor, maç bitince burada','Score after the match')}</p></div><div class="t">${bone(m.s[1],1)}${adi(m.s[1])}</div></div>`}
