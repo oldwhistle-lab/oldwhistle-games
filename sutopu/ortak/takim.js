@@ -64,7 +64,7 @@ function duvarKur(){const k=team+l;if(k==duvarK)return;duvarK=k;let dv,a,b;const
  if(CREWP){const m=DV[team][l],G=DV[team].g;dv=duvarG();a=[[CIZ[team](m.s),kal(m.a.join(' '),m.b)],[G[0],kal(...m.c)]];b=[[G[1],kal(m.d[0]+'.',m.d[1]+' '+m.d[2])],[G[2],kal(...m.e)],['kedi',kal(...m.f)]]}
  else{const n=TKENAR[team],f=s=>s.map(([k,m])=>[k,(m[l]||m.en).replace(/^(.*?[.?]) (.*)$/,'<b>$1</b>$2')]);dv=DUVAR[team](l);a=f(n.sol);b=f(n.sag)}
  const bt=`<button class="buy" aria-label="${l=='tr'?'Duvarı aç':'Open the wall'}"><svg viewBox="0 0 20 20"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6"/></svg></button>`;
- q$('.sol').innerHTML=yanY(a,0)+dv[0]+bt;q$('.sag').innerHTML=yanY(b,1)+dv[1]+bt;q$('#tam .kay2').innerHTML=dv.join('');sig()}
+ q$('.sol').innerHTML=yanY(a,0)+dv[0]+bt;q$('.sag').innerHTML=yanY(b,1)+dv[1]+bt;q$('#tam .kay2').innerHTML=dv.join('');q$('#tam .kap').textContent=SEKAD[l][0];sig();ilkAc()}
 const ilerle=y=>{const n=[...y.querySelectorAll('.n')],i=n.findIndex(x=>x.classList.contains('ac'));if(i<0)return;n[i].classList.remove('ac');n[(i+1)%n.length].classList.add('ac')};
 // Uzun çeviriler kutusuna sığana kadar küçülür
 function sig(){document.querySelectorAll('.duvar').forEach(d=>{const W=d.clientWidth,H=d.clientHeight;if(!W)return;d.querySelectorAll('p').forEach(p=>{const b=p.firstElementChild,c=p.className.slice(2),k=d.querySelector('.h-kart');p.style.fontSize='';if(b)b.style.fontSize='';if('h-c h-d h-e'.includes(c)&&!d.classList.contains('d-hun'))p.style.fontSize=parseFloat(getComputedStyle(p).fontSize)*1.22+'px';
@@ -73,7 +73,10 @@ function sig(){document.querySelectorAll('.duvar').forEach(d=>{const W=d.clientW
  else{const m={'h-b':.105,'h-c':.24,'h-d':.19,'h-e':.18}[c]*H||k.offsetTop-p.offsetTop+H*.004;kuc(p,()=>p.offsetHeight>m||p.scrollWidth>p.clientWidth+1||(b&&b.scrollWidth>b.clientWidth+1))}})})}
 document.fonts.ready.then(()=>sig());addEventListener('resize',()=>sig());
 const tam=$('tam'),kay2=q$('#tam .kay2'),ac_=i=>{if(!kay2.firstChild)return;tam.showModal();kay2.scrollTo({left:i*kay2.scrollWidth/2,behavior:'instant'});sig()};
-q$('#tam .kap').onclick=()=>tam.close();document.querySelectorAll('#tam [data-yon]').forEach(b=>b.onclick=()=>kay2.scrollTo({left:b.dataset.yon*kay2.scrollWidth/2,behavior:'smooth'}));
+q$('#tam .kap').onclick=kay2.onclick=()=>tam.close();
+// Telefonda duvar ilk girişte bir kez tam ekran açılır, dokununca program gelir
+function ilkAc(){if(!dar.matches||tam.open)return;try{const d=DEMO?sessionStorage:localStorage,k='sutopu-duvar-'+team;if(d.getItem(k))return;d.setItem(k,1)}catch{return}ac_(0)}
+document.querySelectorAll('#tam [data-yon]').forEach(b=>b.onclick=()=>kay2.scrollTo({left:b.dataset.yon*kay2.scrollWidth/2,behavior:'smooth'}));
 const dar=matchMedia('(max-width:1100px)');dar.onchange=()=>{if(!dar.matches&&tam.open)tam.close()};document.querySelectorAll('.yan').forEach((y,i)=>{y.onclick=()=>dar.matches&&ac_(i);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>setInterval(()=>dar.matches&&ilerle(y),9000),i*4500)});
 // --- Çizim ---
 const secim=()=>{duvarK='';for(const s of['.sol','.sag','#tam .kay2'])q$(s).innerHTML='';$('ust').innerHTML='<div class="bas ic" style="display:block"><h1>Choose your team</h1></div>';$('sek').innerHTML='';$('body').innerHTML=`<div class="pick">${TEAMS.map(t=>`<a href="#${t}-${st.mgr[t][0]?.id||''}">${bone_(t)}${teamName(t,OWN[t])}</a>`).join('')}</div><p class="kucuk">${DEMO?'Demo: takım sorumlusunun sayfası açılır. Opens the team manager’s page.':''}</p>${DEMO?`<h3>Sporcu sayfası, athlete page</h3><div class="pick">${TEAMS.map(t=>`<a href="#${t}">${bone_(t)}${teamName(t,OWN[t])}</a>`).join('')}</div>`:''}`};
