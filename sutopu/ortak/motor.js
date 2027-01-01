@@ -65,7 +65,7 @@ const who=(st,r)=>{const p=poss(st,r);return p.length<=3?p.map(t=>teamName(t)).j
 // Takımlar için: yalnızca kesin bilgi
 const oppName=(st,r,l)=>{const t=sure(st,r);return t?teamName(t,l):X(l,'tbd')};
 const gName=(g,l=AL)=>X(l,g);
-const gunT=d=>T.days[d]||new Date(Date.parse(T.days[1]+'T12:00:00Z')+(d-1)*864e5).toISOString().slice(0,10),erkenler=st=>{const s=new Set([...(st.gunEk||[]),...st.tr.map(x=>x.day)].filter(d=>d<1));for(let d=T.on??1;d<1;d++)s.add(d);return[...s].sort((a,b)=>a-b)},ilkGun=st=>erkenler(st)[0]??1,gunler=(st,on)=>[...(on?erkenler(st):[]),...T.days.keys()].filter((d,i,a)=>(d||on&&i<a.length-T.days.length));
+const gunT=d=>T.days[d]||new Date(Date.parse(T.days[1]+'T12:00:00Z')+(d-1)*864e5).toISOString().slice(0,10),erkenler=st=>{const s=new Set([...(st.gunEk||[]),...st.tr.map(x=>x.day)].filter(d=>d<1));for(let d=T.on??1;d<1;d++)s.add(d);return[...s].sort((a,b)=>a-b)},sonrakiler=st=>[...new Set([...(st.gunEk||[]),...st.tr.map(x=>x.day)].filter(d=>d>=T.days.length))].sort((a,b)=>a-b),ilkGun=st=>erkenler(st)[0]??1,gunler=(st,on)=>[...(on?erkenler(st):[]),...T.days.keys()].filter((d,i,a)=>(d||on&&i<a.length-T.days.length));
 const dayMemo={},dayName=(d,l=AL,o={day:'numeric',month:'long',weekday:'long'})=>dayMemo[d+l+Object.values(o)+Object.keys(o)]??=new Date(gunT(d)+'T12:00:00Z').toLocaleDateString(X(l,'loc'),{...o,timeZone:'UTC'}).replace(l=='cnr'?/ponedeljak|nedelja|sreda|sre(?=$|,)/:/$^/,x=>({ponedeljak:'ponedjeljak',nedelja:'nedjelja',sreda:'srijeda',sre:'sri'})[x]); // bazı cihazlar Karadağca gün adlarını Sırpça yazıyor
 const poolName=(st,i,l=AL)=>st.pools?.[i]||T.pools?.[i]?.ad||X(l,'pools')[i]||'';
 // Havuzlar: ilk sıradakiler turnuva ayarından gelir, sonrakiler yönetimden eklenir. 0: silinmiş (sıra numaraları kaymaz)
@@ -196,7 +196,8 @@ function tazele(st,a,sec=()=>true){const bek=st.msgs.filter(m=>!m.sent&&ayni(m,a
 // Sıradaki kesin günler: oynanan son maçtan sonra, bir sonraki maça kadar. Rakibi belli olmayan gün beklenir. bas: bundan önceki günler geçmiş sayılır
 function pencere(st,a,now=0){const rs=rows(st,a.t,null,a.p),ms=rs.filter(r=>r.id||r.gun),n=ms.find(r=>!rBitti(st,r)),es=ekOf(st,a.t,a.p).filter(x=>ekGelecek(x,now)).map(x=>x.day),tek=l=>[...new Set(l)].sort((x,y)=>x-y);
  if(CREW[a.t]){const acik=M.find(m=>!st.res[m.id]);return{bas:!acik?99:Object.keys(st.res).length?acik.day:-60,d:tek([...es.filter(d=>!acik||d<=(n||acik).day&&!ms.some(r=>r.day==d&&!rBitti(st,r))),...(n&&rs.filter(r=>r.day==n.day).every(r=>r.gun||r.s.every(x=>sure(st,x)))?[n.day]:[])])}}
- if(!n){const bitti=ms.length&&ms.some(r=>T.second[r.g]);return{bas:99,d:bitti?tek(es):[],bitti}}
+ if(!n){const bitti=ms.length&&ms.some(r=>T.second[r.g]),son=Math.max(...ms.map(r=>r.day)),an=rs.filter(r=>r.tr&&r.day>son&&startOf(r.day,r.time)>now).map(r=>r.day); // turnuvadan sonraki antrenman da haber verilir
+  return{bas:bitti?son+1:99,d:bitti?tek([...es,...an]):[],bitti}}
  const bas=Math.max(-60,...ms.filter(r=>st.res[r.id]&&r.day<n.day).map(r=>r.day))+1,d=[];
  for(let g=Math.max(bas,Math.min(ilkGun(st),...es));g<=n.day;g++){const x=rs.filter(r=>r.day==g);if(x.some(r=>r.id&&!sure(st,r.opp)))break;if(x.length||es.includes(g))d.push(g)}
  return{bas,d:tek([...d,...es.filter(g=>g<bas)])}}

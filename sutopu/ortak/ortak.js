@@ -136,6 +136,9 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  // ABD erken gelir; 9 ve 10 Ocak'ta antrenmanlar
  TEAMS.forEach((t,i)=>{s.gelis[t]={d:t=='USA'?'2027-01-07':i%2?'2027-01-09':'2027-01-10',time:hhmm(600+i*45),yer:'IST, XX'+(101+i),n:'20'};s.gidis[t]={d:'2027-01-17',time:hhmm(480+i*50),yer:'IST, XX'+(201+i),n:'20'}});
  {let id=Math.max(...s.tr.map(x=>x.id));const tr=(day,time,to)=>s.tr.push({id:++id,day,time,dur:60,pool:0,to,ok:false,free:!to,from:null,reqs:[],due:0});tr(-2,'11:00','USA');tr(-1,'11:00','USA');tr(-1,'17:00',null);['ITA','GRE','CRO','ESP','SRB','USA','HUN','MNE'].forEach((t,i)=>tr(0,hhmm(600+60*(i>>1)),t))}
+ // Görevlilerin uçuşları ve toplantılar yalnızca yönetim kaydında (bil) durur; iki hakemin uçuşu bilerek eksik
+ {const g={},c={};[...s.mgr.REF.slice(0,10).map(p=>'REF.'+p.id),...s.mgr.DEL.map(p=>'DEL.'+p.id),...s.mgr.WAO.map(p=>'WAO.'+p.id)].forEach((k,i)=>{g[k]={d:i%3?'2027-01-10':'2027-01-09',time:hhmm(660+i*35),yer:'IST, XX'+(301+i),n:''};c[k]={d:'2027-01-17',time:hhmm(420+i*40),yer:'IST, XX'+(401+i),n:''}});s.bil['*gel']={gelis:g,gidis:c};
+  const t=(tur,ad,day,time,dur,yer,...kim)=>({id:++s.n,tur,ad,day,time,dur,yer,not:'',kim}),O=s.hotel.ITA,H=s.hotel.REF;s.bil['*top']=[t('toplanti',L('Teknik toplantı','Technical meeting'),0,'17:00',60,O,'TAKIM','DEL','WAO'),t('toplanti',L('Hakem toplantısı','Referees’ meeting'),0,'18:30',60,H,'REF','DEL'),t('yemek',L('Karşılama yemeği','Welcome dinner'),0,'20:00',120,O,'TAKIM','REF','DEL','WAO','GOR'),t('toplanti',L('Hakem değerlendirmesi','Referees’ review'),3,'10:00',60,H,'REF'),t('toplanti',L('Antrenör toplantısı','Coaches’ meeting'),5,'09:30',45,O,'ITA','ESP','GRE'),t('yemek',L('Kapanış yemeği','Closing dinner'),6,'21:00',120,O,'TAKIM','REF','DEL','WAO','GOR')]}
  // Mihmandar isteğe bağlı: üç takımda var, ötekilerde yok
  if(MIH)['ITA','USA','HUN'].forEach(t=>s.drv[t]=ki(teamName(t)+L(' Mihmandarı',' Liaison')));
  // Günde 4 maç: ikişer hakem ve birer delege, bazı maçlarda 3 hakem, 2 delege ve WA yetkilisi; kimse aynı gün iki maça yazılmaz
@@ -146,4 +149,4 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 // Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
 const ORNEK={17:{h:11,a:9,by:'YON.1'},18:{h:10,a:10,ph:4,pa:2,by:'YON.1'}};
-if(DEMO){const DV='33',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}
+if(DEMO){const DV='34',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}
