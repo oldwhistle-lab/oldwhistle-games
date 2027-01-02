@@ -18,9 +18,10 @@ function takvim(gs,og,{bas=()=>'',ad=''}={}){og=og.filter(o=>gs.includes(o.d));
 // Maç ve antrenman ögeleri. Aynı saatteki iki antrenman tek kutuda alt alta durur
 const takAd=(s,r)=>{const t=sure(s,r);return t?teamName(t):r};
 const macOge=()=>M.map(m=>match(st,m.id)).map(m=>({d:m.day,a:mins(m.time),dur:MDUR,sil:true,sinif:'mac_',ic:`<b>${m.time}</b> ${m.s.map(r=>takAd(st,r)).join(' – ')}`}));
-function antOge(sil){const g=new Map,now=Date.now();for(const x of st.tr)if(!(x.free&&(sil||gecti(st,x,now)))){const k=[x.day,x.time,x.dur,x.pool].join('|');g.set(k,[...(g.get(k)||[]),x])}
+function antOge(sil){const g=new Map,now=Date.now();for(const x of st.tr)if(!(x.free&&sil)){const k=[x.day,x.time,x.dur,x.pool].join('|');g.set(k,[...(g.get(k)||[]),x])}
  const ad=x=>x.free?L('Boş','Free')+(x.reqs.length?`, ${x.reqs.length} ${L('talep',x.reqs.length>1?'requests':'request')}`:''):takAd(st,x.to);
- return[...g.values()].map(xs=>({d:xs[0].day,a:mins(xs[0].time),dur:xs[0].dur,sil,sinif:'ant_',ic:sil?`<b>${xs[0].time}</b> ${xs.map(ad).join(', ')}`:`<b class="sa">${xs[0].time}</b><div>${xs.map(x=>`<button data-edit="${x.id}" data-sur="${x.id}" class="${x.free?'bos_':''}${ui.edit===x.id?' sec':''}" title="${x.time}, ${x.dur} ${X(AL,'min')}, ${esc(poolName(st,x.pool))}${x.free||sure(st,x.to)==x.to?'':', '+refName(x.to)}">${esc(ad(x))}</button>`).join('')}</div>`}))}
+ // Geçmiş saat tamamen boşsa çizilmez; yanında takım varsa yarısı soluk ve boş görünür
+ const gec=x=>x.free&&gecti(st,x,now);return[...g.values()].filter(xs=>!xs.every(gec)).map(xs=>({d:xs[0].day,a:mins(xs[0].time),dur:xs[0].dur,sil,sinif:'ant_',ic:sil?`<b>${xs[0].time}</b> ${xs.map(ad).join(', ')}`:`<b class="sa">${xs[0].time}</b><div>${xs.map(x=>`<button data-edit="${x.id}" data-sur="${x.id}" class="${gec(x)?'bos_ gec_':x.free?'bos_':''}${ui.edit===x.id?' sec':''}" title="${x.time}, ${x.dur} ${X(AL,'min')}, ${esc(poolName(st,x.pool))}${x.free||sure(st,x.to)==x.to?'':', '+refName(x.to)}">${esc(ad(x))}</button>`).join('')}</div>`}))}
 // Kaydırma yeri çizimler arasında korunur; ilk açılışta seçili gün görünür
 const takYer={};
 function takvimKur(){const t=$('tak');document.body.classList.toggle('pan',!!document.querySelector('.yanp'));if(!t)return;const y=takYer[ui.tab];

@@ -252,3 +252,4 @@ body[data-tab=skor] .stand{margin-bottom:10px}
 @media(max-width:900px){.yon #sekme{grid-template-columns:repeat(5,auto)}.yon .alts.tek{display:none}.ev2{display:flex;flex-direction:column}.ev2 section{width:100%}#evy{order:-1}}
 @media(max-width:480px){.evg{gap:8px}.yon .evk{padding:12px}.evk>b{font-size:44px}.evb .row{width:100%}.evb .row button{flex:1;justify-content:center}.tkl .slot>.row{grid-column:2!important}}
 @media(max-width:400px){.yon #sekme .gb{font-size:19px;padding:4px 1px}.yon #sekme .gb .say{margin-left:3px;padding-left:5px;padding-right:5px}}
+.yon .tko.ant_ button.bos_.gec_,.yon .tko.ant_ button.bos_.gec_:hover{background:#e4edf1;color:var(--soft);font-weight:500}

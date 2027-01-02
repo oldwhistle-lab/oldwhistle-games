@@ -380,6 +380,9 @@ const canTakeBack=(x,team)=>x.free&&x.from==team;
 function takeBack(x){x.free=false;x.from=null;x.reqs=[];x.due=0}
 // Aynı saatin boş yerleri tek sırada toplanır; talepler ilk yere yazılır
 const sibs=(st,x)=>st.tr.filter(y=>y.free&&y.day==x.day&&y.time==x.time&&y.pool==x.pool&&y.dur==x.dur);
+// Yönetimden silme: aynı saatte ikinci yer varsa takımın yeri boş, talebe açık kalır; yer zaten boşsa ya da saat tek kişilikse kayıt kalkar
+const bosKalir=(st,x)=>!x.free&&st.tr.some(y=>y.id!=x.id&&y.day==x.day&&y.time==x.time&&y.pool==x.pool&&y.dur==x.dur);
+function antSil(s,id){const x=s.tr.find(x=>x.id==id);if(!x)return;if(bosKalir(s,x))Object.assign(x,{to:null,free:true,from:null,reqs:[],due:0});else s.tr=s.tr.filter(y=>y!=x)}
 const canAsk=(st,x,team,now)=>x.free&&x.from!=team&&slotStart(x)>now&&!sibs(st,x).some(y=>y.reqs.includes(team))&&!clashTeam(st,team,x);
 function ask(st,x,team,now){if(!x.reqs.length&&x.due<=now)x.due=now+st.rules.window*6e4;x.reqs.push(team)}
 const trainsOn=(st,t,d)=>rows(st,t).some(r=>r.tr&&r.day==d);
