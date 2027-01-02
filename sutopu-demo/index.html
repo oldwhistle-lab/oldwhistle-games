@@ -62,6 +62,7 @@ section{position:relative}
 .sec{display:flex;gap:4px}
 .sec button,.gun button{border:0;background:none;color:#fff;font:700 18px 'Sofia Sans',sans-serif;cursor:pointer;border-radius:4px;min-height:48px;padding:4px 18px}
 .gun{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.gun:has(:nth-child(9)){grid-auto-columns:minmax(64px,1fr);overflow-x:auto}
 .gun u{display:none;text-decoration:none}.gun i{font-style:normal}
 .gun button{font-weight:600;font-size:15px;line-height:1.2;padding:10px 6px}.gun .b{display:block;font-size:44px}
 .sec button:hover,.gun button:hover{background:#ffffff1f}
@@ -153,7 +154,7 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
 if(!g&&location.hash!='#kurallar'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('oyna')}
 </script>
 <header id="giris">
- <picture><source media="(max-aspect-ratio:66/100)" srcset="gorsel/kapak-tel.jpg?v=44"><img id="resim" src="gorsel/kapak.jpg?v=44" alt="Gün doğarken Ortaköy Camii ve Boğaz; öne doğru havuz mavisine dönen suda bir sutopu topu yüzüyor" data-alt="Ortaköy Mosque and the Bosphorus at sunrise, with a water polo ball floating where the water turns pool blue"></picture>
+ <picture><source media="(max-aspect-ratio:66/100)" srcset="gorsel/kapak-tel.jpg?v=45"><img id="resim" src="gorsel/kapak.jpg?v=45" alt="Gün doğarken Ortaköy Camii ve Boğaz; öne doğru havuz mavisine dönen suda bir sutopu topu yüzüyor" data-alt="Ortaköy Mosque and the Bosphorus at sunrise, with a water polo ball floating where the water turns pool blue"></picture>
  <canvas id="film" aria-hidden="true"></canvas>
  <div class="ust w"><span class="b" data-en="Water Polo Istanbul 2027">Sutopu İstanbul 2027</span><nav aria-label="Ana menü" id="menu"><a href="#program" data-en="Matches">Program</a><a href="#takimlar" data-en="Teams">Takımlar</a><a href="#yol" data-en="Finals">Finaller</a><a href="#kurallar" data-en="Rules">Kurallar</a><a href="#salon" data-en="Venue">Salon</a></nav><button class="dil" type="button" data-dil>English</button></div>
  <div id="soz"><div class="w"><h1 data-en="The water polo world comes to Istanbul">Sutopu dünyası İstanbul’da</h1><p data-en="28 men’s national teams, &lt;span style=&quot;white-space:nowrap&quot;&gt;11–24 January 2027.&lt;/span&gt;&lt;span class=&quot;gn&quot;&gt; World Aquatics World Cup, Divisions 1 and 2.&lt;/span&gt;">28 erkek milli takım, <span style="white-space:nowrap">11–24 Ocak 2027.</span><span class="gn"> World Aquatics Dünya Kupası, Division 1 ve 2.</span></p><div class="iki"><a class="dgm" href="#program" data-en="Match schedule">Maç programı</a><a class="dgm ak" href="#takimlar" data-en="Teams">Takımlar</a></div></div></div>
@@ -193,7 +194,7 @@ if(!g&&location.hash!='#kurallar'&&!matchMedia('(prefers-reduced-motion:reduce)'
 <div class="kyn w"><p data-en="Source: World Aquatics water polo rules (with the June 2025 changes) and the additional rules for the 2027 World Cup. This is a short version; the full rules apply in matches.">Kaynak: World Aquatics sutopu kuralları (Haziran 2025 değişiklikleriyle) ve 2027 Dünya Kupası ek kuralları. Burada kısaltılmış hali var, maçta tam metin geçerlidir.</p><a class="dgm" href="#program" data-en="Back to the schedule">Maç programına dön</a></div>
 </main>
 <footer><div class="w"><p data-en="In preparation, not the official schedule.">Hazırlık aşaması, resmi program değildir.</p><a href="gizlilik.html" data-en="Privacy" style="min-height:44px;display:flex;align-items:center">Gizlilik</a><details><summary data-en="Photos">Fotoğraflar</summary><p data-en="Cover: Ortaköy, Istanbul; ball, &lt;a href=&quot;https://www.pexels.com/photo/31003831/&quot;&gt;Pexels&lt;/a&gt;. Two photos combined; the right side of the cover was extended with AI. The cover and the Türkiye team photo were sharpened with AI. Intro: Brazil–Australia, 2015, Jared Gray (&lt;a href=&quot;https://commons.wikimedia.org/wiki/File:Water_Polo_(17035688162).jpg&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by/2.0/&quot;&gt;CC BY 2.0&lt;/a&gt;); Türkiye men’s national team, 2026 European Championship, Turkish Water Polo Federation. Brand names on the balls and the cap were removed, photos were cropped. Colour and light were matched across all photos on the page.&lt;br&gt;Finals: Türkiye men’s national team, 2026 European Championship, Turkish Water Polo Federation. Goal in the venue section: Rio 2016, Carlos Antonio Azevedo (&lt;a href=&quot;https://commons.wikimedia.org/wiki/File:Reflexo_do_Gol.jpg&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by-sa/4.0/&quot;&gt;CC BY-SA 4.0&lt;/a&gt;). Our versions of the CC BY-SA photos are available under the same licence. Silhouette: &lt;a href=&quot;https://www.pexels.com/photo/5733482/&quot;&gt;Pexels&lt;/a&gt;.&lt;br&gt;Rules page: Sète–Douai, French League Cup 2014, Marie-Lan Nguyen (&lt;a href=&quot;https://commons.wikimedia.org/wiki/Category:DFC_S%C3%A8te-FNC_Douai,_15_March_2014&quot;&gt;Wikimedia Commons&lt;/a&gt;, &lt;a href=&quot;https://creativecommons.org/licenses/by/3.0/&quot;&gt;CC BY 3.0&lt;/a&gt;).&lt;br&gt;Caps: &lt;a href=&quot;https://unsplash.com/photos/2Mke9Eute2g&quot;&gt;Unsplash&lt;/a&gt;, recoloured in team colours.">Kapak: Ortaköy, İstanbul; top, <a href="https://www.pexels.com/photo/31003831/">Pexels</a>. İki fotoğraf birleştirildi, kapağın sağ tarafı yapay zekâyla uzatıldı. Kapak ve Türkiye takım fotoğrafı yapay zekâyla netleştirildi. Açılış: Brezilya–Avustralya, 2015, Jared Gray (<a href="https://commons.wikimedia.org/wiki/File:Water_Polo_(17035688162).jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>); Türkiye Erkek Milli Takımı, 2026 Avrupa Şampiyonası, Türkiye Sutopu Federasyonu. Toplardaki ve başlıktaki marka yazıları silindi, fotoğraflar kırpıldı. Sayfadaki bütün fotoğrafların rengi ve ışığı birbirine yaklaştırıldı.<br>Finaller: Türkiye Erkek Milli Takımı, 2026 Avrupa Şampiyonası, Türkiye Sutopu Federasyonu. Salon bölümündeki kale: Rio 2016, Carlos Antonio Azevedo (<a href="https://commons.wikimedia.org/wiki/File:Reflexo_do_Gol.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). CC BY-SA fotoğrafların buradaki halleri de aynı lisansla kullanılabilir. Siluet: <a href="https://www.pexels.com/photo/5733482/">Pexels</a>.<br>Kurallar sayfası: Sète–Douai, Fransa Lig Kupası 2014, Marie-Lan Nguyen (<a href="https://commons.wikimedia.org/wiki/Category:DFC_S%C3%A8te-FNC_Douai,_15_March_2014">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).<br>Başlıklar: <a href="https://unsplash.com/photos/2Mke9Eute2g">Unsplash</a>, ülke renklerine boyandı.</p></details><button id="tekrar" type="button" data-en="Replay the intro">Açılışı yeniden izle</button></div></footer>
-<script src="d1/veri.js?v=44"></script><script src="ortak/dil.js?v=44"></script><script src="ortak/motor.js?v=44"></script><script src="ortak/sunucu.js?v=44"></script>
+<script src="d1/veri.js?v=45"></script><script src="ortak/dil.js?v=45"></script><script src="ortak/motor.js?v=45"></script><script src="ortak/sunucu.js?v=45"></script>
 <script>
 {
 const $=i=>document.getElementById(i),kok=document.documentElement;
@@ -207,14 +208,17 @@ const D={1:{11:'14:30 ITA USA,16:15 SRB GRE,18:00 HUN ESP,19:45 CRO MNE',12:'14:
 2:{18:'08:30 CAN BRA,10:00 UKR CHN,11:30 AUS SGP,13:00 ROU ARG,14:30 GER RSA,16:00 FRA POR,17:30 RUS MLT,19:00 JPN TUR,20:30 NED BUL,22:00 GEO POL',19:'08:30 ROU SGP,10:00 AUS CHN,11:30 CAN RSA,13:00 UKR POR,14:30 JPN BUL,16:00 RUS POL,17:30 FRA MLT,19:00 GER TUR,20:30 NED ARG,22:00 GEO BRA',20:'08:30 CHN BUL,10:00 AUS JPN,11:30 MLT SGP,13:00 ARG RSA,14:30 BRA POR,16:00 NED CAN,17:30 GEO UKR,19:00 TUR POL,20:30 GER RUS,22:00 FRA ROU',21:'x',22:'x',23:'x',24:'x'}};
 const SON=()=>({14:L('14 Ocak dinlenme ve antrenman günü. Maçlar 15 Ocak’ta sürüyor.','14 January is a rest and training day. Play resumes on 15 January.'),21:L('9–20. sıra maçları. Eşleşmeler 20 Ocak gecesi belli olur.','Matches for places 9–20. The pairings will be known on the night of 20 January.'),22:L('Çeyrek finaller saat 16:00’da başlar. Eşleşmeler 20 Ocak gecesi belli olur.','The quarter-finals start at 16:00. The pairings will be known on the night of 20 January.'),23:L('Yarı finaller 19:00 ve 20:30’da.','Semi-finals at 19:00 and 20:30.'),24:L('Üçüncülük maçı 19:00’da, final 20:30’da.','Third-place match at 19:00, final at 20:30.')});
 const HAFTA=[['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'],['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']],KISA=[['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat']];
-const gunAd=(g,l=HAFTA)=>l[AL=='en'?1:0][new Date(2027,0,g).getDay()],ocak=g=>L(`${g} Ocak`,`${g} January`);
-const isim=k=>AD[k]||L(k[0]+' grubu '+k[1]+'.',`Group ${k[0]}, no. ${k[1]}`);
-const kep=k=>AD[k]?`<img src="ortak/k/${k}.webp" alt="" width="330" height="368">`:'';
+const gunAd=(g,l=HAFTA)=>l[AL=='en'?1:0][new Date(2027,0,g).getDay()],ocak=g=>new Date(2027,0,g,12).toLocaleDateString(AL,{day:'numeric',month:'long'});
+const ad1=k=>AD[k]||(T.teams[k]?teamName(k,AL):'');
+const isim=k=>ad1(k)||L(k[0]+' grubu '+k[1]+'.',`Group ${k[0]}, no. ${k[1]}`);
+const kep=k=>ad1(k)?`<img src="ortak/k/${k}.webp" alt="" width="330" height="368">`:'';
 // Division 1 sitenin kendi kaydından gelir: saat değişikliği, kesinleşen eşleşme ve skor kendiliğinden görünür
 let st=fresh();const DEMO=(T.db.v||location.hostname=='localhost')&&/[?&]demo/.test(location.search);
-const liste1=g=>M.map(m=>match(st,m.id)).filter(m=>+gunT(m.day).slice(8)==g).sort((a,b)=>mins(a.time)-mins(b.time)).map(m=>{const r=st.res[m.id];return{d:1,g:+g,z:m.time,a:sure(st,m.s[0])||m.s[0],b:sure(st,m.s[1])||m.s[1],t:startOf(m.day,m.time),r,u:r&&mikro(st,m)}});
+const liste1=g=>M.map(m=>match(st,m.id)).filter(m=>m.day+10==g).sort((a,b)=>mins(a.time)-mins(b.time)).map(m=>{const r=st.res[m.id];return{d:1,g:+g,gr:m.g,z:m.time,a:sure(st,m.s[0])||m.s[0],b:sure(st,m.s[1])||m.s[1],t:startOf(m.day,m.time),r,u:r&&mikro(st,m)}});
 const liste=(d,g)=>d==1?liste1(g):(D[d][g].length>1?D[d][g].split(','):[]).map(s=>{const[z,a,b]=s.split(' ');return{d,g:+g,z,a,b,t:+new Date(`2027-01-${g}T${z}:00+03:00`)}});
-const hepsi=()=>[1,2].flatMap(d=>Object.keys(D[d]).flatMap(g=>liste(d,g)));
+// Gün numarası 1 Ocak'tan sayılır; Division 1'in günleri yönetimde eklenince burada da çıkar
+const gunleri=d=>d==1?gunler(st).map(x=>x+10):Object.keys(D[2]);
+const hepsi=()=>[1,2].flatMap(d=>gunleri(d).flatMap(g=>liste(d,g)));
 let div=1,gun=11,takim='';
 const SURER=80*6e4;
 const durum=m=>{const n=Date.now(),r=m.r;return r?{b:r.h,m:r.a,h:'son',pen:r.h==r.a?`${L('penaltılar','shootout')} ${r.ph}–${r.pa}`:''}:{h:n<m.t?'once':n<m.t+SURER?'canli':'son'}};
@@ -222,7 +226,7 @@ const bone=k=>kep(k)||'';
 const ista=m=>m.u?`<a class="ist" href="${m.u}" target="_blank" rel="noopener" aria-label="${isim(m.a)} – ${isim(m.b)}, ${L('istatistikler, Microplus','statistics, Microplus')}">${L('İstatistik','Statistics')}</a>`:'';
 const satir=(m,alt)=>{const s=durum(m);return`<div class="mac"><div class="tk">${kep(m.a)}<span class="b">${isim(m.a)}</span></div><div class="sa"><span class="b">${s.b!=null?s.b+'–'+s.m:m.z}</span>${s.pen||alt}${ista(m)}</div><div class="tk">${kep(m.b)}<span class="b">${isim(m.b)}</span></div></div>`};
 const kalan=t=>{const dk=Math.floor((t-Date.now())/6e4),g=Math.floor(dk/1440),s=Math.floor(dk%1440/60);const c=(n,x)=>`${n} ${x}${n==1?'':'s'}`;return g?L(`${g} gün ${s} saat sonra`,`in ${c(g,'day')} ${c(s,'hour')}`):s?L(`${s} saat ${dk%60} dakika sonra`,`in ${s} h ${dk%60} min`):L(`${dk} dakika sonra`,`in ${dk} min`)};
-const grup=m=>m.d==1?(m.g<14?('ITASRBGREUSA'.includes(m.a)?L('A grubu','Group A'):L('B grubu','Group B')):m.g==15?L('ikinci tur','second round'):L('sıralama','placement')):L('lig maçı','league match');
+const grup=m=>m.d==1?(T.groups[m.gr]||m.gr[0]=='*'?gName(m.gr,AL):m.g==15?L('ikinci tur','second round'):L('sıralama','placement')):L('lig maçı','league match');
 const TURmu=m=>m.d==2&&[m.a,m.b].includes('TUR');
 const secili=l=>l.find(TURmu)||l.find(m=>!m.r&&durum(m).h=='canli')||l.find(m=>!m.r&&m.t>Date.now())||l[l.length-1];
 function buyuk(){
@@ -233,14 +237,14 @@ function buyuk(){
 function ciz(){
  $('program').classList.toggle('takimli',!!takim);
  if(takim){
-  $('sus').innerHTML=`<img src="ortak/k/${takim}.webp" alt=""><span class="b">${L(AD[takim]+' maçları',AD[takim]+': matches')}</span><button class="dgm ak" type="button" id="kaldir">${L('Bütün takımları göster','Show all teams')}</button>`;
+  $('sus').innerHTML=`<img src="ortak/k/${takim}.webp" alt=""><span class="b">${L(ad1(takim)+' maçları',ad1(takim)+': matches')}</span><button class="dgm ak" type="button" id="kaldir">${L('Bütün takımları göster','Show all teams')}</button>`;
   $('kaldir').onclick=()=>{takim='';ciz()};
   const l=hepsi().filter(m=>m.a==takim||m.b==takim);
   $('maclar').innerHTML=l.map(m=>satir(m,L(`${ocak(m.g)}, ${gunAd(m.g)}`,`${gunAd(m.g)}, ${ocak(m.g)}`))).join('')+`<p class="not">${L('Sonraki maçlar sıralama belli olunca eklenir.','Later matches are added once the ranking is known.')}</p>`;
  }else{
   $('sec').innerHTML=[1,2].map(d=>`<button type="button" data-d="${d}" aria-pressed="${d==div}">Division ${d}</button>`).join('');
-  $('gun').innerHTML=Object.keys(D[div]).map(g=>`<button type="button" data-g="${g}" aria-label="${ocak(g)} ${gunAd(g)}" aria-pressed="${g==gun}"><span class="b">${g}</span><i>${gunAd(g)}</i><u>${gunAd(g,KISA)}</u></button>`).join('');
-  buyuk();const l=liste(div,gun),bu=secili(l);$('maclar').innerHTML=(div==2?`<p class="tur"><button class="dgm" type="button" id="tur">${L('Türkiye’nin bütün maçları','All Türkiye matches')}</button></p>`:'')+l.filter(m=>m!=bu).map(m=>satir(m,grup(m))).join('')+(SON()[gun]?`<p class="not">${SON()[gun]}</p>`:'');
+  $('gun').innerHTML=gunleri(div).map(g=>`<button type="button" data-g="${g}" aria-label="${ocak(g)} ${gunAd(g)}" aria-pressed="${g==gun}"><span class="b">${new Date(2027,0,g).getDate()}</span><i>${gunAd(g)}</i><u>${gunAd(g,KISA)}</u></button>`).join('');
+  buyuk();const l=liste(div,gun),bu=secili(l);$('maclar').innerHTML=(div==2?`<p class="tur"><button class="dgm" type="button" id="tur">${L('Türkiye’nin bütün maçları','All Türkiye matches')}</button></p>`:'')+l.filter(m=>m!=bu).map(m=>satir(m,grup(m))).join('')+(SON()[gun]&&!(div==1&&l.length)?`<p class="not">${SON()[gun]}</p>`:'');
  }
  document.querySelectorAll('.kep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==takim));
 }
@@ -255,7 +259,9 @@ function dilYaz(){
  document.querySelectorAll('[data-en]').forEach(e=>{e.trH??=e.innerHTML;const h=L(e.trH,e.dataset.en);if(e.innerHTML!=h)e.innerHTML=h});
  document.querySelectorAll('[data-alt]').forEach(e=>{e.trA??=e.alt;e.alt=L(e.trA,e.dataset.alt)});
  document.querySelectorAll('[data-dil]').forEach(b=>{b.textContent=L('English','Türkçe');b.lang=L('en','tr')});
- [ks.slice(0,8),['TUR',...ks.slice(8).filter(k=>k!='TUR')]].forEach((l,i)=>{$('k'+(i+1)).innerHTML=l.map(k=>`<button type="button" data-k="${k}">${kep(k)}${AD[k]}</button>`).join('')});
+ [TEAMS,['TUR',...ks.slice(8).filter(k=>k!='TUR')]].forEach((l,i)=>{$('k'+(i+1)).innerHTML=l.map(k=>`<button type="button" data-k="${k}">${kep(k)}${ad1(k)}</button>`).join('')});
+ // Yönetimde gün ya da takım eklendiyse sayfadaki tarih ve sayılar da değişir
+ const tr=gunAralik(AL).replace(' 2027',''),n=TEAMS.length,ng=Object.keys(T.groups).length;if(st.prog)document.querySelectorAll('[data-en]').forEach(e=>{if(/Division 1|11–16|8 takım|8 teams|^28 (erkek|men)/.test(e.textContent.trim())&&(!e.children.length||e.tagName=='P'))e.innerHTML=e.innerHTML.replace(/11–16 (Ocak|January|Jan)\b/,tr).replace(/^(\s*)28 /,`$1${new Set([...TEAMS,...ks.slice(8)]).size} `).replace('İki grupta 8 takım',`${ng} grupta ${n} takım`).replace('8 teams in two groups',`${n} teams in ${ng} group${ng==1?'':'s'}`)});
  baslik();
 }
 const baslik=()=>{document.title=kok.classList.contains('kural')?L('Sutopu nasıl oynanır?','How is water polo played?'):L('Sutopu İstanbul 2027','Water Polo Istanbul 2027')};
@@ -264,7 +270,7 @@ dilYaz();
 $('maclar').onclick=e=>{if(e.target.closest('#tur')){takim='TUR';ciz();$('program').scrollIntoView()}};
 $('takimlar').onclick=e=>{const b=e.target.closest('[data-k]');if(b){takim=b.dataset.k;ciz();$('program').scrollIntoView()}};
 const ilkGunu=()=>{const m=hepsi().filter(m=>!m.r&&m.t+SURER>Date.now()).sort((a,b)=>a.t-b.t)[0];if(m){div=m.d;gun=m.g}};ilkGunu();let elle=false;
-async function al(){if(document.hidden)return;try{let s;if(DEMO)s=JSON.parse(localStorage.getItem(T.key+'-demo2')||'null');else{const b=(await belgeler(['acik/'+T.id+(T.db.v?'-deneme':'')]))['acik/'+T.id+(T.db.v?'-deneme':'')];s=b&&durumO(b.d)}if(!s)return;const v=JSON.stringify(st);st=doldur(s);if(JSON.stringify(st)!=v){if(!elle)ilkGunu();ciz()}}catch(e){console.warn(e)}}
+async function al(){if(document.hidden)return;try{let s;if(DEMO)s=JSON.parse(localStorage.getItem(T.key+'-demo2')||'null');else{const b=(await belgeler(['acik/'+T.id+(T.db.v?'-deneme':'')]))['acik/'+T.id+(T.db.v?'-deneme':'')];s=b&&durumO(b.d)}if(!s)return;const v=JSON.stringify(st);st=doldur(s);if(JSON.stringify(st)!=v){if(!elle)ilkGunu();dilYaz();ciz()}}catch(e){console.warn(e)}}
 al();setInterval(al,3e4);document.addEventListener('visibilitychange',al);
 ciz();setInterval(()=>{if(!takim)buyuk()},3e4);
 
@@ -301,7 +307,7 @@ const yukle=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.oner
 async function kur(){
  if(!gl||sakin)throw 0;
  dikey=innerWidth<=innerHeight*.66;const k=dikey?'-tel':'';
- const l=await Promise.all(['g1','g2','g3','kapak'].map(x=>yukle('gorsel/'+x+k+'.jpg?v=44')));
+ const l=await Promise.all(['g1','g2','g3','kapak'].map(x=>yukle('gorsel/'+x+k+'.jpg?v=45')));
  if(!U){
   const pr=gl.createProgram();
   for(const[tp,src]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const s=gl.createShader(tp);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(pr,s)}

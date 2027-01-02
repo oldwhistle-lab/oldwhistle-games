@@ -14,11 +14,11 @@ const slotName=x=>`${dayName(x.day,AL,{day:'numeric',month:'short'})} ${x.time}`
 const waUrl=(text,tel)=>`https://wa.me/${phone(tel)}?text=${encodeURIComponent(text)}`;
 let tt;function toast(s){$('toast').hidden=false;$('toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',6000)}
 // Çizimden sonra klavye odağı aynı düğmeye döner; düğme kalktıysa bölümün başlığına gider
-function render(){if(kapandi)return;const a=document.activeElement,v=a&&a!=document.body?a.id?'#'+CSS.escape(a.id):a.tagName.toLowerCase()+[...a.attributes].filter(x=>x.name.startsWith('data-')&&x.name!='data-sure'||x.name=='href').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''):'';draw();
+function render(){if(kapandi)return;kur(st);const a=document.activeElement,v=a&&a!=document.body?a.id?'#'+CSS.escape(a.id):a.tagName.toLowerCase()+[...a.attributes].filter(x=>x.name.startsWith('data-')&&x.name!='data-sure'||x.name=='href').map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join(''):'';draw();
  for(const r of document.querySelectorAll('.days')){const b=r.querySelector('[aria-pressed=true]');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2}
  if(!v||a.isConnected)return;let e=/[#[]/.test(v)&&document.querySelector(v);if(!e){e=document.querySelector('#body h2');if(e)e.tabIndex=-1}e?.focus({preventScroll:true})}
 // Takım linki: #ITA.g… yalnızca görüntüler. Kişisel link: #ITA.b… ilk açıldığı cihaza bağlanır, her mesajda yenisi gider. #ITA.bak-p1: yönetimin önizlemesi.
-const linkOf=(t,p)=>{const f=CREW[t]?CREW[t].f:t+'.html',u=new URL(f,location.href);if(LOCAL){u.search=EK;u.hash=(CREW[t]?'':t)+(p?'-'+p:'')}else{u.search=EK;u.hash=(CREW[t]?'':t)+'.'+(p?st.bilet?.[t+'.'+p]:CREW[t]?SIR?.c:ME.g)}return u.href};
+const linkOf=(t,p)=>{const f=CREW[t]?CREW[t].f:ILKT.t[t]?t+'.html':'takim.html',u=new URL(f,location.href);if(LOCAL){u.search=EK;u.hash=(CREW[t]?'':t)+(p?'-'+p:'')}else{u.search=EK;u.hash=(CREW[t]?'':t)+'.'+(p?st.bilet?.[t+'.'+p]:CREW[t]?SIR?.c:ME.g)}return u.href};
 const linkBak=(t,p)=>{const u=new URL(linkOf(t),location.href);if(LOCAL)return linkOf(t,p);u.hash=(CREW[t]?'':t)+'.bak-'+p;return u.href};
 // Kişiye giden mesajda genel link yerine kendi linki yazar; link gönderilince yenisi hazırlanır, önceki açılmamış link ölür
 const kisiMetni=(x,t,p)=>!LOCAL&&!st.bilet?.[t+'.'+p]?x:x.split(linkOf(t)).join(linkOf(t,p));
@@ -77,7 +77,7 @@ async function gonder(){
     // Kurallar çakışmayı da 403 ile bildirir: kayıt bu arada değiştiyse yetki sorunu değildir
     if(e.http==403)cakisma=(await kendiOku(['kodlar/'+ME.k,B.yo,B.yd]))[B.yd]?.u!=B.b[B.yd].u;
     if(cakisma){if(n>25)throw Error('çok yoğun');await bekle(150+Math.random()*300*n);continue}throw e}
-   Q.splice(0,k);n=-1;st=B.s;Q.forEach(f=>{try{f(st)}catch{}});kesik=0;depo.koy(SONK(),{s:st,at:Date.now()});if(!typing())render()}}
+   Q.splice(0,k);n=-1;st=kur(B.s);Q.forEach(f=>{try{f(st)}catch{}});kesik=0;depo.koy(SONK(),{s:st,at:Date.now()});if(!typing())render()}}
  catch(e){hata=1;console.warn(e);if(e.kapali){Q=[];return linkKapandi()}if(e.giris)return girisBitti();if(e.http==403){Q=[];toast(L('Bu işlem için yetkiniz yok, kaydedilmedi.','You are not allowed to do this. Not saved.'));setTimeout(()=>guncelle(true))}else{tekrar=setTimeout(gonder,4000)}}
  finally{akis=false;durumYaz(hata);if(Q.length&&!hata)gonder()}}
 function durumYaz(hata){const e=$('kayit');if(!e)return;e.className=Q.length?'bekliyor':'';e.textContent=LOCAL||!ME?'':Q.length?(hata?L('Bağlantı yok. Kaydedilmedi, tekrar deneniyor. Sayfayı kapatmayın.','No connection. Not saved yet, retrying. Keep this page open.'):L('Kaydediliyor…','Saving…')):kesik?L('Bağlantı yok. Son bilgi: ','No connection. Last data: ')+stamp(kesik):Object.keys(st.pend||{}).length?L('Kaydedildi. Onay bekleyen skor var, henüz yayında değil.','Saved. A score is waiting for approval and is not public yet.'):L('Kaydedildi.','Saved.')}
@@ -185,4 +185,4 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 // Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
 const ORNEK={17:{h:11,a:9,by:'YON.1'},18:{h:10,a:10,ph:4,pa:2,by:'YON.1'}};
-if(DEMO){const DV='44',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}
+if(DEMO){const DV='45',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}

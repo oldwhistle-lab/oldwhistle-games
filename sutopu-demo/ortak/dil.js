@@ -19,4 +19,9 @@ let AL='tr';const L=(tr,en)=>AL=='en'?en:tr;
 const CREW={REF:{tr:'Hakemler',en:'Referees',f:'hakem.html',tek:['hakem','referee'],enc:3,az:2},DEL:{tr:'Delegeler',en:'Delegates',f:'delege.html',tek:['delege','delegate'],enc:2,az:1},WAO:{tr:'WA yetkilileri',en:'WA officials',f:'wa.html',tek:['WA yetkilisi','WA official'],enc:2,az:0,gun:true}},CREWS=Object.keys(CREW);
 for(const t of CREWS)OWN[t]='en';
 const X=(l,k)=>DIL[l][k];
-const teamName=(t,l=AL)=>CREW[t]?CREW[t][l]||CREW[t].en:DIL[l].ad.split('|')[DILSIRA.indexOf(t)];
+// Başlığı hazır olan öteki ülkeler: takım eklerken seçilir, adı her dilde kendiliğinden yazılır
+const ULKE={ARG:'AR',AUS:'AU',BRA:'BR',BUL:'BG',CAN:'CA',CHN:'CN',CRO:'HR',ESP:'ES',FRA:'FR',GEO:'GE',GER:'DE',GRE:'GR',HUN:'HU',ITA:'IT',JPN:'JP',MLT:'MT',MNE:'ME',NED:'NL',POL:'PL',POR:'PT',ROU:'RO',RSA:'ZA',RUS:'RU',SGP:'SG',SRB:'RS',TUR:'TR',UKR:'UA',USA:'US'},ulkeAd={};
+const teamName=(t,l=AL)=>{if(CREW[t])return CREW[t][l]||CREW[t].en;if(T.ad?.[t])return T.ad[t];const i=DILSIRA.indexOf(t);if(i>=0)return DIL[l].ad.split('|')[i];
+ return ULKE[t]?ulkeAd[t+l]??=new Intl.DisplayNames([{sr:'sr-Latn',cnr:'sr-Latn-ME'}[l]||l],{type:'region'}).of(ULKE[t]):t};
+// Başlık resmi hazır olmayan takımda düz beyaz başlık görünür
+globalThis.addEventListener?.('error',e=>{const i=e.target;if(i?.tagName=='IMG'&&/\/k\/(?!BEYAZ)\w+\.webp/.test(i.src))i.src=i.src.replace(/\/k\/\w+\.webp/,'/k/BEYAZ.webp')},true);
