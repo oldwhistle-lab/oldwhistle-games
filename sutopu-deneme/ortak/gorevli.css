@@ -1,0 +1,26 @@
+.r-vapur{border:calc(var(--v)*2) solid #fff;border-bottom-width:calc(var(--v)*5)}
+/* hakem beyaz, delege açık mavi, WA yetkilisi lacivert fayans */
+body{--zem:#eef3f5;--ciz:#d3dfe4}body.DEL{--zem:#bfe0f0;--ciz:#a6cfe2}body.WAO{--zem:#0f4f88;--ciz:#1d619c}
+.yan,#tam[open],body{background-color:var(--zem)}.yan,.kay2 .duvar{background-image:linear-gradient(var(--ciz) 1px,transparent 1px),linear-gradient(90deg,var(--ciz) 1px,transparent 1px);background-size:44px 44px}
+.duvar>img,.h-bavul,:is(.h-afis,.h-rubik,.h-biber) img{filter:drop-shadow(0 calc(var(--v)*1.2) calc(var(--v)*1.6) #1a344655)!important}.h-kart{box-shadow:0 calc(var(--v)*1) calc(var(--v)*3) #1a344666}
+.d-ref .h-rubik{width:calc(var(--v)*18.5);top:calc(7.6cqh - var(--v)*25.5);right:calc(50cqw - var(--v)*4);transform:rotate(72deg)}.d-ref .h-rubik svg{position:absolute;bottom:97%;left:0;width:100%;overflow:visible}
+.d-ref .h-afis{width:calc(var(--v)*44);left:-7cqw;bottom:5cqh;transform:rotate(-7deg)}.duvar.d-ref .h-c{width:calc(var(--t)*52);right:4cqw}
+@container (max-aspect-ratio:47/100){.duvar.d-ref .h-afis{bottom:14cqh!important;left:-9cqw}.duvar.d-ref .h-c{width:calc(var(--t)*50)}.duvar.d-ref .h-rubik{width:calc(var(--v)*21);top:calc(8cqh - var(--v)*29)}}
+.d-ref .h-biber{width:calc(var(--v)*34);left:-3cqw;top:40cqh;transform:rotate(-6deg)}
+.d-del .h-rubik{width:calc(var(--v)*32);top:-5cqh;right:7cqw;transform:rotate(14deg)}
+.d-del .h-afis{width:calc(var(--v)*54);left:-12cqw;bottom:4cqh;transform:rotate(-8deg)}.duvar.d-del .h-c{width:calc(var(--t)*52);right:4cqw}
+.d-del .h-biber{width:calc(var(--v)*27);left:1cqw;top:36cqh;transform:rotate(-7deg)}
+.d-wao .h-rubik{width:calc(var(--v)*50);top:1.5cqh;right:4cqw;transform:rotate(9deg)}
+.d-wao .h-afis{width:calc(var(--v)*30);bottom:-14cqh;left:7cqw;transform:rotate(-4deg)}.duvar.d-wao .h-c{width:calc(var(--t)*54);right:4cqw}
+.d-wao .h-biber{width:calc(var(--v)*44);left:-19cqw;top:41.5cqh;transform:rotate(-11deg)}
+.WAO :is(.yan,#tam){color:#fff}.WAO .duvar :is(.h-a,.h-e) b{color:var(--top)}.WAO .h-b{background:#fff;color:var(--ink)}.WAO .h-kart{color:var(--ink)}.WAO #tam .alt{color:#fff}
+@container (max-aspect-ratio:47/100){.duvar.d-del .h-afis{bottom:12cqh!important;left:-16cqw}.duvar.d-wao .h-afis{bottom:-9cqh!important;left:3cqw}.duvar.d-wao .h-biber{left:-22cqw}.duvar.d-del .h-rubik{top:-2cqh}.duvar.d-del .h-biber{width:calc(var(--v)*23);left:-1cqw}}
+@media(max-width:1100px){.WAO .renk .n p b{color:var(--top)}.renk .n .g.galata img{object-fit:cover;object-position:50% 12%}}
+.bas .du.svg{width:clamp(66px,9.6vh,92px)}.bas .du svg{width:100%;height:auto}.ilk{display:flex;gap:clamp(20px,4vw,48px);align-items:flex-end}.ilk .b{display:block}.ilk p{font-size:16px}
+.bas .du{width:clamp(54px,8vh,78px);height:clamp(66px,9.6vh,92px);display:grid;place-items:center;overflow:visible}.bas .du img{width:auto!important;height:clamp(66px,9.6vh,92px)!important;transform:rotate(32deg)}
+.gv{padding:clamp(10px,2vh,20px) 0;border-bottom:1px solid #ffffff33}.gv .ust{display:flex;align-items:center;gap:16px}.gv .sa1{font-size:clamp(44px,8vh,72px);color:var(--top);flex:none}
+.gv .tkm{font-size:clamp(25px,4vh,37px)}.gv .tkm span{display:flex;align-items:center;gap:10px}.gv .tkm img{width:34px;height:auto}.gv .tkm span+span{margin-top:3px}.gv .yer{font-size:15px;margin-top:10px;opacity:.9}
+.ek{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:12px 0;border-bottom:1px solid #ffffff33;font-size:16px}.ek dt{font-weight:400;opacity:.85}.ek dd{margin:0;font-weight:600}.ek{margin:0}
+.ot h3{font-size:22px;padding-top:12px;margin-bottom:2px}.ot li{display:flex;gap:12px;align-items:baseline;padding:4px 0}.ot .b{font-size:21px}.ot .b:first-child{min-width:2.4em}
+.siz{display:inline-block;background:var(--top);color:var(--ink);font-weight:700;padding:0 6px;border-radius:3px;margin-top:3px;font-size:13px}
+@media(max-width:520px){.bas>.du{grid-row:1/4;width:46px;height:58px}.bas .du img{height:60px!important}.gv{padding:9px 0}.gv .ust{gap:12px}.gv .sa1{font-size:46px}.gv .tkm{font-size:25px}.gv .tkm img{width:26px}.gv .yer{margin-top:6px}.ek{font-size:15px;padding:8px 0}}
