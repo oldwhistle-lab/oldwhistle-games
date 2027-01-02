@@ -64,13 +64,14 @@ async function yolla(B){
  parca('rehber',e0.r,sir.r,J(p.r),{g:ME.g});parca('ekip',e0.c,sir.c,J(p.e),{g:ME.g});parca('oda',oda0,oda,J(p.o),{g:ME.g,sema:4});
  if(oda!=oda0)w.push(yaz('kodlar/'+ME.k,{...B.b['kodlar/'+ME.k].d,o:oda},{exists:true}));
  if(ME.acik){if(acikJ(e1)!=acikJ(s)||J(R0)!=J(R1))w.push(yaz('acik/'+ME.acik,{j:acikJ(s),res:R1,at:s.at||0},{exists:true}))}
+ {const once=doldur(birles(e1,eO,JSON.parse(B.b[B.yr].d.j),JSON.parse(B.b[B.ye].d.j)));w.push(yaz(`gunluk/${ME.g}-${B.v+1}`,{g:ME.g,k:ME.k,ad:B.b['kodlar/'+ME.k].d.ad||'',v:B.v+1,j:`{"oto":${!!B.oto},"d":${fark(once,s)}}`,sil:new Date(T.sil)},{exists:false},true))}
  w.push(yaz('yedek/'+(DENEME?'d':'')+B.v%60,{j:J(s),v:B.v})); // son 60 kaydın yedeği
  await api(':commit',{writes:w});SIR=sir;if(oda!=oda0){ME.o=oda;depo.koy(':benyonetim',ME)}
  if(sir.c!=e0.c)toast(L('Maç görevlilerinin genel linkleri yenilendi. Yenileri Sayfalar sekmesinde.','The general links for match officials were renewed. Find them under Pages.'))}
 // Sıradaki değişiklikleri sunucudaki en güncel kaydın üstüne işler. Başkası aynı anda yazdıysa baştan dener.
 async function gonder(){
  if(akis||LOCAL)return;akis=true;clearTimeout(tekrar);durumYaz();let hata=0;
- try{for(let n=0;Q.length;n++){const k=Math.min(Q.length,3),B=await cek();absorb(B.s,B.ev,Date.now(),t=>linkOf(t));
+ try{for(let n=0;Q.length;n++){const k=Math.min(Q.length,3),B=await cek();B.oto=Q.slice(0,k).every(f=>f.oto);absorb(B.s,B.ev,Date.now(),t=>linkOf(t));
    for(const f of Q.slice(0,k))try{f(B.s)}catch(e){console.warn('işlenemedi',e);toast(L('Bir değişiklik artık geçerli değil, kontrol edin.','One change no longer applies. Please check.'))}
    try{await yolla(B)}catch(e){let cakisma=['FAILED_PRECONDITION','ABORTED','ALREADY_EXISTS'].includes(e.kod);
     // Kurallar çakışmayı da 403 ile bildirir: kayıt bu arada değiştiyse yetki sorunu değildir
@@ -101,7 +102,7 @@ async function guncelle(zorla){
  if(LOCAL){const s=depo.al(''),v=JSON.stringify(st);if(s)st=doldur(s);const c=structuredClone(st);if(replay(c,[],Date.now()).length)kaydet(s=>absorb(s,[],Date.now(),t=>linkOf(t)));else if(yonetimde()&&sevkVar(c))kaydet(s=>sevkle(s,Date.now()));else if(JSON.stringify(st)!=v&&!typing())render();return}
  if(aliyor||akis||Q.length||!ME||!zorla&&Date.now()-sonAlim<3000)return;aliyor=true;
  try{let s;
-  if(yonetimde()){const B=await cek();if(Q.length||akis)return;const c=structuredClone(B.s);s=B.s;if(replay(c,B.ev,Date.now()).length||!s.oto&&sevkVar(c))Q.push(s=>sevkle(s,Date.now())),setTimeout(gonder)}
+  if(yonetimde()){const B=await cek();if(Q.length||akis)return;const c=structuredClone(B.s);s=B.s;if(replay(c,B.ev,Date.now()).length||!s.oto&&sevkVar(c))Q.push(Object.assign(s=>sevkle(s,Date.now()),{oto:1})),setTimeout(gonder)}
   else s=await takimCek();
   sonAlim=Date.now();const iz1=JSON.stringify(IZLE),v=JSON.stringify(st)+!!kesik+(izle0==iz1?'':'*');izle0=iz1;kesik=0;st=s;depo.koy(SONK(),{s,at:sonAlim});durumYaz();if(v!=JSON.stringify(s)+false&&!typing())render();return true}
  catch(e){console.warn(e);if(e.kapali){linkKapandi();return true}if(e.giris){girisBitti();return true}const c=depo.al(SONK());if(!kesik){kesik=c?.at||Date.now();if(!typing())render()}durumYaz();return false}
@@ -138,7 +139,7 @@ async function cihazGir(b,yer){otAl(yer);
  try{
   if(!OT&&b)otAc(yer,await kimlik('v1/accounts:signUp',{returnSecureToken:true}));if(!OT)return null;
   if(b)try{const y='bilet/'+b;await api(':commit',{writes:[yaz(y,{u:OT.uid},{exists:true},false,['u'])]});const k=(await belgeler([y]))[y].d.k;await api(':commit',{writes:[yaz('uye/'+OT.uid,{k,b})]})}catch(e){if(!red(e))throw e}
-  const m=await kimim(yer);if(!m)depo.sil(':ben'+yer);return m}
+  const on=depo.al(':ben'+yer),m=await kimim(yer);if(!m)depo.sil(':ben'+yer);else if(b&&on?.k!=m.k)girisYaz('cihaz',m);return m}
  catch(e){if(e.giris){cikisSil();return b?cihazGir(b,yer):null}const m=depo.al(':ben'+yer);return m&&!b?m:{hata:1}}}
 // Yönetimin önizlemesi: kişinin sayfasını linkini harcamadan, yalnızca bakmak için açar
 async function bakGir(t,p){if(!otAl('yonetim'))return null;try{const y=await kimim('yonetim');if(!y||!ADMIN.includes(y.rol))return null;const o=(await belgeler(['oda/'+y.o]))['oda/'+y.o].d,s=JSON.parse(o.j);return{rol:'takim',t,p,g:y.g,r:s.sir.r,c:CREW[t]?s.sir.c:'',ad:(s.mgr[t]||[]).find(x=>x.id==p)?.name||'',bak:1}}catch(e){return e.giris||red(e)?null:{hata:1}}}
@@ -184,4 +185,4 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 // Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
 const ORNEK={17:{h:11,a:9,by:'YON.1'},18:{h:10,a:10,ph:4,pa:2,by:'YON.1'}};
-if(DEMO){const DV='41',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}
+if(DEMO){const DV='42',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}
