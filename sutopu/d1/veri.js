@@ -8,6 +8,7 @@ const T={
  db:{giris:'https://sutopu-giris-2q5woauxua-ew.a.run.app/',p:'waterpolo-worldcup-2027-div1',k:'AIzaSyDKX-BNALNHOPOHPX9Jq4LX6VMtHF1HnNY'},
  // Tek havuz: maç ve antrenman aynı yerde
  pools:[{ad:'Cemal Kamacı',adr:'Cemal Kamacı Spor Kompleksi, İstanbul'}],
+ sil:'2027-02-16T00:00:00Z', // kayıtların silineceği gün: turnuvadan (17 Ocak dönüşler) 30 gün sonra. Aynı tarih sunucu/kurallar.rules içinde
  id:'d1',key:'sutopu-d1-v5',yer:'İstanbul',
  on:0, // turnuvadan önce gösterilen ilk gün: 10 Ocak (1 = ilk maç günü)
  days:[null,'2027-01-11','2027-01-12','2027-01-13','2027-01-14','2027-01-15','2027-01-16'],

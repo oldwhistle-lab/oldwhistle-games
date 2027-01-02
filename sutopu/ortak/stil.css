@@ -233,3 +233,4 @@ body[data-tab=skor] .stand{margin-bottom:10px}
 .kuyS button[aria-pressed=true]{background:var(--sec);color:var(--secink)}.form.acil{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.form.acil input{width:100%}
 
 #trial:empty,#serit:has(#trial:empty){display:none}
+.kyt ul{margin:4px 0;padding-left:20px}.kyt li{margin:6px 0}.kyt pre{white-space:pre-wrap;overflow-wrap:anywhere}#kyara{flex:1 1 200px}
