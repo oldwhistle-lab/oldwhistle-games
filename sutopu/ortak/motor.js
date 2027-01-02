@@ -20,6 +20,7 @@ function draftTrainings(){
  return out}
 // live: bütün program bir kez onaylandı. trv: takımın otelden havuzlara yolculuk dakikası [maç havuzu, antrenman havuzu]
 const fresh=()=>({res:{},pend:{},ov:{},lot:{},tr:draftTrainings(),live:false,trf:{},hotel:Object.fromEntries(ALL.map(t=>[t,T.hotel?.(t)||''])),trv:{},yol:{},harita:'',own:{},oto:false,davet:0,elle:[],oteller:[],yerler:{},gunEk:[],gor:{},gelis:{},gidis:{},trT:[],trC:[],trD:[],gorAd:{},gorev:{},crAd:{},eskiAd:{},sir:null,grupla:false,drv:{},mgr:Object.fromEntries(ALL.map(t=>[t,[]])),adm:[],onay:[],yon:[],kod:{},m:'',seen:{},msgAt:{},bil:{},bekle:{},ozet:[],addr:T.pools?.map(x=>x.adr)||[],msgs:[],notes:[],n:0,v:0,at:0,pools:null,
+ acil:{dok:'',dokT:'',has:'',hasA:'',org:'',orgT:''},
  rules:{window:30,cancel:180,pm:90,pt:30,pc:60,md:80,ch:30}});
 
 function splitBy(ts,f){const m=new Map;ts.forEach(t=>{const v=f(t);m.set(v,[...(m.get(v)||[]),t])});return[...m].sort((x,y)=>y[0]-x[0]).map(x=>x[1])}
@@ -151,7 +152,7 @@ function cokla(s){const li=x=>Array.isArray(x)?x:x&&(x.name||x.tel)?[{id:'1',...
  if(s.trv&&s.hotel)for(const t of ALL)if(s.trv[t]&&s.hotel[t]){const h=s.trv[otelKey(s.hotel[t])]??=[];s.trv[t].forEach((n,i)=>{if(n>0)h[i]=Math.max(h[i]||0,n)});delete s.trv[t]}
  for(const k in YONS)if(s.kod?.[k]){s.kod[k+'.1']=s.kod[k];delete s.kod[k]}return s}
 // Eski sürümü açık kalan bir sayfa ek transfer listelerini nesneye çevirebilir: her okumada listeye döner
-const doldur=s=>{const f=fresh();cokla(s);for(const k of TRK)if(!Array.isArray(s[k]))s[k]=Object.values(s[k]||{});return{...f,...s,rules:{...f.rules,...s.rules},mgr:{...f.mgr,...s.mgr}}};
+const doldur=s=>{const f=fresh();cokla(s);for(const k of TRK)if(!Array.isArray(s[k]))s[k]=Object.values(s[k]||{});return{...f,...s,acil:{...f.acil,...s.acil},rules:{...f.rules,...s.rules},mgr:{...f.mgr,...s.mgr}}};
 // Mesaj ve özet gönderildi sayılır (yönetim ekranı ve otomatik gönderici)
 const gitti=(s,m,now)=>{m.sent=true;m.sentAt=now;m.kim=kime(s,m).map(p=>p.id);m.text={[m.l]:m.text[m.l]};s.msgAt[m.p?m.t+'.'+m.p:m.t]=now;s.msgs=s.msgs.filter((x,i)=>!x.sent||i<150)};
 const ozGitti=(s,o,now)=>{o.sent=true;o.sentAt=now;o.to={}};

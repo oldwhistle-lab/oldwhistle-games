@@ -3,7 +3,9 @@ const T={
  // Takım mihmandarı eklenebilir, zorunlu değildir; boşsa hiçbir yerde görünmez
  mihmandar:true,
  // Bu anahtar gizli değildir, yalnızca projeyi gösterir; yetkiyi sunucu/kurallar.rules verir.
- db:{p:'waterpolo-worldcup-2027-div1',k:'AIzaSyDKX-BNALNHOPOHPX9Jq4LX6VMtHF1HnNY'},
+ // giris: yönetim hesabı açan hizmetin adresi (sunucu/giris)
+ // v: ayrı deneme veritabanı; canlıda yoktur, sunucu/deneme-site.sh yazar
+ db:{giris:'https://sutopu-giris-2q5woauxua-ew.a.run.app/',p:'waterpolo-worldcup-2027-div1',k:'AIzaSyDKX-BNALNHOPOHPX9Jq4LX6VMtHF1HnNY'},
  // Tek havuz: maç ve antrenman aynı yerde
  pools:[{ad:'Cemal Kamacı',adr:'Cemal Kamacı Spor Kompleksi, İstanbul'}],
  id:'d1',key:'sutopu-d1-v5',yer:'İstanbul',

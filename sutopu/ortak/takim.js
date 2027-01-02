@@ -55,6 +55,10 @@ const sonucY=()=>(CREWP?M.map(m=>match(st,m.id)):rows(st,team).filter(r=>r.id)).
 const fotoY=()=>`<details class="kay"><summary>${FOTO[l]}</summary>${(CREWP?[...DV[team].g,'kedi'].map(k=>KAY[k]):[...new Set([...DUVAR[team](l).join('').matchAll(/g\/(\w+)\.webp/g)].map(q=>KAYNAK[q[1]]).filter(Boolean))]).join('. ')}.</details>`;
 const ekipY=()=>ownOf(st,K_())?[]:staff(st,K_()),kisiVar=()=>rep||CREWP;
 const kisiY=()=>(ekipY().map(p=>`<div class="kr"><div><span class="b">${esc(p.name)}</span><p>${typeof p.k=='number'?esc(poolName(st,p.k,l)):x_(p.k)}</p>${p.gorev?`<p>${esc(p.gorev)}</p>`:''}</div>${p.tel?`<a class="dgm" href="tel:+${p.tel}">${x_('call')}</a><a class="dgm" href="https://wa.me/${p.tel}" target="_blank" rel="noopener">WhatsApp</a>`:''}</div>`).join(''));
+// Acil durum kartı: 112 her zaman, öteki satırlar yönetimde doldurulduysa. [başlık, kimler gelir, 112 düğmesi, doktor, hastane, organizasyon, harita, gizlilik linki]
+const ACIL={tr:['Acil durum','Ambulans, polis, itfaiye','112’yi ara','Turnuva doktoru','En yakın hastane','Organizasyon, 24 saat','Haritada aç','Gizlilik'],en:['Emergency','Ambulance, police, fire brigade','Call 112','Tournament doctor','Nearest hospital','Organisers, 24 hours','Open map','Privacy'],it:['Emergenza','Ambulanza, polizia, vigili del fuoco','Chiama il 112','Medico del torneo','Ospedale più vicino','Organizzazione, 24 ore su 24','Apri la mappa','Privacy'],sr:['Hitan slučaj','Hitna pomoć, policija, vatrogasci','Pozovi 112','Lekar turnira','Najbliža bolnica','Organizator, 24 sata','Otvori mapu','Privatnost'],hr:['Hitan slučaj','Hitna pomoć, policija, vatrogasci','Nazovi 112','Liječnik turnira','Najbliža bolnica','Organizator, 24 sata','Otvori kartu','Privatnost'],cnr:['Hitan slučaj','Hitna pomoć, policija, vatrogasci','Pozovi 112','Ljekar turnira','Najbliža bolnica','Organizator, 24 sata','Otvori mapu','Privatnost'],es:['Emergencia','Ambulancia, policía, bomberos','Llamar al 112','Médico del torneo','Hospital más cercano','Organización, 24 horas','Abrir el mapa','Privacidad'],hu:['Vészhelyzet','Mentők, rendőrség, tűzoltóság','112 hívása','A torna orvosa','Legközelebbi kórház','Szervezők, éjjel-nappal','Térkép megnyitása','Adatvédelem'],el:['Έκτακτη ανάγκη','Ασθενοφόρο, αστυνομία, πυροσβεστική','Κλήση στο 112','Γιατρός του τουρνουά','Πλησιέστερο νοσοκομείο','Διοργανωτές, όλο το 24ωρο','Άνοιγμα χάρτη','Απόρρητο']};
+const acilY=()=>{const a=st.acil||{},A=ACIL[l],s=(ad,alt,d)=>`<div class="kr"><div><span class="b">${ad}</span>${alt?`<p>${esc(alt)}</p>`:''}</div>${d}</div>`,ara=n=>n?`<a class="dgm" href="tel:+${n}">${x_('call')}</a>`:'';
+ return`<h3>${A[0]}</h3><a class="dgm ki acb" href="tel:112">${A[2]}</a><p class="not">${A[1]}</p>${a.dok||a.dokT?s(A[3],a.dok,ara(a.dokT)):''}${a.orgT?s(A[5],a.org,ara(a.orgT)):''}${a.has?s(A[4],[a.has,a.hasA].filter(Boolean).join(', '),`<a class="dgm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([a.has,a.hasA].filter(Boolean).join(', '))}" target="_blank" rel="noopener">${A[6]}</a>`):''}`};
 const okunmadi=()=>(st.msgAt[CREWP&&ME?.p?team+'.'+ME.p:team]||0)>(st.seen[team]?.[ME?.p||'']||0);
 // --- Duvarlar ---
 const yanY=(a,y)=>a.map(([k,m],i)=>`<div class="n${(i+y)%2?' t':''}${i?'':' ac'}"><span class="g ${k[0]=='<'?'svg':k}">${k[0]=='<'?k:`<img src="../ortak/g/${k}.webp" alt="">`}</span><p class="b">${m}</p></div>`).join('');
@@ -81,7 +85,7 @@ document.querySelectorAll('#tam [data-yon]').forEach(b=>b.onclick=()=>kay2.scrol
 const dar=matchMedia('(max-width:1100px)');dar.onchange=()=>{if(!dar.matches&&tam.open)tam.close()};document.querySelectorAll('.yan').forEach((y,i)=>{y.onclick=()=>dar.matches&&ac_(i);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>setInterval(()=>dar.matches&&ilerle(y),9000),i*4500)});
 // --- Çizim ---
 const secim=()=>{duvarK='';for(const s of['.sol','.sag','#tam .kay2'])q$(s).innerHTML='';$('ust').innerHTML='<div class="bas ic" style="display:block"><h1>Choose your team</h1></div>';$('sek').innerHTML='';$('body').innerHTML=`<div class="pick">${TEAMS.map(t=>`<a href="#${t}-${st.mgr[t][0]?.id||''}">${bone_(t)}${teamName(t,OWN[t])}</a>`).join('')}</div><p class="kucuk">${DEMO?'Demo: takım sorumlusunun sayfası açılır. Opens the team manager’s page.':''}</p>${DEMO?`<h3>Sporcu sayfası, athlete page</h3><div class="pick">${TEAMS.map(t=>`<a href="#${t}">${bone_(t)}${teamName(t,OWN[t])}</a>`).join('')}</div>`:''}`};
-const serit=()=>{$('trial').innerHTML=DEMO?`<b>DEMO</b><a href="./?demo">${l=='tr'?'Turnuva sayfası':'Tournament page'}</a>${CREWP?'':`<a href="#">${l=='tr'?'Takım seç':'Choose team'}</a>${team&&l!='tr'?'<button data-trd>Türkçesini göster</button>':''}`}`:esc(DENEME?'TEST / DENEME':x_('trial'))};
+const serit=()=>{$('trial').innerHTML=DEMO?`<b>DEMO</b><a href="./?demo">${l=='tr'?'Turnuva sayfası':'Tournament page'}</a>${CREWP?'':`<a href="#">${l=='tr'?'Takım seç':'Choose team'}</a>${team&&l!='tr'?'<button data-trd>Türkçesini göster</button>':''}`}`:esc(T.db?.v?'DEMO':DENEME?'TEST / DENEME':x_('trial'))};
 function draw(){if(!team){serit();return LOCAL?secim():0}
  const own=CREWP?'tr':OWN[team];l=DEMO&&trd?'tr':eng?'en':own;document.documentElement.lang={sr:'sr-Latn',cnr:'cnr'}[l]||l;
  const p=kisiP(),ad=rep&&ME?.ad||'',tn=teamName(team,l);document.title=x_('cup')+', '+(CREWP&&p?y_('rol')[team]:tn);serit();duvarKur();
@@ -91,9 +95,9 @@ function draw(){if(!team){serit();return LOCAL?secim():0}
  else{const n=TKENAR[team],gf=groupFinish(st,team),fp=finalPlace(st,team),q=goesFinal(st,team),fin=fp?`${x_('place')}: ${fp}${q==null?'':`<br>${x_(q?'yes':'no')}`}`:gf?x_('fin')[gf-1]:'';
   ust+=`<div class="bas ic">${bone_(team)}<div><h1>${tn}</h1>${n.md?`<p class="md">${n.md.map((c,i)=>c?`<i class="m${i}">${c}</i>`:'').join('')}<span>${(TUR[l]||TUR.en)[n.mt]}</span></p>`:''}<p>${fin?`<span class="fin">${fin}</span> `:''}<span>${[ad,otel].filter(Boolean).map(esc).join(', ')}</span></p></div>${db}</div>`}
  $('ust').innerHTML=ust;
- const so=sonucY(),s=[['p',SEKAD[l][0]],['t',x_('tab')],...(so?[['s',l=='el'?'Σκορ':x_('res')]]:[]),...(kisiVar()&&ekipY().length?[['k',SEKAD[l][1]]]:[])];if(!s.some(q=>q[0]==sek))sek='p';
- $('sek').innerHTML=s.map(([k,a])=>`<button role="tab" data-sek="${k}" aria-selected="${k==sek}">${a}</button>`).join('');
- const b=$('body'),y=b.scrollTop;b.innerHTML=(sek=='p'?(CREWP?programG():programT())+`<p class="kucuk">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}. ${x_('chk')} ${clock(sonAlim||BORN,l)}</p>`:{t:puanY,k:kisiY}[sek]?.()??so)+(sek=='k'||sek=='t'&&!s.some(q=>q[0]=='k')?fotoY():'');b.scrollTop=y}
+ const so=sonucY(),s=[['p',SEKAD[l][0]],['t',x_('tab')],...(so?[['s',l=='el'?'Σκορ':x_('res')]]:[]),...(kisiVar()&&ekipY().length?[['k',SEKAD[l][1]]]:[]),['a','112']];if(!s.some(q=>q[0]==sek))sek='p';
+ $('sek').innerHTML=s.map(([k,a])=>`<button role="tab" data-sek="${k}" aria-selected="${k==sek}"${k=='a'?` aria-label="${ACIL[l][0]}, 112"`:''}>${a}</button>`).join('');
+ const b=$('body'),y=b.scrollTop;b.innerHTML=(sek=='p'?(CREWP?programG():programT())+`<p class="kucuk">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}. ${x_('chk')} ${clock(sonAlim||BORN,l)}. <a href="../gizlilik.html${l=='tr'?'':'#en'}" target="_blank">${ACIL[l][7]}</a></p>`:{t:puanY,k:kisiY,a:acilY}[sek]?.()??so)+(sek=='k'||sek=='t'&&!s.some(q=>q[0]=='k')?fotoY():'');b.scrollTop=y}
 const slot=id=>st.tr.find(x=>x.id==id);let gidiyor=false;
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,now=Date.now();
  if('dil'in d){trd=false;eng=d.dil=='en';try{localStorage.setItem('sutopu-dil',eng?'en':'own')}catch{}render();return}
@@ -104,19 +108,22 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  const is='seen'in d?['gordu',0]:d.cancel?['iptal',+d.cancel,'tC',x=>canCancel(st,x,team,now)]:d.undo?['gerial',+d.undo,'tB',x=>canTakeBack(x,team)]:d.req?['talep',+d.req,'tR',x=>canAsk(st,x,team,now)]:d.unask?['vazgec',+d.unask]:null;if(!is)return;
  confirmId=null;const x=slot(is[1]);if(is[3]&&!(x&&is[3](x))){render();return toast(x_('tL'))}
  gidiyor=true;b.disabled=true;const ok=await istek(team,is[0],is[1]);gidiyor=false;render();if(!ok)toast(x_('err'));else if(is[2])toast(x_(is[2]))});
-// Adres: #ITA.g… görüntüleme, #ITA.k… sorumlu. ?yerel ile #ITA ve #ITA-kişi. Deneme kaydında kişisel link adreste kalır, aynı tarayıcıda birkaç kişi yan yana açılabilsin.
+// Adres: #ITA.g… görüntüleme, #ITA.b… kişisel link, #ITA.bak-p1 yönetimin önizlemesi. ?yerel ile #ITA ve #ITA-kişi.
 async function route(){
  const c=document.body.dataset.crew,h=location.hash.slice(1);confirmId=null;gun=null;sek='p';
  if(LOCAL){const m=h.match(/^([A-Z]{3})?(?:-(\w+))?$/),s=depo.al('');if(s)st=doldur(s);team=c||(m&&T.teams[m[1]]?m[1]:null);rep=!!(team&&m?.[2]);ME={rol:'takim',t:team,p:m?.[2]||'',ad:st.mgr[team]?.find(p=>p.id==m?.[2])?.name};render();return guncelle()}
- const m=h.match(/^([A-Z]{3})?\.([gkc]\w{10,})$/);team=c||(m&&T.teams[m[1]]?m[1]:null)||depo.al(':takim');
+ const m=h.match(/^([A-Z]{3})?\.(?:([gbc]\w{10,})|bak-(\w+))$/);team=c||(m&&T.teams[m[1]]?m[1]:null)||depo.al(':takim');
  if(!team)return kapi('Bu sayfa, size gönderilen kişisel linkle açılır.','Open this page with the link that was sent to you.');
- l=eng||CREW[team]?'en':OWN[team];const kod=m?.[2][0]=='k'?m[2]:null,G=c?'c':'g',g=m?.[2][0]==G?m[2]:depo.al(':'+G);
- if(sonKayit()&&(g||kod)){const b=depo.al(':ben'+team);ME=b&&(!DENEME||b.kod==kod)?b:{[G]:g};rep=!!ME.kod;render()}
- let k=DENEME&&!kod?null:await giris(kod,team);if(k?.hata)k=depo.al(':ben'+team);if(k&&k.t!=team)k=null;
- if(!k&&!g)return kapi('Bu link artık geçerli değil. Lütfen organizasyondan yeni link isteyin.','This link is no longer valid. Please ask the organisers for a new one.');
- ME=k||{[G]:g};rep=!!k;depo.koy(':'+G,ME[G]);if(!c)depo.koy(':takim',team);
- if(DENEME){if(!await guncelle(true)&&!depo.al(SONK()))return kapandi||kapi('Program alınamadı.','Could not load the schedule.');return render()}
- const yeni='#'+(c?'':team)+'.'+ME[G];if((!k||depo.al(':'+team)==k.kod)&&location.hash!=yeni)history.replaceState(null,'',yeni);
+ l=eng||CREW[team]?'en':OWN[team];
+ if(m?.[3]){const k=await bakGir(team,m[3]);if(!k||k.hata)return kapi('Önizleme için önce yönetim sayfasına girin.','Log in to the admin page first to preview this page.');ME=k;rep=true;st=fresh();if(!await guncelle(true))return kapandi||kapi('Program alınamadı.','Could not load the schedule.');return render()}
+ const b=m?.[2]?.[0]=='b'?m[2]:null,G=c?'c':'g',g=m?.[2]?.[0]==G?m[2]:depo.al(':'+G);
+ if(!b&&sonKayit()&&g){ME=depo.al(':ben'+team)||{[G]:g};rep=!!ME.k;render()}
+ const k=await cihazGir(b,team);
+ if(k?.hata&&b)return kapi('Bağlantı kurulamadı. Tekrar deneyin.','Could not connect. Please try again.');
+ if(!k&&b)return kapi('Bu link başka bir cihazda açılmış ya da yerine yenisi gönderilmiş. Son mesajdaki linki açın. Olmazsa organizasyondan yeni link isteyin.','This link was already opened on another device, or a newer one was sent. Open the link in the latest message. If that fails, ask the organisers for a new link.',`<p class="gap"><a href="./${EK}">Public page / Herkese açık sayfa</a></p>`);
+ const kim=k?.hata?depo.al(':ben'+team):k;if(!kim&&!g)return kapi('Bu sayfa, size gönderilen kişisel linkle açılır.','Open this page with the link that was sent to you.');
+ ME=kim&&kim.t==team?kim:{[G]:g};rep=!!ME.k;if(!rep)JETON=null;depo.koy(':'+G,ME[G]);if(!c)depo.koy(':takim',team);
+ const yeni='#'+(c?'':team)+'.'+ME[G];if(location.hash!=yeni)history.replaceState(null,'',yeni);
  if(!await guncelle(true)&&!depo.al(SONK()))return kapandi||kapi('Program alınamadı. İnternetinizi kontrol edin.','Could not load the schedule. Check your connection.');
  render()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
