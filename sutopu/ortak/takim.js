@@ -97,7 +97,7 @@ function draw(){if(!team){serit();return LOCAL?secim():0}
  $('ust').innerHTML=ust;
  const so=sonucY(),s=[['p',SEKAD[l][0]],['t',x_('tab')],...(so?[['s',l=='el'?'Σκορ':x_('res')]]:[]),...(kisiVar()&&ekipY().length?[['k',SEKAD[l][1]]]:[]),['a','112']];if(!s.some(q=>q[0]==sek))sek='p';
  $('sek').innerHTML=s.map(([k,a])=>`<button role="tab" data-sek="${k}" aria-selected="${k==sek}"${k=='a'?` aria-label="${ACIL[l][0]}, 112"`:''}>${a}</button>`).join('');
- const b=$('body'),y=b.scrollTop;b.innerHTML=(sek=='p'?(CREWP?programG():programT())+`<p class="kucuk">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}. ${x_('chk')} ${clock(sonAlim||BORN,l)}. <a href="../gizlilik.html${l=='tr'?'':'#en'}" target="_blank">${ACIL[l][7]}</a></p>`:{t:puanY,k:kisiY,a:acilY}[sek]?.()??so)+(sek=='k'||sek=='t'&&!s.some(q=>q[0]=='k')?fotoY():'');b.scrollTop=y}
+ const b=$('body'),y=b.scrollTop;b.innerHTML=(sek=='p'?(CREWP?programG():programT())+`<p class="kucuk">${st.at?x_('last')+' '+stamp(st.at,l):x_('loaded')}. ${x_('chk')} ${clock(sonAlim||BORN,l)}. <a href="../gizlilik.html${l=='tr'?'':'#en'}" target="_blank">${ACIL[l][7]}</a>. <a href="../el-kitabi/kullanici.html${l=='tr'?'':'#en'}" target="_blank">${l=='tr'?'El kitabı':'User guide'}</a></p>`:{t:puanY,k:kisiY,a:acilY}[sek]?.()??so)+(sek=='k'||sek=='t'&&!s.some(q=>q[0]=='k')?fotoY():'');b.scrollTop=y}
 const slot=id=>st.tr.find(x=>x.id==id);let gidiyor=false;
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,now=Date.now();
  if('dil'in d){trd=false;eng=d.dil=='en';try{localStorage.setItem('sutopu-dil',eng?'en':'own')}catch{}render();return}
