@@ -58,7 +58,7 @@ async function yolla(B){
   if(eski[k]&&eski[k]!=s.kod[k])w.push(yaz('kodlar/'+eski[k],{t:'',p:'',ad:'',rol,g:ME.g,o:'',r:'',c:'',acik:'',aktif:false},{exists:true}))}
  const J=JSON.stringify,e1=durumO(B.b[B.yd].d),R0=resM(e1.res),R1=resM(s.res);
  // Girilen skor, girenin adına ayrıca yazılır; yayınlayan başkası olmazsa sunucu kabul etmez
- for(const i in s.pend)if(s.pend[i].by==benim()&&J(s.pend[i])!=J(eO.pend?.[i]))w.push(yaz('aday/'+ME.g+'-'+i,{g:ME.g,m:i,r:skorS(s.pend[i]),k:ME.k}));
+ for(const i in s.pend)if(s.pend[i].by==benim()&&J(s.pend[i])!=J(eO.pend?.[i]))w.push(yaz('aday/'+ME.g+'-'+i,{g:ME.g,m:i,r:skorS(s.pend[i]),k:ME.k},null,true));
  w.push(yaz(B.yd,{j:J(p.d),v:B.v+1,res:R1,yay:Object.keys(R1).filter(i=>R0[i]!=R1[i]),live:!!s.live},{updateTime:B.b[B.yd].u}));
  const parca=(tip,e,y,j,ek)=>{const E='/'+e;if(e==y){if(tip=='oda'||j!=B.b[tip+E].d.j)w.push(yaz(tip+E,{j,...ek},{updateTime:B.b[tip+E].u}))}else w.push(yaz(tip+'/'+y,{j,...ek},{exists:false}),yaz(tip+E,{j:BOS,...ek},{updateTime:B.b[tip+E].u}))};
  parca('rehber',e0.r,sir.r,J(p.r),{g:ME.g});parca('ekip',e0.c,sir.c,J(p.e),{g:ME.g});parca('oda',oda0,oda,J(p.o),{g:ME.g,sema:4});
