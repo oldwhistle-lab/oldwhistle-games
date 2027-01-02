@@ -71,3 +71,5 @@ footer{padding:34px 0;font-size:15px}footer .w{display:flex;flex-wrap:wrap;gap:8
 footer a{display:inline-block;padding:6px 0}footer nav{display:flex;flex-wrap:wrap;gap:0 22px;width:100%}.kes{background:var(--kir);padding:10px 16px;font-weight:700;border-radius:4px;margin-bottom:18px}
 
 .ist{display:flex;align-items:center;justify-content:center;min-height:32px;color:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+
+#trial:empty,#serit:has(#trial:empty){display:none}

@@ -4,7 +4,7 @@ const T={
  mihmandar:true,
  // Bu anahtar gizli değildir, yalnızca projeyi gösterir; yetkiyi sunucu/kurallar.rules verir.
  // giris: yönetim hesabı açan hizmetin adresi (sunucu/giris)
- // v: ayrı deneme veritabanı; canlıda yoktur, sunucu/deneme-site.sh yazar
+ // v: ayrı deneme veritabanı; canlıda yoktur, sunucu/demo-site.sh yazar
  db:{v:'deneme',giris:'https://sutopu-giris-deneme-2q5woauxua-ew.a.run.app/',p:'waterpolo-worldcup-2027-div1',k:'AIzaSyDKX-BNALNHOPOHPX9Jq4LX6VMtHF1HnNY'},
  // Tek havuz: maç ve antrenman aynı yerde
  pools:[{ad:'Cemal Kamacı',adr:'Cemal Kamacı Spor Kompleksi, İstanbul'}],

@@ -13,7 +13,9 @@ const resO=x=>typeof x=='string'?JSON.parse(x):Object.fromEntries(Object.entries
 const durumO=d=>({...JSON.parse(d.j),res:resO(d.res)});
 function birles(d,o,r,e){const s={...d,...o,...r};for(const k in e||{})s[k]=EKIP.includes(k)?e[k]:{...d[k],...e[k]};return s}
 const D_=T.db&&`projects/${T.db.p}/databases/${T.db.v||'(default)'}/documents`,// ?taklit: yalnızca bu bilgisayarda çalışan deneme sunucusu (test/taklit.js)
-TAKLIT=typeof location!='undefined'&&location.hostname=='localhost'&&/[?&]taklit/.test(location.search),TK_='http://localhost:8125/',
+// Örnek veri (?demo) ve denemeler yalnızca Demo adresinde ve bu bilgisayarda açılır; canlı sitede yoktur
+YEREL_=typeof location!='undefined'&&location.hostname=='localhost',DEMOSITE=!!T.db?.v,ORNEKLI=DEMOSITE||YEREL_,
+TAKLIT=YEREL_&&/[?&]taklit/.test(location.search),TK_='http://localhost:8125/',
 URL_=TAKLIT?TK_+'v1/':'https://firestore.googleapis.com/v1/',KIMLIK=TAKLIT?TK_:'https://identitytoolkit.googleapis.com/',YENILE=TAKLIT?TK_+'v1/token':'https://securetoken.googleapis.com/v1/token',GIRIS=TAKLIT?TK_:T.db?.giris;
 let JETON=null; // giriş yapılmışsa her istekle giden anahtarı verir
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));

@@ -1,8 +1,8 @@
-// Ortak kayıt ve yardımcılar. Asıl kayıt sunucuda (sunucu.js); adreste ?deneme varsa ayrı deneme kaydı, ?yerel varsa yalnızca bu tarayıcı kullanılır.
+// Ortak kayıt ve yardımcılar. Asıl kayıt sunucuda (sunucu.js); Demo adresi ayrı veritabanı kullanır, bu bilgisayarda ?yerel varsa yalnızca bu tarayıcı kullanılır.
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // ?demo: şifresiz, hazır uydurma veriyle açılır; her şey yalnızca o tarayıcıda kalır, sunucuya bağlanmaz.
-const DEMO=/[?&]demo/.test(location.search),DENEME=DEMO||TAKLIT||!!T.db?.v||/[?&]deneme/.test(location.search),LOCAL=!T.db||DEMO||/[?&]yerel/.test(location.search),EK=DEMO?'?demo':TAKLIT?'?taklit':DENEME?'?deneme':LOCAL?'?yerel':'';if(DENEME)T.key+=DEMO?'-demo2':TAKLIT?'-taklit':'-deneme';
+const DEMO=ORNEKLI&&/[?&]demo/.test(location.search),DENEME=DEMO||TAKLIT||DEMOSITE,LOCAL=!T.db||DEMO||YEREL_&&/[?&]yerel/.test(location.search),EK=DEMO?'?demo':TAKLIT?'?taklit':LOCAL?'?yerel':'';if(DENEME)T.key+=DEMO?'-demo2':TAKLIT?'-taklit':'-deneme';
 const depo={al(k){try{return JSON.parse(localStorage.getItem(T.key+k))}catch{return null}},koy(k,v){try{localStorage.setItem(T.key+k,JSON.stringify(v));return true}catch{return false}},sil(k){try{localStorage.removeItem(T.key+k)}catch{}}};
 // Son alınan kayıt: yönetim, takım, hakem ve delege sayfaları aynı tarayıcıda açılsa da birbirinin kopyasını görmez
 const SONK=()=>':son.'+(document.body.classList.contains('yon')?'yon':document.body.dataset.crew||'t');depo.sil(':son');
@@ -184,4 +184,4 @@ function demoKur(){const s=fresh(),t0=Date.now(),link=t=>linkOf(t);let n=100;con
  s.msgs=s.msgs.filter(m=>!(m.sent&&m.days.includes(6)));hazirla(s,{now:t0,link});note(s,clock(t0)+L(' Demo hazırlandı',' Demo prepared'),t0);return s}
 // Demo içeriği değişince DV artırılır: tarayıcıda kalmış eski demo yenisiyle değişir
 const ORNEK={17:{h:11,a:9,by:'YON.1'},18:{h:10,a:10,ph:4,pa:2,by:'YON.1'}};
-if(DEMO){const DV='40',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}
+if(DEMO){const DV='41',s=depo.al('');if(s&&depo.al('.dv')==DV)st=doldur(s);else{st=demoKur();Object.assign(st.pend,ORNEK);depo.koy('',st);depo.koy('.dv',DV)}}
