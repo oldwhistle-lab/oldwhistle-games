@@ -111,11 +111,19 @@ USA:{md:[0,3,4],mt:0,bant:`<svg viewBox="0 0 900 580">${LEVHA}<text x="450" y="3
  d:['krono',{tr:['Los Angeles’la 11 saat fark','Vücut saatinin ayarı günler sürer.','Şut saatininki sürmez.'],en:['11 hours ahead of LA','Your body clock needs days to reset.','The shot clock doesn’t.']}],
  e:['futbol',{tr:['Football elle oynanır.','Water polo’da da at yok. Ödeştik.'],en:['You play football with your hands.','Water polo has no horses. Call it even.']}]}};
 const ek=k=>`<img class="r-${k}" src="../ortak/g/${k}.webp" alt="">`,iki=s=>{const i=s.indexOf('. ')+1;return[s.slice(0,i),s.slice(i+1)]};
-Object.entries(TAK).forEach(([t,T])=>{
+const duvarYap=(t,T)=>{
  const kedi=l=>T.f?T.f[l]||T.f.en:l=='en'?['No accreditation.','The cat still gets in everywhere.']:iki(IST[l][0]);
  const bir=(o,f)=>Object.fromEntries(Object.entries(o).map(([l,v])=>[l,f(v,l)])),kj=v=>v.join(' ');
  TKENAR[t]={md:T.md,mt:T.mt,sol:[[T.bant,bir(T.a,(v,l)=>v[0]+(/^\p{Lu}/u.test(v[1])?'. ':' ')+v[1]+' '+T.b[l])],[T.c[0],bir(T.c[1],kj)]],sag:[[T.d[0],bir(T.d[1],v=>v[0]+(/\.$/.test(v[0])?' ':'. ')+v[1]+' '+v[2])],[T.e[0],bir(T.e[1],kj)],[T.misafir?'sarikedi':'kedi',bir(T.a,(v,l)=>kj(kedi(l)))]]};
- DUVAR[t]=l=>{const g=o=>o[l]||o.en,a=g(T.a),c=g(T.c[1]),d=g(T.d[1]),e=g(T.e[1]),f=kedi(l),k=KART[l]||KART.en,s=`class="duvar d-${t.toLowerCase()}" lang="${l}"`,L=SEHIR[l]?l:'en';
-  const w=[`<div ${s}><p class="b h-a"><b>${a[0]}</b>${a[1]}</p><div class="h-bavul"><svg viewBox="0 0 900 670" aria-hidden="true">${ANA[t](L)}</svg></div><p class="b h-b">${g(T.b)}</p><div class="h-afis">${ek(T.c[0])}</div><p class="b h-c"><b>${c[0]}</b>${c[1]}</p></div>`,
+ DUVAR[t]=l=>{const g=o=>o[l]||o.en,a=g(T.a),c=g(T.c[1]),d=g(T.d[1]),e=g(T.e[1]),f=kedi(l),k=KART[l]||KART.en,s=`class="duvar d-${T.sinif||t.toLowerCase()}" lang="${l}"`,L=SEHIR[l]?l:'en';
+  const w=[`<div ${s}><p class="b h-a"><b>${a[0]}</b>${a[1]}</p><div class="h-bavul"><svg viewBox="0 0 900 670" aria-hidden="true">${(T.ana||ANA[t])(L)}</svg></div><p class="b h-b">${g(T.b)}</p><div class="h-afis">${ek(T.c[0])}</div><p class="b h-c"><b>${c[0]}</b>${c[1]}</p></div>`,
   `<div ${s}><div class="h-rubik">${ek(T.d[0])}</div><p class="b h-d"><b>${d[0]}</b><i>${d[1]}</i>${d[2]}</p><div class="h-biber">${ek(T.e[0])}</div><p class="b h-e"><b>${e[0]}</b>${e[1]}</p>${T.misafir?'<img class="h-misafir" src="../ortak/g/sarikedi.webp" alt="">':''}<img class="h-kedi" src="../ortak/g/kedi.webp" alt=""><p class="b h-f"><b>${f[0]}</b>${f[1]}</p><div class="h-kart" aria-hidden="true"><span></span>${[0,2,4].map(i=>`<small>${k[i]}</small><strong class="b">${k[i+1]}</strong>`).join('')}</div></div>`];
-  return T.ters?w.reverse():w}});
+  return T.ters?w.reverse():w}};
+Object.entries(TAK).forEach(x=>duvarYap(...x));
+// Kendi duvarı hazırlanmamış, sonradan eklenen takım: görevli ve takım duvarlarındaki ortak İstanbul parçaları
+const ORTAK_=`<svg viewBox="0 0 900 580">${LEVHA}<text x="450" y="365" text-anchor="middle" fill="#fff" font-size="230">ISTANBUL</text></svg>`;
+const duvarVar=t=>DUVAR[t]||duvarYap(t,{sinif:'usa',bant:ORTAK_,ana:()=>`${LEVHA}<text x="450" y="365" text-anchor="middle" fill="#fff" font-size="230">ISTANBUL</text>`,
+ a:{tr:['İstanbul','iki kıta, bir havuz.'],en:['Istanbul','two continents, one pool.']},b:{tr:'Köprüde trafik var. Havuzda yok.',en:'There is traffic on the bridge. None in the pool.'},
+ c:['cay',{tr:['Çay bardağı küçüktür,','çünkü ikincisi gelir.'],en:['The tea glass is small','because a second one is coming.']}],
+ d:['simit',{tr:['Simit','Suda hayat kurtaranı can simidi.','Bu kahvaltı için olanı.'],en:['Simit','In Turkish a lifebuoy is can simidi.','This one is for breakfast.']}],
+ e:['galata',{tr:['Şehir buradan izlenir.','Maç havuz kenarından.'],en:['The city looks best from up here.','The match, from poolside.']}]});

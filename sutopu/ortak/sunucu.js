@@ -34,7 +34,7 @@ const yaz=(yol,o,kosul,saat,maske)=>({update:{name:D_+'/'+yol,fields:F_(o)},...(
 // --- İşlem kayıtları ---
 // Her kayıtta eski ve yeni hâl karşılaştırılır, değişen her şey gunluk/{g}-{sürüm} belgesine yazılır. Sunucu, kaydı olmayan değişikliği kabul etmez; kayıt silinemez ve değiştirilemez.
 const ATLA=new Set(['at','v','n','m','izv','sir','bilet','biletS','seen','msgAt','bekle','harita','yol','crAd','gorAd','eskiAd','notes','grupla','davet','bil']);
-function birim(s){const o={},duz=x=>x&&typeof x=='object'&&!Array.isArray(x),ek=(y,x)=>{if(Array.isArray(x)){if(x.length&&x.every(z=>duz(z)&&(z.id??z.n)!=null))x.forEach(z=>o[y+'/'+(z.id??z.n)]=z);else if(x.length)o[y]=x}else if(x!=null&&x!=='')o[y]=x};
+function birim(s){kur(s);const o={},duz=x=>x&&typeof x=='object'&&!Array.isArray(x),ek=(y,x)=>{if(Array.isArray(x)){if(x.length&&x.every(z=>duz(z)&&(z.id??z.n)!=null))x.forEach(z=>o[y+'/'+(z.id??z.n)]=z);else if(x.length)o[y]=x}else if(x!=null&&x!=='')o[y]=x};
  for(const f in s)if(!ATLA.has(f)&&f!='msgs'&&f!='ozet'){if(duz(s[f]))for(const k in s[f])ek(f+'/'+k,s[f][k]);else ek(f,s[f])}
  const B=s.bil||{};ek('top',B[TOP]);for(const k in B['*gel']||{})for(const u in B['*gel'][k])ek('ucus/'+k+'/'+u,B['*gel'][k][u]);
  const ms=(y,l)=>(l||[]).forEach(m=>{const t=m.text;o[y+'/'+m.n]=JSON.parse(JSON.stringify({t:m.t,p:m.p,k:m.k,l:m.l,d:m.d,sent:!!m.sent,to:m.to,text:y=='ozet'?ozetText(s,m.d,'en',{fix:m.fix}):typeof t=='string'?(m.bas?m.bas+'\n\n':'')+t:t?.[m.l]}))});ms('msg',s.msgs);ms('ozet',s.ozet);ms('sev',B[SV]?.m);ms('dav',B[DAV]?.m);return o}
